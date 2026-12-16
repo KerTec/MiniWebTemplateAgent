@@ -2,6 +2,8 @@
 """La Tour de Cendre : petit jeu de role textuel pour iSH."""
 import json, os, random, shutil, sys, termios, textwrap, time, tty
 
+import creation
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 DONNEES = os.path.expanduser("~/monos/jdr")
 TITRE = "LA TOUR DE CENDRE"
@@ -23,7 +25,7 @@ CLAIR = {
     "rouge": [224, 217, 210, 167, 160, 124, 88],
 }
 VITESSES = {"lente": 2.0, "normale": 1.0, "rapide": 0.4}
-CLASSES = {
+ANCIENNES = {  # heros crees avant la creation complete
     "Guerrier": {"vie": 14, "force": 4, "ruse": 1, "magie": 0},
     "Mage": {"vie": 9, "force": 0, "ruse": 2, "magie": 4},
     "Voleur": {"vie": 11, "force": 1, "ruse": 4, "magie": 1},
@@ -89,9 +91,18 @@ def cadre(*lignes):
     return "\n".join(["┌%s┐" % ("─" * (n + 2))] + corps + ["└%s┘" % ("─" * (n + 2))])
 
 
+def completer(p):
+    """Ajoute aux anciennes sauvegardes les champs de la fiche."""
+    ancien = ANCIENNES.get(p["classe"], ANCIENNES["Guerrier"])
+    p.setdefault("base", {k: ancien[k] for k in ("force", "ruse", "magie")})
+    p.setdefault("pvmax", ancien["vie"])
+    p.setdefault("sac", [DEPART.get(p["classe"], "Epee courte"), "Potion"])
+    p.setdefault("recus", [])
+
+
 def total(partie, stat):
     bonus = sum(OBJETS[o][2] for o in partie.get("sac", []) if o in OBJETS and OBJETS[o][1] == stat)
-    return CLASSES[partie["classe"]][stat] + bonus
+    return partie["base"][stat] + bonus
 
 
 def inventaire():
@@ -102,14 +113,20 @@ def inventaire():
     try:
         while True:
             sac = partie["sac"]
-            maxi = CLASSES[partie["classe"]]["vie"]
-            lignes = ["%s : %s" % (o, OBJETS[o][0]) for o in sac if o in OBJETS]
-            titre = cadre("INVENTAIRE", "PV %d/%d" % (partie["vie"], maxi), None,
-                          *(lignes or ["(sac vide)"]))
+            maxi = partie["pvmax"]
+            lignes = ["- %s%s" % (o, " (%s)" % OBJETS[o][0] if o in OBJETS else "") for o in sac]
+            titre = cadre("INVENTAIRE", "PV %d/%d   %d po" % (
+                partie["vie"], maxi, partie.get("po", 0)))
             peut_boire = "Potion" in sac and 0 < partie["vie"] < maxi
-            choix = (["Boire une potion"] if peut_boire else []) + ["Refermer le sac"]
-            if choisir("", choix, anime=False, entete=titre) == len(choix) - 1:
+            choix = (["Boire une potion"] if peut_boire else []) + (
+                ["Fiche du personnage"] if "car" in partie else []) + ["Refermer le sac"]
+            action = choix[choisir("\n".join(lignes) or "(sac vide)", choix,
+                                   anime=False, entete=titre)]
+            if action == "Refermer le sac":
                 return
+            if action == "Fiche du personnage":
+                message(creation.fiche(partie))
+                continue
             sac.remove("Potion")
             partie["vie"] = min(maxi, partie["vie"] + OBJETS["Potion"][2])
             ecrire(emplacement(n), partie)
@@ -118,13 +135,13 @@ def inventaire():
 
 
 def hud(partie, lieu):
-    fiche = CLASSES[partie["classe"]]
-    vie, maxi = partie["vie"], fiche["vie"]
+    vie, maxi = partie["vie"], partie["pvmax"]
     pleins = (vie * 12 + maxi - 1) // maxi
     alerte = "  DANGER" if 0 < vie * 3 <= maxi else ""
     return cadre(
         lieu.upper(), None,
         "%s · %s" % (partie["nom"], partie["classe"]),
+        "%s  CA %s" % (partie.get("espece", ""), partie.get("ca", "-")),
         "PV %s %d/%d%s" % ("█" * pleins + "░" * (12 - pleins), vie, maxi, alerte),
         "FOR %d  RUS %d  MAG %d" % tuple(total(partie, k) for k in ("force", "ruse", "magie")),
         "[i] Inventaire (%d)" % len(partie.get("sac", [])))
@@ -188,8 +205,15 @@ def choisir(texte, choix, anime=True, entete=""):
     if anime:
         machine(texte, haut())
     while True:
-        menu = "\n".join(
-            "%s %d) %s" % ("▶" if i == position else " ", i + 1, c) for i, c in enumerate(choix))
+        visibles = max(5, min(12, shutil.get_terminal_size().lines - 10))
+        debut = max(0, min(position - visibles // 2, len(choix) - visibles))
+        lignes = ["%s %d) %s" % ("▶" if i == position else " ", i + 1, c)
+                  for i, c in enumerate(choix)][debut:debut + visibles]
+        if debut:
+            lignes.insert(0, "  ↑ ...")
+        if debut + visibles < len(choix):
+            lignes.append("  ↓ ...")
+        menu = "\n".join(lignes)
         dessiner(haut() + texte + "\n\n" + mise_en_page(menu), teintes()[-1])
         k = touche()
         if k in ("i", "I") and PARTIE:
@@ -233,9 +257,11 @@ def resume(n, histoire):
         n, p["nom"], p["classe"], p["vie"], histoire[p["scene"]]["lieu"])
 
 
-def lancer_de(stat, bonus, difficulte):
+def lancer_de(stat, bonus, difficulte, chanceux=False):
     de = random.randint(1, 20)
-    titre = cadre("JET DE " + stat.upper(), "Bonus +%d  Objectif %d" % (bonus, difficulte))
+    if de == 1 and chanceux:
+        de = random.randint(1, 20)
+    titre = cadre("JET DE " + stat.upper(), "Bonus %+d  Objectif %d" % (bonus, difficulte))
     entete = titre + "\n\n"
     if OPTIONS["effets"]:
         for i in range(12):
@@ -244,14 +270,13 @@ def lancer_de(stat, bonus, difficulte):
     reussi = de == 20 or (de != 1 and de + bonus >= difficulte)
     verdict = "REUSSITE CRITIQUE !" if de == 20 else "ECHEC CRITIQUE !" if de == 1 \
         else "Reussi !" if reussi else "Rate."
-    message("     [ %2d ]\n\n%d + %d = %d\n%s" % (de, de, bonus, de + bonus, verdict), titre)
+    message("     [ %2d ]\n\n%d %+d = %d\n%s" % (de, de, bonus, de + bonus, verdict), titre)
     return reussi
 
 
 def jouer(n, partie, histoire):
     global PARTIE
-    partie.setdefault("sac", [DEPART[partie["classe"]], "Potion"])
-    partie.setdefault("recus", [])
+    completer(partie)
     PARTIE = (n, partie)
     try:
         aventure(n, partie, histoire)
@@ -284,12 +309,17 @@ def aventure(n, partie, histoire):
         c = possibles[i]
         if "jet" not in c:
             partie["scene"] = c["vers"]
-        elif lancer_de(c["jet"], total(partie, c["jet"]), c["difficulte"]):
+        elif lancer_de(c["jet"], total(partie, c["jet"]), c["difficulte"],
+                       partie.get("espece") == "Halfelin"):
             partie["scene"] = c["vers"]
         else:
             partie["vie"] = max(0, partie["vie"] - c["degats"])
+            perte = "Vous perdez %d PV." % c["degats"]
+            if not partie["vie"] and partie.get("espece") == "Orc" and not partie.get("acharne"):
+                partie["vie"], partie["acharne"] = 1, True
+                perte += "\nAcharnement : vous restez debout avec 1 PV !"
             partie["scene"] = c["echec"] if partie["vie"] > 0 else "mort"
-            message("Vous perdez %d PV." % c["degats"])
+            message(perte)
 
 
 def nouvelle_partie(histoire):
@@ -303,12 +333,12 @@ def nouvelle_partie(histoire):
     dessiner("Nom de votre heros (puis Entree) :", teintes()[-1])
     termios.tcflush(FD, termios.TCIFLUSH)
     nom = "".join(c for c in input("> ") if c.isprintable()).strip()[:20] or "Aldric"
-    noms = list(CLASSES)
-    fiches = ["%s (PV %d, force %d, ruse %d, magie %d)" % (
-        k, v["vie"], v["force"], v["ruse"], v["magie"]) for k, v in CLASSES.items()]
-    classe = noms[choisir("Choisissez votre classe, %s." % nom, fiches)]
-    jouer(n, {"nom": nom, "classe": classe, "vie": CLASSES[classe]["vie"], "scene": "debut"},
-          histoire)
+    while True:
+        partie = creation.creer(nom, sys.modules[__name__])
+        if choisir(creation.fiche(partie), ["Commencer l'aventure", "Recommencer"],
+                   anime=False) == 0:
+            break
+    jouer(n, partie, histoire)
 
 
 def continuer(histoire):
@@ -317,7 +347,7 @@ def continuer(histoire):
     if i == 3:
         return
     partie = charger(i + 1)
-    if not partie or partie["scene"] not in histoire or partie["classe"] not in CLASSES:
+    if not partie or partie["scene"] not in histoire:
         message("Aucune partie lisible dans cet emplacement.")
     else:
         jouer(i + 1, partie, histoire)
@@ -367,7 +397,9 @@ def main():
             message("AIDE\n\nz : monter\ns : descendre\nEntree : valider\n"
                     "1 a 9 : choisir directement\ni : inventaire (en jeu)\nCtrl+C : quitter (touche Control puis c)\n\n"
                     "La partie est sauvegardee a chaque scene.\n"
-                    "De a 20 faces : 20 reussit toujours, 1 rate toujours.")
+                    "De a 20 faces : 20 reussit toujours, 1 rate toujours.\n\n"
+                    "Regles : SRD 5.2.1 de Wizards of the Coast LLC, licence CC BY 4.0\n"
+                    "dndbeyond.com/srd\ncreativecommons.org/licenses/by/4.0/legalcode")
         else:
             return
 
