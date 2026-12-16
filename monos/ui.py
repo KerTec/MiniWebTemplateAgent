@@ -17,7 +17,7 @@ M = "\x0e"  # marqueur de couleur : M suivi de la lettre du rôle
 PUCES = "▸•◆●■□-*"
 
 OPTIONS = {"couleur": "ambre", "fond": "noir", "effets": True, "vitesse": "normale",
-           "difficulte": "solo"}
+           "difficulte": "solo", "vue": "16m"}
 THEMES = [  # clé, nom, couleur sur fond noir, couleur sur fond blanc
     ("ambre", "Ambre", (255, 175, 55), (175, 95, 0)),
     ("emeraude", "Émeraude", (95, 215, 135), (0, 128, 64)),
@@ -249,7 +249,7 @@ def envelopper(texte, n):
 
 # ------------------------------------------------------------------ écran
 
-_ECRAN = {"lignes": []}
+_ECRAN = {"lignes": [], "rangs": {}, "taille": None}
 
 
 def taille():
@@ -274,17 +274,31 @@ def _convertir(s, niveau):
 
 
 def peindre(lignes, niveau=1.0):
-    """Dessine un écran complet par-dessus le précédent (pas d'effacement)."""
+    """Dessine un écran complet par-dessus le précédent (pas d'effacement).
+
+    Une ligne peut être une rangée de pixels (vue.Rangee) : elle n'est redessinée que si
+    elle a changé, ce qui garde la navigation fluide sous une image."""
     cols, rows = taille()
     W = largeur_utile()
     marge = (cols - W) // 2
     droite = max(0, cols - marge - W - 1)
     base = sgr("t", niveau)
+    deja = _ECRAN["rangs"]
+    if _ECRAN["taille"] != (cols, rows):
+        deja.clear()
+        _ECRAN["taille"] = (cols, rows)
     out = ["\033[H"]
     for i in range(rows):
         ligne = lignes[i] if i < len(lignes) else ""
-        out.append(base + " " * marge + _convertir(remplir(ligne, W), niveau)
-                   + base + " " * droite + "\033[K")
+        if hasattr(ligne, "ansi"):
+            sig = ligne.signature(niveau, cols, base)
+            if deja.get(i) != sig:
+                out.append(ligne.ansi(niveau, cols, base))
+                deja[i] = sig
+        else:
+            out.append(base + " " * marge + _convertir(remplir(ligne, W), niveau)
+                       + base + " " * droite + "\033[K")
+            deja.pop(i, None)
         if i < rows - 1:
             out.append("\r\n")
     sys.stdout.write("".join(out))
@@ -309,8 +323,14 @@ def fondu(lignes, entree=True):
         time.sleep(0.014)
 
 
+def oublier():
+    """L'écran a pu être modifié ailleurs : tout sera redessiné."""
+    _ECRAN["rangs"].clear()
+
+
 def transition(lignes):
     """Fondu de l'écran actuel vers le nouvel écran."""
+    oublier()
     if OPTIONS.get("effets") and _ECRAN["lignes"]:
         fondu(_ECRAN["lignes"], entree=False)
     fondu(lignes, entree=True)
@@ -365,9 +385,11 @@ class Session(object):
         tty.setcbreak(FD)
         sys.stdout.write("\033[?1049h\033[?25l\033[?7l\033[2J")
         sys.stdout.flush()
+        oublier()
         return self
 
     def __exit__(self, *erreur):
+        oublier()
         sys.stdout.write("\033[0m\033[2J\033[H\033[?7h\033[?25h\033[?1049l")
         sys.stdout.flush()
         termios.tcsetattr(FD, termios.TCSADRAIN, self.ancien)

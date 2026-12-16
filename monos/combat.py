@@ -6,6 +6,7 @@ import heros as H
 import progression as PG
 import regles as R
 import ui
+import vue as VU
 from ui import Option, m
 
 PHYS = ("contondants", "perforants", "tranchants")
@@ -29,6 +30,7 @@ class Monstre(object):
         self.pv = self.pvmax = base["pv"]
         self.etats = {}
         self.recharge = True
+        self.touche = False  # éclair rouge sur l'image quand il est blessé
         self.feu_recu = False
         self.radiant_recu = False
         self.malus_att = 0
@@ -70,8 +72,14 @@ def multiplier(expr, k):
 
 
 class Combat(object):
-    def __init__(self, n, p, monstres, lieu, fuite):
+    def __init__(self, n, p, monstres, lieu, fuite, vue=None):
         self.n, self.p, self.lieu, self.fuite = n, p, lieu, fuite
+        self.vue = vue          # image du lieu (vue à la première personne)
+        self.blesse = False     # le héros vient d'être touché : l'image rougit
+        self.lignes_image = {}  # hauteur de l'image selon la taille de l'écran
+        for mo in monstres:
+            mo.lutin = next((x for x in (mo.b.get("nom"), mo.b.get("modele"), mo.nom)
+                             if x and VU.sprite(x)), None)
         self.P = H.fiche(p)
         self.E = R.valides(p["choix"])
         self.classe = self.E["classe"]
@@ -131,6 +139,7 @@ class Combat(object):
             haut.append(g + " " * (W - ui.largeur(g) - ui.largeur(d)) + d)
         else:
             haut += [ui.couper(g, W), ui.couper(d, W)] if d else [ui.couper(g, W)]
+        haut += self.rangees_image(rows, len(haut))
         haut.append("")
         corps = []
         for mo in self.monstres:
@@ -166,20 +175,51 @@ class Combat(object):
             ui.pied(("Entrée", "continuer"))
         return ui._composer(haut, corps, aide)
 
+    def rangees_image(self, rows, occupe):
+        """Le lieu et les monstres encore debout, à hauteur constante pendant le combat."""
+        if self.vue is None or not VU.actif():
+            return []
+        if rows not in self.lignes_image:
+            reste = 1 + 1 + len(self.monstres) + 1 + 9 + 3  # pied, liste, menu, journal
+            self.lignes_image[rows] = VU.place(rows, occupe + reste)
+        nb = self.lignes_image[rows]
+        if not nb:
+            return []
+        debout = [(mo.lutin, mo.touche) for mo in self.monstres
+                  if mo.lutin and mo.pv > 0 and not any(e in mo.etats for e in RETIRES)]
+        focus = 0.55
+        haut = VU.fenetre(self.vue.h, nb, focus)
+        cadre = (haut, haut + 2 * min(nb, self.vue.h // 2))
+        cle = (tuple(debout), self.blesse, cadre)
+        if getattr(self, "_compo", (None,))[0] != cle:  # on ne recompose que si ça change
+            self._compo = (cle, VU.combat(self.vue, debout, self.blesse, cadre))
+        return VU.rangees(self._compo[1], nb, focus=focus)
+
+    def calmer(self):
+        """Fin des éclairs : les monstres touchés et l'image rouge redeviennent normaux."""
+        self.blesse = False
+        for mo in self.monstres:
+            mo.touche = False
+
     def montrer(self, attente=0.35):
         ui.peindre(self.ecran())
         if not self.rapide:
             if ui._attendre(attente * ui.FACTEURS.get(ui.OPTIONS.get("vitesse"), 1.0)):
                 ui.vider()
                 self.rapide = True
+        self.calmer()
 
     def menu(self, options, titre_menu=None, retour=False, pos0=0):
         """options = [(label, tag, actif)] ; renvoie l'index ou None."""
         pos = pos0 if 0 <= pos0 < len(options) and options[pos0][2] else 0
         if not options[pos][2]:
             pos = next((i for i, o in enumerate(options) if o[2]), 0)
+        premier = True
         while True:
             ui.peindre(self.ecran(options, pos, titre_menu=titre_menu))
+            if premier:
+                self.calmer()
+                premier = False
             k = ui.touche()
             if k in ui.HAUT or k in ui.BAS:
                 sens = -1 if k in ui.HAUT else 1
@@ -249,6 +289,7 @@ class Combat(object):
         if "affaibli" in mo.etats:
             pass
         mo.pv = max(0, mo.pv - valeur)
+        mo.touche = True
         if type_ in ("feu", "acide"):
             mo.feu_recu = True
         if type_ == "radiants":
@@ -290,6 +331,8 @@ class Combat(object):
             self.pvt -= absorbe
             valeur -= absorbe
         self.p["vie"] = max(0, self.p["vie"] - valeur)
+        if valeur:
+            self.blesse = True
         if valeur and self.conc:
             dd = max(10, valeur // 2)
             av = 1 if "Esprit occulte" in self.P["manifestations"] else 0
@@ -1415,10 +1458,10 @@ class Combat(object):
         return "victoire"
 
 
-def combattre(n, p, liste, lieu, fuite=False, perso=None):
+def combattre(n, p, liste, lieu, fuite=False, perso=None, vue=None):
     """liste = [(nom, nombre)] ; renvoie 'victoire', 'fuite' ou 'defaite'."""
     monstres = creer_monstres(liste, perso)
-    c = Combat(n, p, monstres, lieu, fuite)
+    c = Combat(n, p, monstres, lieu, fuite, vue)
     issue = c.jouer()
     p["vie"] = max(0, min(p["vie"], p["pvmax"]))
     return issue

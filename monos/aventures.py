@@ -34,6 +34,7 @@ import heros as H
 import progression as PG
 import regles as R
 import ui
+import vue as VU
 from ui import m
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -101,6 +102,7 @@ def _monstre(ligne):
     morceaux = [x.strip() for x in corps.split("|")]
     tete = morceaux[0]
     base = None
+    base_nom = None
     if "=" in tete:
         nom, base_nom = [x.strip() for x in tete.split("=", 1)]
         base = B.chercher(base_nom)
@@ -113,6 +115,8 @@ def _monstre(ligne):
                                      regen=0, sauv=None, init=1, feminin=False)
     d = dict(d)
     d["nom"] = nom
+    if base_nom:
+        d["modele"] = base["nom"]
     nouvelles = []
     for mc in morceaux[1:]:
         cle, _, val = mc.partition(" ")
@@ -569,12 +573,15 @@ def condition(p, st, cond):
 
 # ------------------------------------------------------------------ écran de scène
 
-def entete(p, lieu):
+def entete(p, lieu, rangees=None):
+    """Bandeau du lieu, barre de vie, puis l'image du lieu ou la ligne du héros."""
     W = ui.largeur_utile()
     haut = [ui.bandeau(lieu.upper(), "PV %d / %d" % (p["vie"], p["pvmax"]))]
     vie, maxi = p["vie"], max(1, p["pvmax"])
     plein = int(round(W * float(vie) / maxi))
     haut.append(m("r" if vie * 3 <= maxi else "a") + "━" * plein + m("f") + "─" * (W - plein))
+    if rangees:
+        return haut + list(rangees) + [""]
     g = m("b") + p["nom"] + m("d") + " · %s niv %d" % (p["classe"], H.niveau_de(p))
     d = m("d") + "CA %s · %d po" % (p.get("ca", "-"), p.get("po", 0))
     if ui.largeur(g) + ui.largeur(d) + 2 <= W:
@@ -584,16 +591,17 @@ def entete(p, lieu):
     return haut + [""]
 
 
-def scene_choisir(n, p, lieu, texte, options, defaut=0):
-    """Texte écrit lettre à lettre puis liste de choix ; i ouvre le sac."""
+def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
+    """Image du lieu, texte écrit lettre à lettre puis liste de choix ; i ouvre le sac."""
     W = ui.largeur_utile()
     pos, premier = defaut, True
     aide = ui.pied(("↑↓", "choisir"), ("→", "valider"), ("i", "sac"))
 
     def ecran(flash=False):
-        haut = entete(p, lieu)
         corps = ui.envelopper(m("t") + texte, W) + [""]
         rows = ui.taille()[1]
+        nb = VU.place(rows, 3 + len(corps) + len(options) + 1) if image else 0
+        haut = entete(p, lieu, VU.rangees(image, nb))
         place = rows - 1 - len(haut) - len(options) - 1
         if len(corps) > place:  # texte trop long : on garde la fin lisible
             corps = corps[:max(0, place - 1)] + [m("d") + "… (i : sac · le texte continue)"]
@@ -728,6 +736,7 @@ def jouer(n, p, adv):
             sc = scenes[cible]
             sauts += 1
         lieu = sc["lieu"] or adv["lieu"]
+        image = VU.decor(adv["id"], lieu)
         extra = appliquer(n, p, adv, st, sc)
         H.sauver(n, p)
         texte = sc["texte"]
@@ -759,7 +768,7 @@ def jouer(n, p, adv):
             actions.append(("repos", None))
         options.append(("Menu principal (partie sauvée)", ""))
         actions.append(("menu", None))
-        i = scene_choisir(n, p, lieu, texte, options, defaut)
+        i = scene_choisir(n, p, lieu, texte, options, defaut, image)
         defaut = 0
         genre, val = actions[i]
         if genre == "menu":
@@ -773,7 +782,8 @@ def jouer(n, p, adv):
                        droite="PV %d / %d" % (p["vie"], p["pvmax"]))
             continue
         if genre == "combat":
-            issue = CB.combattre(n, p, val["liste"], lieu, bool(val["fuite"]), adv["monstres"])
+            issue = CB.combattre(n, p, val["liste"], lieu, bool(val["fuite"]), adv["monstres"],
+                                 vue=image)
             if issue == "victoire":
                 st["vaincus"].append(sc["id"])
                 st["scene"] = val["victoire"]

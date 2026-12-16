@@ -1,10 +1,20 @@
 Atelier des vues à la première personne (pixel art) de La Tour de Cendre.
 
-Ces scripts tournent sur un ordinateur, pas sur l'iPhone : ils calculent les images
-(perspective, textures, lumière des torches) et les enregistrent toutes faites.
+Ces scripts tournent sur un ordinateur, pas sur l'iPhone : ils calculent les images une
+fois pour toutes et les écrivent dans ../vues/ ; le jeu (vue.py) n'a plus qu'à les afficher.
 
-  python3 construire_demo.py   ->  ../demo/vue_demo.py (démo autonome, images incluses)
+  python3 fabriquer_vues.py                       tous les décors et tous les monstres
+  python3 fabriquer_vues.py 06-grotte-chantante   les décors d'une aventure
+  python3 fabriquer_vues.py monstres              les monstres (trois tailles chacun)
 
-peintre.py     moteur de peinture (caméra, murs, galeries de roche, lumières, sprites)
-scenes_vue.py  les décors de la démo
-vue_ansi.py    conversion en caractères ▀ colorés (16 millions ou 256 couleurs)
+peintre.py       moteur des décors : caméra, murs, galeries, lumière des torches, objets 3D
+decors.py        bases : pièces, couloirs, galeries, escaliers, extérieurs, reflets d'eau
+objets.py        mobilier : cercueils, statues, coffres, tonneaux, colonnes, fontaines…
+recettes.py      une recette par lieu de chaque aventure (nom du lieu = nom du fichier)
+sculpture.py     sculpture des monstres en volume, puis rendu en pixel art (trois tons)
+creatures.py     les monstres, modelés forme par forme
+monstres.py      fabrique les fichiers des monstres
+fichiers.py      format des fichiers .vue
+vue_ansi.py      conversion en caractères ▀ colorés (16 millions ou 256 couleurs)
+scenes_vue.py    les décors de la première démo
+construire_demo.py   la démo autonome ../demo/vue_demo.py

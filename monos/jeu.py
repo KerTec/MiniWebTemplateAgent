@@ -17,6 +17,7 @@ import heros as H
 import progression as PG
 import regles as R
 import ui
+import vue as VU
 from ui import Champ, Option, m
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -45,6 +46,8 @@ def charger_options():
         ui.OPTIONS["effets"] = o["effets"]
     if o.get("difficulte") in DIFFICULTES:
         ui.OPTIONS["difficulte"] = o["difficulte"]
+    if o.get("vue") in [c for c, _ in VU.MODES]:
+        ui.OPTIONS["vue"] = o["vue"]
     appliquer_difficulte()
     ui.reinitialiser()
 
@@ -357,9 +360,16 @@ def parametres():
                           "points de vie sont doublés. Conseillé.",
                   "heroique": "Points de vie multipliés par 1,5. Pour les joueurs aguerris.",
                   "srd": "Les points de vie exacts du SRD. Très dangereux en solo."}[c])),
+        Champ("Vue", VU.MODES, 0, apercu=lambda c: ("VUE À LA PREMIÈRE PERSONNE", m("t") + {
+            "16m": "Une image en pixel art du lieu où vous vous trouvez, en haut de l'écran, "
+                   "et les monstres face à vous pendant les combats.",
+            "256": "La même image en 256 couleurs, pour les terminaux qui n'affichent pas "
+                   "les 16 millions de couleurs (pierres plus grises).",
+            "non": "Pas d'image : plus de place pour le texte."}[c])),
     ]
-    cles = ("couleur", "fond", "effets", "vitesse", "difficulte")
+    cles = ("couleur", "fond", "effets", "vitesse", "difficulte", "vue")
     ui.OPTIONS.setdefault("difficulte", "solo")
+    ui.OPTIONS.setdefault("vue", "16m")
     for c, cle in zip(champs, cles):
         c.regler(ui.OPTIONS[cle])
 
@@ -408,6 +418,13 @@ AIDE = "\n".join([
     m("t") + "La partie est sauvegardée à chaque scène. Les tests utilisent votre fiche : "
              "compétences, caractéristiques, sauvegardes. Un 20 réussit toujours, un 1 "
              "échoue toujours.",
+    "",
+    m("A") + "VUE À LA PREMIÈRE PERSONNE",
+    m("t") + "En haut de l'écran, une image en pixel art du lieu où vous êtes ; en combat, "
+             "les monstres se dressent face à vous et rougissent quand vous les touchez. "
+             "Paramètres, Vue : 16 millions de couleurs, 256 couleurs (terminaux plus "
+             "anciens) ou désactivée. Si l'écran est trop petit, l'image se réduit puis "
+             "s'efface pour laisser la place au texte.",
     "",
     m("A") + "COMBAT",
     m("t") + "À votre tour : une action (attaque, sort, aptitude, fuite). Les actions bonus "

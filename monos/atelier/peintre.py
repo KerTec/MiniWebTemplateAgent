@@ -236,7 +236,7 @@ class Monde(object):
 
 def ton(v):
     """Compresse les hautes lumières (évite les aplats brûlés près des torches)."""
-    x = max(0.0, v) / 255.0
+    x = (max(0.0, v) / 255.0) ** 0.84  # éclaircit les ombres (écran de téléphone)
     if x > 0.72:
         x = 0.72 + 0.28 * (1 - math.exp(-(x - 0.72) / 0.28))
     return int(round(min(1.0, x) * 255))
@@ -395,3 +395,182 @@ def torche_support(u, v):
     if v < 0.25 and 0.2 < u < 0.8:
         return (70, 70, 75)
     return None
+
+
+# ----------------------------------------------------------------------------- objets 3D
+# Chaque fonction inter_*(dx, dy) renvoie (t, normale, X, Y, Z, info) ou None : le rayon
+# (dx, dy, 1) partant de l'œil touche-t-il l'objet, et où ?
+
+def inter_boite(dx, dy, b):
+    x0, x1, y0, y1, z0, z1 = b
+    tmin, tmax, face = 0.0, 1e9, None
+    for d, a0, a1, nom in ((dx, x0, x1, "x"), (dy, y0, y1, "y"), (1.0, z0, z1, "z")):
+        if abs(d) < 1e-9:
+            if not (a0 <= 0 <= a1):
+                return None
+            continue
+        t0, t1 = a0 / d, a1 / d
+        if t0 > t1:
+            t0, t1 = t1, t0
+        if t0 > tmin:
+            tmin, face = t0, nom
+        tmax = min(tmax, t1)
+        if tmin > tmax:
+            return None
+    if face is None:
+        return None
+    X, Y, Z = dx * tmin, dy * tmin, tmin
+    n = {"x": (-1.0 if dx > 0 else 1.0, 0.0, 0.0), "y": (0.0, -1.0 if dy > 0 else 1.0, 0.0),
+         "z": (0.0, 0.0, -1.0)}[face]
+    # coordonnées locales 0..1 sur la face touchée
+    u = (X - x0) / (x1 - x0) if face != "x" else (Z - z0) / (z1 - z0)
+    v = (y1 - Y) / (y1 - y0) if face != "y" else (Z - z0) / (z1 - z0)
+    return tmin, n, X, Y, Z, (face, u, v)
+
+
+def inter_cylindre(dx, dy, cx, cz, r, y0, y1, profil=None):
+    """Cylindre vertical (axe Y) ; profil(v) multiplie le rayon (v = 0 en bas, 1 en haut)."""
+    rmax = r * (max(profil(k / 8.0) for k in range(9)) if profil else 1.0)
+    A = dx * dx + 1.0
+    B = dx * cx + cz
+    C = cx * cx + cz * cz - rmax * rmax
+    disc = B * B - A * C
+    if disc < 0:
+        return None
+    s = math.sqrt(disc)
+    meilleur = None
+    for t in ((B - s) / A, (B + s) / A):
+        if t <= 0:
+            continue
+        Y = dy * t
+        if y0 <= Y <= y1:
+            if profil:
+                # affine : on cherche le rayon réel à cette hauteur (2 itérations)
+                for _ in range(3):
+                    v = (dy * t - y0) / (y1 - y0)
+                    rr = r * profil(max(0.0, min(1.0, v)))
+                    C2 = cx * cx + cz * cz - rr * rr
+                    d2 = B * B - A * C2
+                    if d2 < 0:
+                        t = None
+                        break
+                    t = (B - math.sqrt(d2)) / A
+                    if t <= 0:
+                        t = None
+                        break
+                if t is None:
+                    continue
+                Y = dy * t
+                if not y0 <= Y <= y1:
+                    continue
+            X, Z = dx * t, t
+            n = normer(X - cx, 0.0, Z - cz)
+            ang = math.atan2(X - cx, -(Z - cz))
+            meilleur = (t, n, X, Y, Z, ("cote", 0.5 + ang / math.pi, (y1 - Y) / (y1 - y0)))
+            break
+    if dy < 0:  # dessus (vu d'au-dessus)
+        t = y1 / dy
+        if t > 0 and (meilleur is None or t < meilleur[0]):
+            X, Z = dx * t, t
+            rr = r * (profil(1.0) if profil else 1.0)
+            if (X - cx) ** 2 + (Z - cz) ** 2 <= rr * rr:
+                meilleur = (t, (0.0, 1.0, 0.0), X, y1, Z, ("dessus", (X - cx) / rr, (Z - cz) / rr))
+    return meilleur
+
+
+def inter_ellipsoide(dx, dy, cx, cy, cz, rx, ry, rz, ymin=-1e9):
+    ax, ay, az = dx / rx, dy / ry, 1.0 / rz
+    ox, oy, oz = -cx / rx, -cy / ry, -cz / rz
+    A = ax * ax + ay * ay + az * az
+    B = 2 * (ax * ox + ay * oy + az * oz)
+    C = ox * ox + oy * oy + oz * oz - 1
+    disc = B * B - 4 * A * C
+    if disc < 0:
+        return None
+    s = math.sqrt(disc)
+    for t in ((-B - s) / (2 * A), (-B + s) / (2 * A)):
+        if t <= 0:
+            continue
+        X, Y, Z = dx * t, dy * t, t
+        if Y < ymin:
+            continue
+        n = normer((X - cx) / (rx * rx), (Y - cy) / (ry * ry), (Z - cz) / (rz * rz))
+        return t, n, X, Y, Z, ("sphere", (X - cx) / rx, (Y - cy) / ry)
+    return None
+
+
+def inter_cone(dx, dy, cx, cz, r, y0, h):
+    """Cône vertical, base de rayon r en y0, pointe en y0 + h."""
+    ya = y0 + h
+    k = r / h
+    A = dx * dx + 1 - k * k * dy * dy
+    B = -2 * dx * cx - 2 * cz + 2 * k * k * ya * dy
+    C = cx * cx + cz * cz - k * k * ya * ya
+    if abs(A) < 1e-9:
+        return None
+    disc = B * B - 4 * A * C
+    if disc < 0:
+        return None
+    s = math.sqrt(disc)
+    for t in sorted(((-B - s) / (2 * A), (-B + s) / (2 * A))):
+        if t <= 0:
+            continue
+        X, Y, Z = dx * t, dy * t, t
+        if y0 <= Y <= ya:
+            n = normer(X - cx, k * k * (ya - Y), Z - cz)
+            return t, n, X, Y, Z, ("cone", math.atan2(X - cx, -(Z - cz)), (ya - Y) / h)
+    return None
+
+
+def _monde_objet(self, bb, inter, matiere, emissif=False, contour=0.0):
+    """Dessine un objet 3D : bb = (x0, x1, y0, y1, z0, z1) l'enveloppe, pour le cadrage.
+    matiere(info, X, Y, Z, n) -> couleur (albédo, ou finale si emissif) ou None."""
+    x0w, x1w, y0w, y1w, z0w, z1w = bb
+    pts = [self.ecran(x, y, max(z, 0.08)) for x in (x0w, x1w) for y in (y0w, y1w)
+           for z in (z0w, z1w)]
+    px0 = max(0, int(math.floor(min(p[0] for p in pts))))
+    px1 = min(self.l, int(math.ceil(max(p[0] for p in pts))) + 1)
+    py0 = max(0, int(math.floor(min(p[1] for p in pts))))
+    py1 = min(self.h, int(math.ceil(max(p[1] for p in pts))) + 1)
+    ss = self.ss
+    couverts = set()
+    for py in range(py0, py1):
+        for px in range(px0, px1):
+            r = g = b = 0.0
+            n = 0
+            tmin = 1e9
+            for sy in range(ss):
+                for sx in range(ss):
+                    dx = (px + (sx + 0.5) / ss - self.cx) / self.f
+                    dy = (self.cy - (py + (sy + 0.5) / ss)) / self.f
+                    h = inter(dx, dy)
+                    if h is None:
+                        continue
+                    t, nrm, X, Y, Z, info = h
+                    if t >= self.zb[py][px] + 0.03:
+                        continue
+                    c = matiere(info, X, Y, Z, nrm)
+                    if c is None:
+                        continue
+                    if not emissif:
+                        c = self.eclairer(c, X, Y, Z, 1.0, nrm)
+                    r += c[0]
+                    g += c[1]
+                    b += c[2]
+                    n += 1
+                    tmin = min(tmin, t)
+            if n:
+                t_cov = n / float(ss * ss)
+                self.px[py][px] = mel(self.px[py][px], (r / n, g / n, b / n), t_cov)
+                if t_cov > 0.45:
+                    self.zb[py][px] = tmin
+                    couverts.add((px, py))
+    if contour:
+        for (px, py) in couverts:
+            for qx, qy in ((px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)):
+                if (qx, qy) not in couverts and 0 <= qx < self.l and 0 <= qy < self.h:
+                    self.px[qy][qx] = mul(self.px[qy][qx], 1 - contour)
+    return couverts
+
+
+Monde.objet = _monde_objet
