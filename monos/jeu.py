@@ -64,6 +64,30 @@ def ecran(teinte):
     return "\033[0m\033[48;5;%dm\033[38;5;%dm\033[2J\033[3J\033[H" % (fond, teinte)
 
 
+def largeur_ecran():
+    return max(24, min(shutil.get_terminal_size().columns - 1, 40))
+
+
+def cadre(*lignes):
+    """Encadre des lignes ; None dessine une separation."""
+    n = largeur_ecran() - 4
+    corps = ["├%s┤" % ("─" * (n + 2)) if l is None else "│ %s │" % l[:n].ljust(n)
+             for l in lignes]
+    return "\n".join(["┌%s┐" % ("─" * (n + 2))] + corps + ["└%s┘" % ("─" * (n + 2))])
+
+
+def hud(partie, lieu):
+    fiche = CLASSES[partie["classe"]]
+    vie, maxi = partie["vie"], fiche["vie"]
+    pleins = (vie * 12 + maxi - 1) // maxi
+    alerte = "  DANGER" if 0 < vie * 3 <= maxi else ""
+    return cadre(
+        lieu.upper(), None,
+        "%s · %s" % (partie["nom"], partie["classe"]),
+        "PV %s %d/%d%s" % ("█" * pleins + "░" * (12 - pleins), vie, maxi, alerte),
+        "FOR %d  RUS %d  MAG %d" % (fiche["force"], fiche["ruse"], fiche["magie"]))
+
+
 def mise_en_page(texte):
     largeur = max(20, min(shutil.get_terminal_size().columns - 1, 60))
     lignes = []
@@ -86,12 +110,12 @@ def fondu(texte, entree=True):
         pause(0.04)
 
 
-def machine(texte):
+def machine(texte, entete=""):
     """Ecrit le texte lettre par lettre sur un ecran vide."""
     if not OPTIONS["effets"]:
-        dessiner(texte, teintes()[-1])
+        dessiner(entete + texte, teintes()[-1])
         return
-    sys.stdout.write(ecran(teintes()[-1]))
+    sys.stdout.write(ecran(teintes()[-1]) + entete)  # le cadre apparait d'un coup
     for lettre in texte:
         sys.stdout.write(lettre)
         sys.stdout.flush()
@@ -112,16 +136,17 @@ def touche():
     return recu
 
 
-def choisir(texte, choix, anime=True):
+def choisir(texte, choix, anime=True, entete=""):
     """Affiche un ecran et renvoie le numero (depuis 0) du choix valide."""
     texte = mise_en_page(texte)
     position = 0
+    entete = entete + "\n\n" if entete else ""
     if anime:
-        machine(texte)
+        machine(texte, entete)
     while True:
         menu = "\n".join(
             "%s %d) %s" % ("▶" if i == position else " ", i + 1, c) for i, c in enumerate(choix))
-        dessiner(texte + "\n\n" + mise_en_page(menu), teintes()[-1])
+        dessiner(entete + texte + "\n\n" + mise_en_page(menu), teintes()[-1])
         k = touche()
         if k in ("z", "Z", "\033[A", "\033OA"):
             position = (position - 1) % len(choix)
@@ -130,12 +155,12 @@ def choisir(texte, choix, anime=True):
         elif k in ("\r", "\n") or (k.isdigit() and 1 <= int(k) <= len(choix)):
             if k.isdigit():
                 position = int(k) - 1
-            fondu(texte, entree=False)
+            fondu(entete + texte, entree=False)
             return position
 
 
-def message(texte):
-    choisir(texte, ["Continuer"])
+def message(texte, entete=""):
+    choisir(texte, ["Continuer"], entete=entete)
 
 
 def emplacement(n):
@@ -163,7 +188,8 @@ def resume(n, histoire):
 
 def lancer_de(stat, bonus, difficulte):
     de = random.randint(1, 20)
-    entete = "Jet de %s (difficulte %d)\n\n" % (stat, difficulte)
+    titre = cadre("JET DE " + stat.upper(), "Bonus +%d  Objectif %d" % (bonus, difficulte))
+    entete = titre + "\n\n"
     if OPTIONS["effets"]:
         for i in range(12):
             dessiner(entete + "     [ %2d ]" % random.randint(1, 20), teintes()[-1])
@@ -171,7 +197,7 @@ def lancer_de(stat, bonus, difficulte):
     reussi = de == 20 or (de != 1 and de + bonus >= difficulte)
     verdict = "REUSSITE CRITIQUE !" if de == 20 else "ECHEC CRITIQUE !" if de == 1 \
         else "Reussi !" if reussi else "Rate."
-    message("%s     [ %2d ]\n\n%d + %d = %d\n%s" % (entete, de, de, bonus, de + bonus, verdict))
+    message("     [ %2d ]\n\n%d + %d = %d\n%s" % (de, de, bonus, de + bonus, verdict), titre)
     return reussi
 
 
@@ -179,14 +205,14 @@ def jouer(n, partie, histoire):
     while True:
         ecrire(emplacement(n), partie)
         scene = histoire[partie["scene"]]
-        entete = "%s | %s | PV %d\n%s\n\n" % (
-            partie["nom"], partie["classe"], partie["vie"], "-" * 20)
-        texte = entete + scene["texte"]
+        barre = hud(partie, scene["lieu"])
+        texte = scene["texte"]
         if "fin" in scene:
-            message(texte + "\n\nFIN : " + scene["fin"])
+            message(texte + "\n\nFIN : " + scene["fin"], barre)
             return
         possibles = scene["choix"]
-        i = choisir(texte, [c["texte"] for c in possibles] + ["Menu principal (partie sauvee)"])
+        i = choisir(texte, [c["texte"] for c in possibles] + ["Menu principal (partie sauvee)"],
+                    entete=barre)
         if i == len(possibles):
             return
         c = possibles[i]
@@ -262,8 +288,9 @@ def main():
     pause(0.8)
     fondu(titre, entree=False)
     while True:
-        i = choisir("=== %s ===" % TITRE,
-                    ["Nouvelle partie", "Continuer", "Parametres", "Aide", "Quitter"], anime=False)
+        i = choisir("",
+                    ["Nouvelle partie", "Continuer", "Parametres", "Aide", "Quitter"], anime=False,
+                    entete=cadre(TITRE, "un jeu de role textuel"))
         if i == 0:
             nouvelle_partie(histoire)
         elif i == 1:
