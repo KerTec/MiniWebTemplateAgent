@@ -1,0 +1,191 @@
+{
+ "debut": {
+  "lieu": "Village",
+  "texte": "Depuis trois nuits, la cendre tombe sur votre village. Au nord, la vieille tour s'est rallumée.",
+  "choix": [
+   {
+    "texte": "Partir par la forêt",
+    "vers": "foret"
+   },
+   {
+    "texte": "Prendre le pont",
+    "vers": "pont"
+   }
+  ]
+ },
+ "foret": {
+  "lieu": "Forêt",
+  "texte": "Entre les arbres noirs, un loup blessé gronde et vous barre la route.",
+  "choix": [
+   {
+    "texte": "Le repousser (force)",
+    "vers": "porte",
+    "jet": "force",
+    "difficulte": 11,
+    "degats": 4,
+    "echec": "porte"
+   },
+   {
+    "texte": "Le contourner sans bruit (ruse)",
+    "vers": "porte",
+    "jet": "ruse",
+    "difficulte": 11,
+    "degats": 3,
+    "echec": "porte"
+   },
+   {
+    "texte": "Soigner sa patte (magie)",
+    "vers": "loup",
+    "jet": "magie",
+    "difficulte": 12,
+    "degats": 3,
+    "echec": "porte"
+   }
+  ]
+ },
+ "loup": {
+  "lieu": "Forêt",
+  "texte": "La plaie se referme. Le loup incline la tête et marche à vos côtés.",
+  "choix": [
+   {
+    "texte": "Avancer avec lui",
+    "vers": "porte_loup"
+   }
+  ]
+ },
+ "pont": {
+  "lieu": "Pont",
+  "texte": "Le pont de corde craque au-dessus du ravin.",
+  "choix": [
+   {
+    "texte": "Courir (force)",
+    "vers": "porte",
+    "jet": "force",
+    "difficulte": 10,
+    "degats": 4,
+    "echec": "porte"
+   },
+   {
+    "texte": "Tester chaque planche (ruse)",
+    "vers": "porte",
+    "jet": "ruse",
+    "difficulte": 10,
+    "degats": 4,
+    "echec": "porte"
+   }
+  ]
+ },
+ "porte": {
+  "lieu": "Porte de la tour",
+  "texte": "La porte de la tour est close. Une rune rouge pulse au centre.",
+  "choix": [
+   {
+    "texte": "Enfoncer la porte (force)",
+    "vers": "sommet",
+    "jet": "force",
+    "difficulte": 13,
+    "degats": 3,
+    "echec": "cave"
+   },
+   {
+    "texte": "Crocheter la serrure (ruse)",
+    "vers": "sommet",
+    "jet": "ruse",
+    "difficulte": 12,
+    "degats": 3,
+    "echec": "cave"
+   },
+   {
+    "texte": "Briser la rune (magie)",
+    "vers": "sommet",
+    "jet": "magie",
+    "difficulte": 12,
+    "degats": 3,
+    "echec": "cave"
+   }
+  ]
+ },
+ "porte_loup": {
+  "lieu": "Porte de la tour",
+  "texte": "Le loup gratte le sol et découvre un passage secret sous la tour.",
+  "choix": [
+   {
+    "texte": "Suivre le passage",
+    "vers": "sommet"
+   }
+  ]
+ },
+ "cave": {
+  "lieu": "Cave",
+  "texte": "Le sol cède. Vous tombez dans la cave. Un escalier monte vers une lueur, une sortie mène dehors.",
+  "choix": [
+   {
+    "texte": "Monter l'escalier",
+    "vers": "sommet"
+   },
+   {
+    "texte": "Rentrer au village",
+    "vers": "fuite"
+   }
+  ]
+ },
+ "sommet": {
+  "lieu": "Sommet",
+  "texte": "Au sommet, une jeune dragonne couve un œuf fendu. Sa fièvre embrase la tour.",
+  "choix": [
+   {
+    "texte": "Combattre (force)",
+    "vers": "victoire",
+    "jet": "force",
+    "difficulte": 14,
+    "degats": 6,
+    "echec": "sommet"
+   },
+   {
+    "texte": "Voler la braise (ruse)",
+    "vers": "voleur",
+    "jet": "ruse",
+    "difficulte": 14,
+    "degats": 5,
+    "echec": "sommet"
+   },
+   {
+    "texte": "Apaiser la fièvre (magie)",
+    "vers": "paix",
+    "jet": "magie",
+    "difficulte": 13,
+    "degats": 4,
+    "echec": "sommet"
+   },
+   {
+    "texte": "Redescendre",
+    "vers": "fuite"
+   }
+  ]
+ },
+ "victoire": {
+  "lieu": "Sommet",
+  "texte": "La dragonne s'envole, vaincue. La cendre cesse de tomber.",
+  "fin": "Le héros du village"
+ },
+ "voleur": {
+  "lieu": "Sommet",
+  "texte": "La braise dans votre sac, vous filez. La tour s'éteint derrière vous.",
+  "fin": "La braise volée"
+ },
+ "paix": {
+  "lieu": "Sommet",
+  "texte": "La fièvre tombe et l'œuf éclot. La dragonne veillera désormais sur le village.",
+  "fin": "La gardienne"
+ },
+ "fuite": {
+  "lieu": "Village",
+  "texte": "Vous rentrez. La cendre tombe toujours, et le village devra partir.",
+  "fin": "L'exil"
+ },
+ "mort": {
+  "lieu": "Tour",
+  "texte": "Vos forces vous abandonnent. La cendre vous recouvre.",
+  "fin": "Tombé au combat"
+ }
+}

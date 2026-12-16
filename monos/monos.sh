@@ -12,6 +12,7 @@ while true; do
     echo "2) Python"
     echo "3) Mettre a jour les paquets"
     echo "4) Mes projets"
+    echo "5) Jeu : La Tour de Cendre"
     echo "0) Quitter vers le terminal"
     printf 'Choix : '
     read -r choix || break
@@ -20,6 +21,7 @@ while true; do
         2) echo "(exit() pour revenir)"; python3 ;;
         3) apk update && apk upgrade; pause ;;
         4) mkdir -p "$HOME/monos"; ls -lA "$HOME/monos"; pause ;;
+        5) python3 "$HOME/monos/jeu/jeu.py" ;;
         0) break ;;
         *) echo "Choix inconnu" ;;
     esac

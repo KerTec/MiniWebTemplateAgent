@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""La Tour de Cendre : petit jeu de role textuel pour iSH."""
+import json, os, random, shutil, sys, termios, textwrap, time, tty
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+DONNEES = os.path.expanduser("~/monos/jdr")
+TITRE = "LA TOUR DE CENDRE"
+FD = sys.stdin.fileno()
+# teintes du plus sombre au plus vif (palette 256 couleurs, fond noir)
+TEINTES = {
+    "blanc": [234, 237, 240, 244, 248, 252, 255],
+    "vert": [22, 22, 28, 34, 40, 46, 82],
+    "bleu": [17, 18, 19, 25, 31, 39, 45],
+    "ambre": [52, 58, 94, 130, 172, 214, 220],
+    "rouge": [52, 52, 88, 124, 160, 196, 203],
+}
+# memes couleurs, du plus clair au plus fonce (fond blanc)
+CLAIR = {
+    "blanc": [254, 251, 248, 244, 240, 236, 232],
+    "vert": [194, 157, 114, 71, 34, 28, 22],
+    "bleu": [195, 153, 111, 69, 26, 19, 17],
+    "ambre": [230, 223, 222, 179, 136, 130, 94],
+    "rouge": [224, 217, 210, 167, 160, 124, 88],
+}
+VITESSES = {"lente": 2.0, "normale": 1.0, "rapide": 0.4}
+CLASSES = {
+    "Guerrier": {"vie": 14, "force": 4, "ruse": 1, "magie": 0},
+    "Mage": {"vie": 9, "force": 0, "ruse": 2, "magie": 4},
+    "Voleur": {"vie": 11, "force": 1, "ruse": 4, "magie": 1},
+}
+
+
+def lire(chemin, defaut):
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return defaut
+
+
+def ecrire(chemin, contenu):
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    with open(chemin + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(contenu, f, ensure_ascii=False)
+    os.replace(chemin + ".tmp", chemin)
+
+
+OPTIONS = {"couleur": "blanc", "vitesse": "normale", "effets": True, "fond": "noir"}
+OPTIONS.update(lire(DONNEES + "/options.json", {}))
+
+
+def pause(duree):
+    if OPTIONS["effets"]:
+        time.sleep(duree * VITESSES[OPTIONS["vitesse"]])
+
+
+def teintes():
+    return (TEINTES if OPTIONS["fond"] == "noir" else CLAIR)[OPTIONS["couleur"]]
+
+
+def mise_en_page(texte):
+    largeur = max(20, min(shutil.get_terminal_size().columns - 1, 60))
+    lignes = []
+    for ligne in texte.split("\n"):
+        lignes += textwrap.wrap(ligne, largeur) or [""]
+    return "\n".join(lignes)
+
+
+def dessiner(texte, teinte):
+    sys.stdout.write("\033[2J\033[3J\033[H\033[38;5;%dm%s\033[0m\n" % (teinte, texte))
+    sys.stdout.flush()
+
+
+def fondu(texte, entree=True):
+    if not OPTIONS["effets"]:
+        return
+    rampe = teintes() if entree else teintes()[::-1]
+    for teinte in rampe:
+        dessiner(texte, teinte)
+        pause(0.04)
+
+
+def machine(texte):
+    """Ecrit le texte lettre par lettre sur un ecran vide."""
+    if not OPTIONS["effets"]:
+        dessiner(texte, teintes()[-1])
+        return
+    sys.stdout.write("\033[2J\033[3J\033[H\033[38;5;%dm" % teintes()[-1])
+    for lettre in texte:
+        sys.stdout.write(lettre)
+        sys.stdout.flush()
+        pause(0.012)
+    sys.stdout.write("\033[0m\n")
+
+
+def touche():
+    termios.tcflush(FD, termios.TCIFLUSH)  # ignore les touches tapees pendant une animation
+    ancien = termios.tcgetattr(FD)
+    try:
+        tty.setcbreak(FD)
+        recu = os.read(FD, 8).decode("utf-8", "ignore")
+    finally:
+        termios.tcsetattr(FD, termios.TCSADRAIN, ancien)
+    if recu in ("", "\x04"):
+        raise KeyboardInterrupt
+    return recu
+
+
+def choisir(texte, choix, anime=True):
+    """Affiche un ecran et renvoie le numero (depuis 0) du choix valide."""
+    texte = mise_en_page(texte)
+    position = 0
+    if anime:
+        machine(texte)
+    while True:
+        menu = "\n".join(
+            "%s %d) %s" % ("▶" if i == position else " ", i + 1, c) for i, c in enumerate(choix))
+        dessiner(texte + "\n\n" + mise_en_page(menu), teintes()[-1])
+        k = touche()
+        if k in ("z", "Z", "\033[A", "\033OA"):
+            position = (position - 1) % len(choix)
+        elif k in ("s", "S", "\033[B", "\033OB"):
+            position = (position + 1) % len(choix)
+        elif k in ("\r", "\n") or (k.isdigit() and 1 <= int(k) <= len(choix)):
+            if k.isdigit():
+                position = int(k) - 1
+            fondu(texte, entree=False)
+            return position
+
+
+def message(texte):
+    choisir(texte, ["Continuer"])
+
+
+def emplacement(n):
+    return "%s/partie%d.json" % (DONNEES, n)
+
+
+def charger(n):
+    """Renvoie la partie, None si vide, False si le fichier est illisible."""
+    if not os.path.exists(emplacement(n)):
+        return None
+    partie = lire(emplacement(n), False)
+    cles = {"nom", "classe", "vie", "scene"}
+    return partie if isinstance(partie, dict) and cles <= set(partie) else False
+
+
+def resume(n, histoire):
+    p = charger(n)
+    if p is None:
+        return "Emplacement %d : vide" % n
+    if p is False or p["scene"] not in histoire:
+        return "Emplacement %d : illisible" % n
+    return "%d : %s (%s), %d PV, %s" % (
+        n, p["nom"], p["classe"], p["vie"], histoire[p["scene"]]["lieu"])
+
+
+def lancer_de(stat, bonus, difficulte):
+    de = random.randint(1, 20)
+    entete = "Jet de %s (difficulte %d)\n\n" % (stat, difficulte)
+    if OPTIONS["effets"]:
+        for i in range(12):
+            dessiner(entete + "     [ %2d ]" % random.randint(1, 20), teintes()[-1])
+            pause(0.04 + i * 0.008)
+    reussi = de == 20 or (de != 1 and de + bonus >= difficulte)
+    verdict = "REUSSITE CRITIQUE !" if de == 20 else "ECHEC CRITIQUE !" if de == 1 \
+        else "Reussi !" if reussi else "Rate."
+    message("%s     [ %2d ]\n\n%d + %d = %d\n%s" % (entete, de, de, bonus, de + bonus, verdict))
+    return reussi
+
+
+def jouer(n, partie, histoire):
+    while True:
+        ecrire(emplacement(n), partie)
+        scene = histoire[partie["scene"]]
+        entete = "%s | %s | PV %d\n%s\n\n" % (
+            partie["nom"], partie["classe"], partie["vie"], "-" * 20)
+        texte = entete + scene["texte"]
+        if "fin" in scene:
+            message(texte + "\n\nFIN : " + scene["fin"])
+            return
+        possibles = scene["choix"]
+        i = choisir(texte, [c["texte"] for c in possibles] + ["Menu principal (partie sauvee)"])
+        if i == len(possibles):
+            return
+        c = possibles[i]
+        if "jet" not in c:
+            partie["scene"] = c["vers"]
+        elif lancer_de(c["jet"], CLASSES[partie["classe"]][c["jet"]], c["difficulte"]):
+            partie["scene"] = c["vers"]
+        else:
+            partie["vie"] = max(0, partie["vie"] - c["degats"])
+            partie["scene"] = c["echec"] if partie["vie"] > 0 else "mort"
+            message("Vous perdez %d PV." % c["degats"])
+
+
+def nouvelle_partie(histoire):
+    n = choisir("Dans quel emplacement ?",
+                [resume(i, histoire) for i in (1, 2, 3)] + ["Retour"]) + 1
+    if n == 4:
+        return
+    if charger(n) is not None and choisir(
+            "Cet emplacement contient deja une partie. L'effacer ?", ["Non", "Oui"]) != 1:
+        return
+    dessiner("Nom de votre heros (puis Entree) :", teintes()[-1])
+    termios.tcflush(FD, termios.TCIFLUSH)
+    nom = "".join(c for c in input("> ") if c.isprintable()).strip()[:20] or "Aldric"
+    noms = list(CLASSES)
+    fiches = ["%s (PV %d, force %d, ruse %d, magie %d)" % (
+        k, v["vie"], v["force"], v["ruse"], v["magie"]) for k, v in CLASSES.items()]
+    classe = noms[choisir("Choisissez votre classe, %s." % nom, fiches)]
+    jouer(n, {"nom": nom, "classe": classe, "vie": CLASSES[classe]["vie"], "scene": "debut"},
+          histoire)
+
+
+def continuer(histoire):
+    i = choisir("Quelle partie reprendre ?",
+                [resume(n, histoire) for n in (1, 2, 3)] + ["Retour"])
+    if i == 3:
+        return
+    partie = charger(i + 1)
+    if not partie or partie["scene"] not in histoire or partie["classe"] not in CLASSES:
+        message("Aucune partie lisible dans cet emplacement.")
+    else:
+        jouer(i + 1, partie, histoire)
+
+
+def parametres():
+    while True:
+        i = choisir("PARAMETRES\nLa taille du texte se regle dans iSH (icone d'engrenage).", [
+            "Couleur : " + OPTIONS["couleur"],
+            "Vitesse : " + OPTIONS["vitesse"],
+            "Effets : " + ("oui" if OPTIONS["effets"] else "non"),
+            "Fond de l'ecran : " + OPTIONS["fond"],
+            "Retour"], anime=False)
+        if i == 4:
+            return
+        if i == 2:
+            OPTIONS["effets"] = not OPTIONS["effets"]
+        else:
+            cle, valeurs = [("couleur", list(TEINTES)), ("vitesse", list(VITESSES)),
+                            None, ("fond", ["noir", "blanc"])][i]
+            actuel = valeurs.index(OPTIONS[cle]) if OPTIONS[cle] in valeurs else 0
+            OPTIONS[cle] = valeurs[(actuel + 1) % len(valeurs)]
+        ecrire(DONNEES + "/options.json", OPTIONS)
+
+
+def main():
+    if not sys.stdin.isatty():
+        sys.exit("Lancez le jeu dans un terminal.")
+    histoire = lire(ICI + "/histoire.json", None)
+    if not histoire:
+        sys.exit("histoire.json introuvable ou mal ecrit.")
+    titre = "\n\n   === %s ===\n\n   un jeu de role textuel" % TITRE
+    fondu(titre)
+    pause(0.8)
+    fondu(titre, entree=False)
+    while True:
+        i = choisir("=== %s ===" % TITRE,
+                    ["Nouvelle partie", "Continuer", "Parametres", "Aide", "Quitter"], anime=False)
+        if i == 0:
+            nouvelle_partie(histoire)
+        elif i == 1:
+            continuer(histoire)
+        elif i == 2:
+            parametres()
+        elif i == 3:
+            message("AIDE\n\nz : monter\ns : descendre\nEntree : valider\n"
+                    "1 a 9 : choisir directement\nCtrl+C : quitter (touche Control puis c)\n\n"
+                    "La partie est sauvegardee a chaque scene.\n"
+                    "De a 20 faces : 20 reussit toujours, 1 rate toujours.")
+        else:
+            return
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        pass
+    finally:
+        sys.stdout.write("\033[0m\033[2J\033[H")
