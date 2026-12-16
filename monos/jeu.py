@@ -58,6 +58,12 @@ def teintes():
     return (TEINTES if OPTIONS["fond"] == "noir" else CLAIR)[OPTIONS["couleur"]]
 
 
+def ecran(teinte):
+    """Efface l'ecran, peint le fond et regle la couleur du texte."""
+    fond = 231 if OPTIONS["fond"] == "blanc" else 16
+    return "\033[0m\033[48;5;%dm\033[38;5;%dm\033[2J\033[3J\033[H" % (fond, teinte)
+
+
 def mise_en_page(texte):
     largeur = max(20, min(shutil.get_terminal_size().columns - 1, 60))
     lignes = []
@@ -67,7 +73,7 @@ def mise_en_page(texte):
 
 
 def dessiner(texte, teinte):
-    sys.stdout.write("\033[2J\033[3J\033[H\033[38;5;%dm%s\033[0m\n" % (teinte, texte))
+    sys.stdout.write(ecran(teinte) + texte + "\n")
     sys.stdout.flush()
 
 
@@ -85,12 +91,12 @@ def machine(texte):
     if not OPTIONS["effets"]:
         dessiner(texte, teintes()[-1])
         return
-    sys.stdout.write("\033[2J\033[3J\033[H\033[38;5;%dm" % teintes()[-1])
+    sys.stdout.write(ecran(teintes()[-1]))
     for lettre in texte:
         sys.stdout.write(lettre)
         sys.stdout.flush()
         pause(0.012)
-    sys.stdout.write("\033[0m\n")
+    sys.stdout.write("\n")
 
 
 def touche():
