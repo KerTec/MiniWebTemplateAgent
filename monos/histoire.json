@@ -51,7 +51,8 @@
     "texte": "Avancer avec lui",
     "vers": "porte_loup"
    }
-  ]
+  ],
+  "objet": "Croc de loup"
  },
  "pont": {
   "lieu": "Pont",
@@ -127,7 +128,8 @@
     "texte": "Rentrer au village",
     "vers": "fuite"
    }
-  ]
+  ],
+  "objet": "Amulette usee"
  },
  "sommet": {
   "lieu": "Sommet",

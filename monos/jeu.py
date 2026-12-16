@@ -30,6 +30,19 @@ CLASSES = {
 }
 
 
+# objet : (description, caracteristique amelioree, bonus) ; "soin" se consomme
+OBJETS = {
+    "Potion": ("rend 6 PV", "soin", 6),
+    "Epee courte": ("+1 en force", "force", 1),
+    "Baton de frene": ("+1 en magie", "magie", 1),
+    "Dague fine": ("+1 en ruse", "ruse", 1),
+    "Croc de loup": ("+1 en force", "force", 1),
+    "Amulette usee": ("+1 en magie", "magie", 1),
+}
+DEPART = {"Guerrier": "Epee courte", "Mage": "Baton de frene", "Voleur": "Dague fine"}
+PARTIE = None  # (emplacement, partie) pendant le jeu
+
+
 def lire(chemin, defaut):
     try:
         with open(chemin, encoding="utf-8") as f:
@@ -76,6 +89,34 @@ def cadre(*lignes):
     return "\n".join(["┌%s┐" % ("─" * (n + 2))] + corps + ["└%s┘" % ("─" * (n + 2))])
 
 
+def total(partie, stat):
+    bonus = sum(OBJETS[o][2] for o in partie.get("sac", []) if o in OBJETS and OBJETS[o][1] == stat)
+    return CLASSES[partie["classe"]][stat] + bonus
+
+
+def inventaire():
+    """Ecran du sac, ouvert avec la touche i ; on peut y boire une potion."""
+    global PARTIE
+    n, partie = PARTIE
+    PARTIE = None  # pas de sac ouvert par-dessus le sac
+    try:
+        while True:
+            sac = partie["sac"]
+            maxi = CLASSES[partie["classe"]]["vie"]
+            lignes = ["%s : %s" % (o, OBJETS[o][0]) for o in sac if o in OBJETS]
+            titre = cadre("INVENTAIRE", "PV %d/%d" % (partie["vie"], maxi), None,
+                          *(lignes or ["(sac vide)"]))
+            peut_boire = "Potion" in sac and 0 < partie["vie"] < maxi
+            choix = (["Boire une potion"] if peut_boire else []) + ["Refermer le sac"]
+            if choisir("", choix, anime=False, entete=titre) == len(choix) - 1:
+                return
+            sac.remove("Potion")
+            partie["vie"] = min(maxi, partie["vie"] + OBJETS["Potion"][2])
+            ecrire(emplacement(n), partie)
+    finally:
+        PARTIE = (n, partie)
+
+
 def hud(partie, lieu):
     fiche = CLASSES[partie["classe"]]
     vie, maxi = partie["vie"], fiche["vie"]
@@ -85,7 +126,8 @@ def hud(partie, lieu):
         lieu.upper(), None,
         "%s · %s" % (partie["nom"], partie["classe"]),
         "PV %s %d/%d%s" % ("█" * pleins + "░" * (12 - pleins), vie, maxi, alerte),
-        "FOR %d  RUS %d  MAG %d" % (fiche["force"], fiche["ruse"], fiche["magie"]))
+        "FOR %d  RUS %d  MAG %d" % tuple(total(partie, k) for k in ("force", "ruse", "magie")),
+        "[i] Inventaire (%d)" % len(partie.get("sac", [])))
 
 
 def mise_en_page(texte):
@@ -140,14 +182,19 @@ def choisir(texte, choix, anime=True, entete=""):
     """Affiche un ecran et renvoie le numero (depuis 0) du choix valide."""
     texte = mise_en_page(texte)
     position = 0
-    entete = entete + "\n\n" if entete else ""
+    def haut():
+        e = entete() if callable(entete) else entete
+        return e + "\n\n" if e else ""
     if anime:
-        machine(texte, entete)
+        machine(texte, haut())
     while True:
         menu = "\n".join(
             "%s %d) %s" % ("▶" if i == position else " ", i + 1, c) for i, c in enumerate(choix))
-        dessiner(entete + texte + "\n\n" + mise_en_page(menu), teintes()[-1])
+        dessiner(haut() + texte + "\n\n" + mise_en_page(menu), teintes()[-1])
         k = touche()
+        if k in ("i", "I") and PARTIE:
+            inventaire()
+            continue
         if k in ("z", "Z", "\033[A", "\033OA"):
             position = (position - 1) % len(choix)
         elif k in ("s", "S", "\033[B", "\033OB"):
@@ -155,7 +202,7 @@ def choisir(texte, choix, anime=True, entete=""):
         elif k in ("\r", "\n") or (k.isdigit() and 1 <= int(k) <= len(choix)):
             if k.isdigit():
                 position = int(k) - 1
-            fondu(entete + texte, entree=False)
+            fondu(haut() + texte, entree=False)
             return position
 
 
@@ -202,11 +249,30 @@ def lancer_de(stat, bonus, difficulte):
 
 
 def jouer(n, partie, histoire):
+    global PARTIE
+    partie.setdefault("sac", [DEPART[partie["classe"]], "Potion"])
+    partie.setdefault("recus", [])
+    PARTIE = (n, partie)
+    try:
+        aventure(n, partie, histoire)
+    finally:
+        PARTIE = None
+
+
+def aventure(n, partie, histoire):
     while True:
-        ecrire(emplacement(n), partie)
         scene = histoire[partie["scene"]]
-        barre = hud(partie, scene["lieu"])
         texte = scene["texte"]
+        objet = scene.get("objet")
+        if objet and partie["scene"] not in partie["recus"]:
+            partie["recus"].append(partie["scene"])
+            partie["sac"].append(objet)
+        if objet:
+            texte += "\n\nObjet obtenu : " + objet
+        ecrire(emplacement(n), partie)
+
+        def barre():
+            return hud(partie, scene["lieu"])
         if "fin" in scene:
             message(texte + "\n\nFIN : " + scene["fin"], barre)
             return
@@ -218,7 +284,7 @@ def jouer(n, partie, histoire):
         c = possibles[i]
         if "jet" not in c:
             partie["scene"] = c["vers"]
-        elif lancer_de(c["jet"], CLASSES[partie["classe"]][c["jet"]], c["difficulte"]):
+        elif lancer_de(c["jet"], total(partie, c["jet"]), c["difficulte"]):
             partie["scene"] = c["vers"]
         else:
             partie["vie"] = max(0, partie["vie"] - c["degats"])
@@ -299,7 +365,7 @@ def main():
             parametres()
         elif i == 3:
             message("AIDE\n\nz : monter\ns : descendre\nEntree : valider\n"
-                    "1 a 9 : choisir directement\nCtrl+C : quitter (touche Control puis c)\n\n"
+                    "1 a 9 : choisir directement\ni : inventaire (en jeu)\nCtrl+C : quitter (touche Control puis c)\n\n"
                     "La partie est sauvegardee a chaque scene.\n"
                     "De a 20 faces : 20 reussit toujours, 1 rate toujours.")
         else:
