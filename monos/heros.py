@@ -90,6 +90,10 @@ def lire(chemin, defaut):
 
 def ecrire(chemin, contenu):
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    try:  # iSH n'efface pas toujours un fichier qu'on réécrit : on repart d'un fichier neuf
+        os.remove(chemin + ".tmp")
+    except OSError:
+        pass
     with open(chemin + ".tmp", "w", encoding="utf-8") as f:
         json.dump(contenu, f, ensure_ascii=False)
     os.replace(chemin + ".tmp", chemin)
