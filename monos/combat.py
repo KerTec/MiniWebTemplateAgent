@@ -72,8 +72,10 @@ def multiplier(expr, k):
 
 
 class Combat(object):
-    def __init__(self, n, p, monstres, lieu, fuite, vue=None):
+    def __init__(self, n, p, monstres, lieu, fuite, vue=None, prep=None):
         self.n, self.p, self.lieu, self.fuite = n, p, lieu, fuite
+        self.prep = dict(prep or {})  # préparatifs faits avant le combat (exploration)
+        self.frappes = [list(x) for x in self.prep.get("frappes", [])]
         self.vue = vue          # image du lieu (vue à la première personne)
         self.blesse = False     # le héros vient d'être touché : l'image rougit
         self.lignes_image = {}  # hauteur de l'image selon la taille de l'écran
@@ -90,7 +92,7 @@ class Combat(object):
         self.monstres = monstres
         self.journal = []
         self.round = 0
-        self.pvt = 0
+        self.pvt = self.prep.get("pvt", 0)
         self.buffs = {}
         self.conc = None  # (nom du sort, effet)
         self.zones = []
@@ -385,7 +387,7 @@ class Combat(object):
         if self.etats.get("entravé"):
             av -= 1
         de = d20(1 if av > 0 else (-1 if av < 0 else 0))
-        bonus += self.buffs.get("att_fixe", 0)
+        bonus += self.buffs.get("att_fixe", 0) + self.prep.get("toucher", 0)
         if self.buffs.get("att"):
             bonus += H.des(self.buffs["att"])
         ca = cible.b["ca"] - (2 if "ralenti" in cible.etats else 0)
@@ -468,6 +470,7 @@ class Combat(object):
                 extra.append("frénésie %d" % f)
         if self.buffs.get("arme"):
             val += self.buffs["arme"]
+        val += self.prep.get("aiguise", 0)
         total_degats = self.degats_monstre(cible, val, type_)
         # dégâts supplémentaires
         sup = 0
@@ -514,6 +517,13 @@ class Combat(object):
             s = H.des("8d10")
             sup += self.degats_monstre(cible, s, "psychiques")
             extra.append("enfers %d" % s)
+        for f in self.frappes:  # arme enflammée, eau bénite, bénédiction…
+            if f[2] > 0 and cible.pv > 0:
+                f[2] -= 1
+                s = H.des(f[0]) * mult
+                sup += self.degats_monstre(cible, s, f[1])
+                extra.append("%s %d" % ({"feu": "flammes", "radiants": "lumière"}.get(
+                    f[1], f[1]), s))
         msg = "%s %s : %d %s" % ("COUP CRITIQUE sur" if crit else "Vous touchez",
                                  cible.le(), total_degats + sup, type_)
         if extra:
@@ -1401,8 +1411,10 @@ class Combat(object):
     # ------------------------------------------------------------ déroulement
     def initiative(self):
         av = 1 if self.cb["init_avantage"] else 0
-        jet = d20(av) + self.P["init"]
+        jet = d20(av) + self.P["init"] + self.prep.get("init", 0)
         meilleur = max(d20() + mo.b["init"] for mo in self.monstres)
+        if self.prep.get("repere"):
+            meilleur += 3
         return jet, meilleur
 
     def jouer(self):
@@ -1415,11 +1427,18 @@ class Combat(object):
             g = random.randint(1, self.cb["arts"]) + self.niv
             self.p["vie"] = min(self.p["pvmax"], self.p["vie"] + g)
             self.dire("Métabolisme surnaturel : +%d PV et tout votre crédo." % g, "v")
+        prets = self.preparatifs()
+        if prets:
+            self.dire("Préparé : " + prets + ".", "v")
         jet, adverse = self.initiative()
-        heros_premier = jet >= adverse
-        self.dire("Initiative : %d contre %d — %s." % (jet, adverse, "vous agissez en premier"
-                                                       if heros_premier else
-                                                       "l'ennemi agit en premier"), "t")
+        surprise = self.prep.get("surprise")
+        heros_premier = jet >= adverse or surprise
+        if surprise:
+            self.dire("Embuscade ! Les ennemis, surpris, ne réagissent pas ce round.", "A")
+        else:
+            self.dire("Initiative : %d contre %d — %s." % (
+                jet, adverse, "vous agissez en premier" if heros_premier else
+                "l'ennemi agit en premier"), "t")
         ordre = ("heros", "monstres") if heros_premier else ("monstres", "heros")
         ui.transition(self.ecran())
         self.round = 0
@@ -1437,6 +1456,8 @@ class Combat(object):
                         if not self.vivants():
                             return self.victoire()
                 else:
+                    if surprise and self.round == 1:
+                        continue
                     for mo in self.monstres:
                         if self.p["vie"] <= 0:
                             break
@@ -1448,6 +1469,21 @@ class Combat(object):
                     if not self.vivants():
                         return self.victoire()
 
+    def preparatifs(self):
+        x = self.prep
+        morceaux = []
+        if x.get("init"):
+            morceaux.append("initiative +%d" % x["init"])
+        if x.get("toucher"):
+            morceaux.append("toucher +%d" % x["toucher"])
+        if x.get("pvt"):
+            morceaux.append("%d PV temporaires" % x["pvt"])
+        if x.get("aiguise"):
+            morceaux.append("lame affûtée")
+        for de, t, nb in self.frappes:
+            morceaux.append("%s %s ×%d" % (de, t, nb))
+        return ", ".join(morceaux)
+
     def victoire(self):
         self.dire("Victoire !", "A")
         self.pvt = 0
@@ -1458,10 +1494,10 @@ class Combat(object):
         return "victoire"
 
 
-def combattre(n, p, liste, lieu, fuite=False, perso=None, vue=None):
+def combattre(n, p, liste, lieu, fuite=False, perso=None, vue=None, prep=None):
     """liste = [(nom, nombre)] ; renvoie 'victoire', 'fuite' ou 'defaite'."""
     monstres = creer_monstres(liste, perso)
-    c = Combat(n, p, monstres, lieu, fuite, vue)
+    c = Combat(n, p, monstres, lieu, fuite, vue, prep)
     issue = c.jouer()
     p["vie"] = max(0, min(p["vie"], p["pvmax"]))
     return issue

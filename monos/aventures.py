@@ -18,7 +18,7 @@ Format d'un fichier d'aventure (UTF-8) :
     == entree | Entrée de la tombe
     Texte de la scène. Une ligne vide sépare les paragraphes.
     !objet Potion de soins          (effets : combat, degats, soin, or, objet, perd, xp,
-    !drapeau porte_vue               drapeau, efface, repos, si, fin)
+    !drapeau porte_vue               drapeau, efface, repos, si, fin, prep)
     * Descendre l'escalier -> escalier
     * Examiner les dalles [Perception 12] -> dalles_ok / dalles_rate
     * {drapeau:porte_vue, !objet:Clé} Forcer la porte [Athlétisme 13] -> ok / rate
@@ -30,6 +30,7 @@ import time
 
 import bestiaire as B
 import combat as CB
+import exploration as EX
 import heros as H
 import progression as PG
 import regles as R
@@ -142,6 +143,8 @@ def _monstre(ligne):
             d["init"] = int(val)
         elif cle == "f":
             d["feminin"] = True
+        elif cle == "m":
+            d["feminin"] = False
         elif cle == "propre":
             d["propre"] = True
         elif cle == "att":
@@ -261,6 +264,12 @@ def lire_aventure(chemin):
                     sc["effets"].append((cmd, val))
                 elif cmd == "repos":
                     sc["effets"].append(("repos", True))
+                elif cmd == "prep":  # !prep surprise | init 3 | toucher 1 | pvt 5
+                    mots = val.split()
+                    if mots[0] not in ("surprise", "init", "toucher", "pvt"):
+                        raise Erreur("préparation inconnue : %s" % val)
+                    sc["effets"].append(("prep", (mots[0], int(mots[1]) if len(mots) > 1
+                                                  else 1)))
                 else:
                     raise Erreur("effet inconnu : !%s" % cmd)
                 continue
@@ -313,8 +322,8 @@ def verifier(adv):
                 elif t[1] not in CARAC:
                     pb.append("%s : caractéristique inconnue « %s »" % (ident, t[1]))
             for neg, cle, val in c["cond"]:
-                if cle not in ("drapeau", "objet", "classe", "espece", "sort", "or", "comp",
-                               "niveau"):
+                if cle not in ("drapeau", "objet", "classe", "espece", "historique", "sort",
+                               "or", "comp", "niveau"):
                     pb.append("%s : condition inconnue « %s »" % (ident, cle))
         effets = dict()
         for cmd, val in s["effets"]:
@@ -402,10 +411,22 @@ def a_venir():
 
 
 def par_id(ident):
+    if ident == "_prologue":
+        return prologue()
     for a in catalogue():
         if a["id"] == ident:
             return a
     return None
+
+
+def prologue():
+    """L'arrivée du héros au Refuge : une aventure cachée, jouée après la création."""
+    if "prologue" not in _CACHE:
+        try:
+            _CACHE["prologue"] = lire_aventure(os.path.join(DOSSIER, "_prologue.txt"))
+        except (Erreur, OSError, ValueError):
+            _CACHE["prologue"] = None
+    return _CACHE["prologue"]
 
 
 # ------------------------------------------------------------------ jets de dés
@@ -416,6 +437,15 @@ def gros_nombre(n):
         for i in range(3):
             lignes[i] += CHIFFRES[c][i] + " "
     return [l.rstrip() for l in lignes]
+
+
+DERNIER = {"de": 0}  # le dernier d20 gardé (20 : réussite critique, 1 : échec critique)
+BRAVO = ["Les dieux du hasard applaudissent.", "Même le dé est impressionné.",
+         "Un barde, quelque part, prend des notes.", "On racontera ça en taverne.",
+         "Votre ancêtre le plus vantard serait fier.", "Le destin vous fait un clin d'œil."]
+AIE = ["Les dieux du hasard détournent le regard.", "Le dé roule sous un meuble, honteux.",
+       "Quelque part, un gobelin ricane.", "On fera comme si personne n'avait rien vu.",
+       "Votre dignité fait un jet de sauvegarde. Raté.", "Le destin a un humour douteux."]
 
 
 def jet(titre, bonus, objectif, avantage=0, chanceux=False, plancher=0):
@@ -433,6 +463,8 @@ def jet(titre, bonus, objectif, avantage=0, chanceux=False, plancher=0):
     reussi = garde == 20 or (garde != 1 and de + bonus >= objectif)
     verdict = ("RÉUSSITE CRITIQUE !" if garde == 20 else "ÉCHEC CRITIQUE !" if garde == 1
                else "RÉUSSITE" if reussi else "ÉCHEC")
+    DERNIER["de"] = garde
+    mot = random.choice(BRAVO) if garde == 20 else random.choice(AIE) if garde == 1 else None
 
     def ecran(valeur, final, flash=False):
         haut = ui.entete(titre.upper(), droite="objectif %d" % objectif)
@@ -457,6 +489,8 @@ def jet(titre, bonus, objectif, avantage=0, chanceux=False, plancher=0):
                 de, "+" if bonus >= 0 else "−", abs(bonus), de + bonus), W))
             corps.append("")
             corps.append(m("H" if flash else role) + ui.centrer(verdict, W))
+            if mot:
+                corps.append(m("d") + ui.centrer(mot, W))
         return ui._composer(haut, corps, ui.pied(("Entrée", "continuer")) if final else "")
 
     if ui.OPTIONS.get("effets"):
@@ -555,6 +589,8 @@ def condition(p, st, cond):
             ok = p["classe"] in [x.strip() for x in val.split("|")]
         elif cle == "espece":
             ok = p.get("espece") in [x.strip() for x in val.split("|")]
+        elif cle == "historique":
+            ok = p.get("historique") in [x.strip() for x in val.split("|")]
         elif cle == "sort":
             ok = val in sorts_connus(p) and (niveau_sort(val) == 0 or val not in R.SORTS
                                              or emplacement_libre(p, niveau_sort(val)))
@@ -600,7 +636,7 @@ def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
     def ecran(flash=False):
         corps = ui.envelopper(m("t") + texte, W) + [""]
         rows = ui.taille()[1]
-        nb = VU.place(rows, 3 + len(corps) + len(options) + 1) if image else 0
+        nb = VU.place(rows, 3 + len(corps) + len(options) + 2) if image else 0
         haut = entete(p, lieu, VU.rangees(image, nb))
         place = rows - 1 - len(haut) - len(options) - 1
         if len(corps) > place:  # texte trop long : on garde la fin lisible
@@ -704,6 +740,20 @@ def appliquer(n, p, adv, st, sc):
             if p["vie"] <= 0 and p.get("espece") == "Orc" and not p.get("acharne"):
                 p["vie"], p["acharne"] = 1, True
                 lignes.append(m("A") + "Acharnement : vous restez debout avec 1 PV !")
+        elif cmd == "prep":
+            cle_p, v = val
+            pr = st.setdefault("prep", {})
+            if cle_p == "surprise":
+                pr["surprise"] = True
+                lignes.append(m("v") + "Vous aurez l'avantage de la surprise.")
+            elif cle_p == "toucher":
+                pr["toucher"] = pr.get("toucher", 0) + v
+                lignes.append(m("v") + "Prochain combat : +%d pour toucher." % v)
+            else:
+                pr[cle_p] = max(pr.get(cle_p, 0), v)
+                lignes.append(m("v") + ("Prochain combat : +%d à l'initiative." % v if
+                                        cle_p == "init" else
+                                        "Prochain combat : %d PV temporaires." % v))
     return lignes
 
 
@@ -737,6 +787,11 @@ def jouer(n, p, adv):
             sauts += 1
         lieu = sc["lieu"] or adv["lieu"]
         image = VU.decor(adv["id"], lieu)
+        st["lieu_courant"] = lieu
+        if st.pop("evt_attente", False) and adv["meta"].get("evenements") != "non":
+            if EX.peut_etre(n, p, adv, st, sc, lieu, image) == "defaite":
+                return defaite(n, p, adv, "")
+            H.sauver(n, p)
         extra = appliquer(n, p, adv, st, sc)
         H.sauver(n, p)
         texte = sc["texte"]
@@ -748,12 +803,22 @@ def jouer(n, p, adv):
         if fin:
             return terminer(n, p, adv, fin, texte, lieu)
         combat = next((v for c, v in sc["effets"] if c == "combat"), None)
+        trouve = None
+        if not combat:
+            ligne, trouve = EX.coup_d_oeil(n, p, adv, st, lieu)
+            if ligne:
+                texte += ("\n\n" if texte else "") + ligne
+        explo = EX.actions(n, p, adv, st, sc, lieu)
         options, actions = [], []
         if combat:
             noms = ", ".join("%s%s" % (nom, " ×%d" % nb if nb > 1 else "")
                              for nom, nb in combat["liste"])
             options.append(("Combattre !", ui.couper(noms, 24)))
             actions.append(("combat", combat))
+            if explo:
+                options.append(("Se préparer, observer…", "%d action%s" % (
+                    len(explo), "s" if len(explo) > 1 else "")))
+                actions.append(("explorer", None))
         for c in sc["choix"]:
             if not condition(p, st, c["cond"]):
                 continue
@@ -763,6 +828,13 @@ def jouer(n, p, adv):
                 tag = "sort" if niveau_sort(sort) == 0 else "sort · emplacement"
             options.append((c["texte"], tag))
             actions.append(("choix", c))
+        if trouve:
+            options.append(("Ramasser : " + trouve, "trouvaille"))
+            actions.append(("ramasser", trouve))
+        if explo and not combat:
+            options.append(("Explorer les lieux…", "%d action%s" % (
+                len(explo), "s" if len(explo) > 1 else "")))
+            actions.append(("explorer", None))
         if any(cmd == "repos" for cmd, _ in sc["effets"]) and sc["id"] not in st["repos"]:
             options.append(("Faire une pause (repos court)", "dés de vie"))
             actions.append(("repos", None))
@@ -773,6 +845,15 @@ def jouer(n, p, adv):
         genre, val = actions[i]
         if genre == "menu":
             return "menu"
+        if genre == "explorer":
+            EX.menu(n, p, adv, st, sc, lieu)
+            H.sauver(n, p)
+            defaut = i
+            continue
+        if genre == "ramasser":
+            EX.ramasser(n, p, st, lieu, val)
+            H.sauver(n, p)
+            continue
         if genre == "repos":
             st["repos"].append(sc["id"])
             gain = H.repos_court(p)
@@ -782,8 +863,10 @@ def jouer(n, p, adv):
                        droite="PV %d / %d" % (p["vie"], p["pvmax"]))
             continue
         if genre == "combat":
+            prep = st.pop("prep", None)
+            st.pop("prep_faites", None)
             issue = CB.combattre(n, p, val["liste"], lieu, bool(val["fuite"]), adv["monstres"],
-                                 vue=image)
+                                 vue=image, prep=prep)
             if issue == "victoire":
                 st["vaincus"].append(sc["id"])
                 st["scene"] = val["victoire"]
@@ -809,6 +892,9 @@ def jouer(n, p, adv):
             st["scene"] = c["cibles"][0] if faire_test(p, c["test"]) else c["cibles"][1]
         else:
             st["scene"] = c["cibles"][0]
+        suite = scenes.get(st["scene"])
+        if suite and (suite["lieu"] or adv["lieu"]) != lieu:
+            st["evt_attente"] = True  # on change de lieu : un imprévu peut survenir
         H.sauver(n, p)
 
 
@@ -831,15 +917,26 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
     gain = st.get("xp", 0)
     if issue == "victoire":
         gain += adv["xp"]
-    faites = p.setdefault("faites", {})
-    rec = faites.setdefault(adv["id"], {"fois": 0, "tentatives": 0})
-    rec["tentatives"] = rec.get("tentatives", 0) + 1
-    if issue == "victoire":
-        rec["fois"] = rec.get("fois", 0) + 1
-        rec["date"] = time.strftime("%Y-%m-%d")
-    titres = {"victoire": "AVENTURE ACCOMPLIE", "echec": "AVENTURE ÉCHOUÉE",
-              "fuite": "RETOUR AU REFUGE"}
+    curieux = EX.bonus_curiosite(st, adv)
+    gain += curieux
+    prologue = adv["id"] == "_prologue"
+    if prologue:
+        p["prologue"] = True
+    else:
+        faites = p.setdefault("faites", {})
+        rec = faites.setdefault(adv["id"], {"fois": 0, "tentatives": 0})
+        rec["tentatives"] = rec.get("tentatives", 0) + 1
+        if issue == "victoire":
+            rec["fois"] = rec.get("fois", 0) + 1
+            rec["date"] = time.strftime("%Y-%m-%d")
+    titres = {"victoire": "PROLOGUE TERMINÉ" if prologue else "AVENTURE ACCOMPLIE",
+              "echec": "AVENTURE ÉCHOUÉE", "fuite": "RETOUR AU REFUGE"}
     resume = []
+    carnet = EX.carnet(st)
+    if carnet:
+        resume.append(m("d") + carnet)
+    if curieux:
+        resume.append(m("v") + "Curiosité récompensée : +%d XP" % curieux)
     if gain:
         resume.append(m("v") + "+%d XP" % gain + m("d") + "  (total %d)" % (p.get("xp", 0) +
                                                                            gain))
@@ -857,7 +954,8 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
         corps += "\n\n" + m("A") + titres[issue]
     if niveaux:
         corps += "\n\n" + m("A") + "Vous avez assez d'expérience pour monter de niveau !"
-    scene_choisir(n, p, lieu, corps, [("Retour à la carte des aventures", "")])
+    scene_choisir(n, p, lieu, corps, [("Découvrir la carte des aventures" if prologue else
+                                       "Retour à la carte des aventures", "")])
     for _ in range(niveaux):
         montee.monter(n, p)
     H.repos_long(p)

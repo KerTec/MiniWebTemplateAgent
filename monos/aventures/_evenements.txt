@@ -1,0 +1,618 @@
+# Imprévus de « La Tour de Cendre » : petites scènes qui surviennent parfois quand le héros
+# change de lieu (3 au plus par aventure). Texte original (2026), écrit pour ce jeu.
+# Chaque imprévu commence par une scène « ev_… » listée dans exploration.TABLE ;
+# un choix « -> retour » rend la main à l'aventure.
+
+titre: Imprévus
+niveau: 1
+
+monstre Coffre affamé = Mimique | CA 12 | PV 10 | px 100 | att Morsure collante +3 1d4+1 perforants | nb 1 | m
+monstre Brigand maladroit = Bandit | PV 5 | px 25 | att Gourdin +2 1d4+1 contondants
+monstre Chauve-souris affolée = Chauve-souris géante | PV 8 | px 25 | att Morsure +3 1d4+1 perforants
+monstre Garde gobelin = Gobelin | PV 6 | px 25 | att Louche +3 1d4+1 contondants
+
+objet Crâne bavard (20 po): Un crâne qui parle. Beaucoup. Trop. Un antiquaire le paiera, ne serait-ce que pour le faire taire.
+
+== ev_rat |
+Un bruissement dans votre sac. Vous baissez les yeux : un rat gros comme un chat bien nourri est en train de repartir avec votre bourse entre les dents. Il s'arrête. Il vous regarde. Vous le regardez. Aucun de vous deux n'avait prévu ce moment.
+* Lui sauter dessus [Athlétisme/Acrobaties 12] -> ev_rat_attrape / ev_rat_rate
+* {objet:Ration de voyage} Lui proposer un échange : votre ration contre la bourse -> ev_rat_troc
+* {espece:Gnome} Lui parler dans la langue des petites bêtes -> ev_rat_gnome
+* {classe:Druide|Rôdeur} L'amadouer d'un sifflement [Dressage 10] -> ev_rat_ami / ev_rat_rate
+* Le foudroyer du regard [Intimidation 13] -> ev_rat_peur / ev_rat_rate
+
+== ev_rat_attrape |
+!or 5
+!xp 10
+Vous plongez, roulez, et vous relevez avec la bourse… et le rat, qui proteste en couinant. Vous le relâchez. Il file vers un trou où il a entassé un vrai petit trésor de rat : des pièces, un bouton, une dent. Vous prenez les pièces. Le bouton, vous le lui laissez.
+* Reprendre la route -> retour
+
+== ev_rat_rate |
+!or -3
+Vous plongez avec panache. Le rat fait un pas de côté avec encore plus de panache. Vous mangez la poussière ; il s'en va avec trois pièces tombées de la bourse. Il les dépensera sans doute en taverne.
+* Ramasser ce qu'il reste de votre dignité -> retour
+
+== ev_rat_troc |
+!perd Ration de voyage
+!objet Figurine de grenouille
+!xp 15
+Le rat lâche la bourse, renifle la ration et l'emporte avec une dignité de notaire. Un instant plus tard, il revient… et dépose à vos pieds une petite grenouille de jade. Un pourboire ? Les affaires sont les affaires.
+* Saluer ce rat d'honneur -> retour
+
+== ev_rat_gnome |
+!objet Pièce ancienne
+!xp 20
+« Couic ? » demandez-vous poliment. Le rat lâche la bourse, gêné. Il s'appelle Fromageon, il a trois enfants et les temps sont durs. Pour se faire pardonner, il vous montre où « le grand mort » cachait ses économies : une pièce ancienne. Il refuse toute commission.
+* Souhaiter bonne chance à Fromageon -> retour
+
+== ev_rat_ami |
+!or 3
+!xp 15
+Votre sifflement fait frémir ses moustaches. Il lâche la bourse, s'approche et vous mordille amicalement le doigt. Puis il vous rapporte une pièce d'or, comme pour s'excuser. Vous avez un ami. Il sent le fromage moisi, mais c'est un ami.
+* Lui gratter la tête et repartir -> retour
+
+== ev_rat_peur |
+!xp 10
+Vous le fixez avec toute la menace dont vous êtes capable. Le rat lâche la bourse, recule, trébuche sur sa propre queue et s'enfuit en couinant des choses qui, chez les rats, sont sûrement très grossières.
+* Ramasser votre bourse, victorieux -> retour
+
+== ev_crane |
+« Psst ! Hé ! Toi, là ! » Sur une étagère, un crâne vous parle. Il a encore toutes ses dents, et visiblement toute sa langue, même si elle n'est plus là. « Ça fait trois cents ans que personne ne m'a fait la conversation. Tu sais ce que c'est, trois cents ans ? C'est long. »
+* Bavarder avec lui [Persuasion/Représentation 11] -> ev_crane_ami / ev_crane_vexe
+* Lui demander ce qu'il sait de cet endroit [Histoire/Intuition 12] -> ev_crane_savoir / ev_crane_vexe
+* {classe:Clerc|Paladin} Lui offrir le repos éternel -> ev_crane_repos
+* {classe:Magicien|Occultiste|Ensorceleur} Examiner le sort qui l'anime [Arcanes 12] -> ev_crane_sort / ev_crane_vexe
+* L'emporter avec vous -> ev_crane_sac
+* Passer votre chemin -> ev_crane_adieu
+
+== ev_crane_ami |
+!or 8
+!xp 15
+Vous parlez du temps, des vivants, de la mode des cercueils. Le crâne est ravi. « Toi, tu me plais. Sous la troisième dalle à gauche, mon ancien maître cachait sa bourse. Il est mort, il ne viendra pas la réclamer. Moi non plus, d'ailleurs. »
+* Le remercier et soulever la dalle -> retour
+
+== ev_crane_vexe |
+Le crâne plisse ce qui lui sert d'orbites. « Pfff. Encore un aventurier sans conversation. La dernière parlait au moins de ses pieds. » Il se tait, vexé, et fait semblant d'être un crâne ordinaire. Il le fait très bien.
+* Le laisser bouder -> retour
+
+== ev_crane_savoir |
+!xp 20
+!prep toucher 1
+« Ici ? Comme partout : un gardien, un piège et un trésor. Le gardien protège le trésor, le piège protège le gardien, et personne ne protège les aventuriers. Frappe vite, frappe bas. » Il marque une pause. « Je n'ai plus de corps, mais j'ai encore de l'expérience. »
+* Prendre note de ce précieux conseil -> retour
+
+== ev_crane_repos |
+!soin 1d6
+!xp 25
+Vous posez la main sur le crâne et murmurez la prière des défunts. « Oh. Oh, c'est… c'est gentil, ça. Personne ne m'avait jamais… » La voix s'éteint, apaisée. Une douce chaleur vous traverse : quelque part, quelqu'un a apprécié le geste.
+* Reprendre la route, le cœur léger -> retour
+
+== ev_crane_sort |
+!objet Pierre d'éclat
+!xp 20
+Le sortilège est vieux et mal fichu : une pierre d'éclat coincée dans la mâchoire alimente tout ce bavardage. Vous la retirez délicatement. « Hé ! Qu'est-ce que tu f… » Silence. La pierre, elle, vaut une petite fortune.
+* Empocher la pierre, un peu coupable -> retour
+
+== ev_crane_sac |
+!objet Crâne bavard
+« Hé ! Doucement ! On ne ramasse pas les gens comme ça ! » Vous le glissez dans votre sac. Il proteste un moment, puis commente tout ce qu'il voit à travers la toile. Un antiquaire vous en donnera un bon prix, si vous survivez à la conversation jusque-là.
+* Repartir avec votre nouveau compagnon -> retour
+
+== ev_crane_adieu |
+« C'est ça, pars ! Comme tous les autres ! Je serai encore là dans trois cents ans, MOI ! » Sa voix vous poursuit longtemps dans le couloir.
+* Accélérer le pas -> retour
+
+== ev_coffre |
+Au milieu du passage, un coffre. Un beau coffre cerclé de cuivre, posé là comme s'il attendait quelqu'un. Il n'y a aucune raison qu'un coffre se trouve ici. C'est précisément ce qui le rend si tentant.
+* L'ouvrir sans attendre -> ev_coffre_mord
+* L'examiner d'abord [Investigation/Perception 12] -> ev_coffre_vu / ev_coffre_mord
+* {objet:Ration de voyage} Poser une ration devant lui, pour voir -> ev_coffre_nourri
+* Lui donner un grand coup de pied -> ev_coffre_coup
+* Le laisser tranquille -> ev_coffre_laisse
+
+== ev_coffre_mord |
+!degats 1d4 perforants
+Le couvercle s'ouvre… sur une rangée de dents. Le coffre vous mord la main, recule en grondant et se met à ramper vers vous sur des pseudopodes gluants. Un coffre affamé ! La prochaine fois, vous ouvrirez les coffres avec un bâton. Un long bâton.
+!combat Coffre affamé -> ev_coffre_vaincu | fuite -> retour
+
+== ev_coffre_vu |
+!xp 15
+De la bave séchée sur le sol. Une charnière qui respire. Une serrure qui… cligne de l'œil. C'est une jeune mimique, qui fait la sieste. Vous avez l'avantage de la surprise, si vous voulez en profiter.
+* L'attaquer pendant qu'elle dort -> ev_coffre_attaque
+* La contourner sur la pointe des pieds -> retour
+
+== ev_coffre_attaque |
+!prep surprise
+Vous levez votre arme au-dessus du couvercle endormi…
+!combat Coffre affamé -> ev_coffre_vaincu | fuite -> retour
+
+== ev_coffre_nourri |
+!perd Ration de voyage
+!objet Potion de soins
+!xp 20
+Le coffre renifle. Ouvre un œil. Puis le couvercle se soulève et engloutit la ration dans un bruit de succion. Satisfait, il ronronne, rote… et recrache une potion de soins encore scellée. C'était sans doute le dernier aventurier. Ou son dessert.
+* Remercier ce coffre bien élevé -> retour
+
+== ev_coffre_coup |
+!xp 10
+Vous frappez le coffre du pied. Il pousse un cri aigu, ouvre une bouche pleine de dents, puis détale sur ses pseudopodes en vous traitant de brute dans une langue inconnue. Une petite partie de vous se sent coupable.
+* Le regarder disparaître dans l'ombre -> retour
+
+== ev_coffre_laisse |
+Vous passez votre chemin. Derrière vous, le coffre soupire. Un vrai soupir de déception. Vous ne vous retournez pas.
+* Continuer -> retour
+
+== ev_coffre_vaincu |
+!or 12
+!xp 10
+La mimique s'effondre et redevient un coffre ordinaire, un peu cabossé. À l'intérieur, parmi des choses que vous préférez ne pas identifier, des pièces d'or. Collantes. Mais l'or reste de l'or.
+* Essuyer les pièces et repartir -> retour
+
+== ev_fontaine |
+Une petite vasque de pierre où coule une eau à la lueur bleutée. Au fond scintillent des pièces : des centaines de vœux d'inconnus. Une inscription presque effacée : « Bois, et sois… » La suite a disparu. Évidemment.
+* Boire une gorgée [sauv CON 12] -> ev_fontaine_bien / ev_fontaine_mal
+* {or:1} Jeter une pièce et faire un vœu [CHA 11] -> ev_fontaine_voeu / ev_fontaine_plic
+* {historique:Criminel} Repêcher discrètement les pièces [Escamotage 12] -> ev_fontaine_vol / ev_fontaine_mouille
+* {classe:Clerc|Paladin|Druide} Sonder la bénédiction de l'eau [Religion/Nature 11] -> ev_fontaine_sage / ev_fontaine_doute
+* Ne toucher à rien -> retour
+
+== ev_fontaine_bien |
+!soin 2d4
+!xp 10
+L'eau pétille sur votre langue comme un vin de fête. Une douce chaleur se répand dans vos membres, et vos blessures picotent agréablement. « Bois, et sois… guéri », peut-être. Ou « bois, et sois content ». Les deux vous vont.
+* Repartir ragaillardi -> retour
+
+== ev_fontaine_mal |
+!degats 1d4 poison
+L'eau a un goût de vieille chaussette et de regrets. Votre estomac fait un bruit que vous ne lui connaissiez pas. « Bois, et sois… malade », sans doute. Vous avez le hoquet pour le reste de la journée, et il fait écho.
+* Repartir en hoquetant -> retour
+
+== ev_fontaine_voeu |
+!or -1
+!objet Potion de soins
+!xp 10
+Votre pièce tombe dans l'eau avec un « plic » prometteur. Le fond de la vasque s'illumine, et une petite fiole remonte à la surface, comme une réponse. Vous aviez souhaité une fortune, mais une potion de soins, c'est déjà bien.
+* Remercier la fontaine -> retour
+
+== ev_fontaine_plic |
+!or -1
+Votre pièce tombe dans l'eau. Plic. Rien ne se passe. Vous venez de faire un don à une fontaine. Elle ne vous remercie pas.
+* Continuer, une pièce plus pauvre -> retour
+
+== ev_fontaine_vol |
+!or 9
+L'eau est froide, vos doigts sont agiles. Vous repêchez neuf pièces d'or, une à une, sans un bruit. Les vœux de ces inconnus ne se réaliseront jamais. Le vôtre, si.
+* Repartir, les poches lourdes et la conscience légère -> retour
+
+== ev_fontaine_mouille |
+Vous plongez la main… et glissez sur le rebord. Vous voilà assis dans la vasque, trempé jusqu'aux os, sans une seule pièce. Quelque part, un dieu des fontaines se tient les côtes.
+* Vous essorer -> retour
+
+== ev_fontaine_sage |
+!soin tout
+!xp 20
+Vous reconnaissez la bénédiction : une source consacrée, plus ancienne que tout ce qui l'entoure. Vous savez comment la boire : trois gorgées, les yeux fermés, en pensant à quelqu'un que vous aimez. Toutes vos blessures se referment.
+* Bénir la source à votre tour -> retour
+
+== ev_fontaine_doute |
+Vous sentez une bénédiction… ou une malédiction. Ou une fuite de canalisation. Dans le doute, vous vous abstenez, ce qui est souvent la marque d'un esprit sage.
+* Continuer -> retour
+
+== ev_coince |
+« Ohé ! Par ici ! » Un homme pend la tête en bas dans un filet accroché au plafond. Moustache impeccable, armure dorée, dignité absente. « Gontran le Magnifique, aventurier de renom ! Ce piège était prévu. Je teste sa solidité. Il est solide. Vous m'aidez à vérifier de plus près ? »
+* Couper le filet [Escamotage/Athlétisme 11] -> ev_coince_libre / ev_coince_chute
+* Lui demander comment il en est arrivé là [Intuition 10] -> ev_coince_verite / ev_coince_vantard
+* {historique:Criminel} Lui faire les poches avant de l'aider [Escamotage 13] -> ev_coince_poches / ev_coince_vu
+* Le laisser pendre là -> ev_coince_laisse
+
+== ev_coince_libre |
+!objet Potion de soins
+!xp 20
+Le filet cède. Gontran tombe sur la tête avec un bruit de casserole, se relève et lisse sa moustache. « J'avais tout sous contrôle. Mais tenez, pour le dérangement. » Il vous tend une potion de soins, puis s'en va en boitant, magnifiquement.
+* Le regarder s'éloigner -> retour
+
+== ev_coince_chute |
+!degats 1d4 contondants
+!xp 10
+Vous tranchez la mauvaise corde. Le filet lâche d'un coup, et Gontran vous tombe dessus de tout son poids, armure dorée comprise. « Merci ! Vous avez amorti ma chute. Vous êtes un excellent matelas. » Il s'en va sans rien vous donner.
+* Vous relever, aplati -> retour
+
+== ev_coince_verite |
+!xp 15
+Il finit par avouer : il voulait voler le trésor de cet endroit, a marché sur la seule dalle marquée « NE PAS MARCHER », et pend là depuis deux jours. « Ne le dites à personne. Ma réputation… » Vous ne savez pas laquelle, mais vous promettez.
+* Le libérer quand même [Escamotage/Athlétisme 10] -> ev_coince_libre / ev_coince_chute
+* Le laisser méditer sur ses erreurs -> ev_coince_laisse
+
+== ev_coince_vantard |
+« Comment ? Mais par héroïsme, voyons ! » Il vous raconte un combat contre trois dragons, une hydre et un percepteur. Le récit est long. Le sang lui monte à la tête. Vous aussi, un peu.
+* Couper le filet pour qu'il se taise [Escamotage/Athlétisme 11] -> ev_coince_libre / ev_coince_chute
+* Le laisser là, avec ses dragons -> ev_coince_laisse
+
+== ev_coince_poches |
+!or 15
+!xp 10
+Pendant qu'il vous raconte ses exploits, vos doigts visitent sa bourse. Quinze pièces d'or changent de propriétaire. Puis vous coupez le filet. « Merci, ami ! Je ne l'oublierai pas ! » Lui, non. Sa bourse, peut-être.
+* Partir avant qu'il ne compte -> retour
+
+== ev_coince_vu |
+« Hé ! Ma bourse ! » Gontran vous assène, la tête en bas, une gifle maladroite du bout de son gantelet doré. Ça ne fait pas mal, mais c'est humiliant pour tout le monde. Vous le libérez quand même, en silence.
+* Partir, rouge de honte -> retour
+
+== ev_coince_laisse |
+« Attendez ! Vous ne pouvez pas… Je suis Gontran le Magnifique ! » Vous pouvez, visiblement. Ses protestations vous suivent un bon moment, de moins en moins magnifiques.
+* Continuer -> retour
+
+== ev_champignon |
+Un champignon énorme, violet à pois jaunes, pousse au milieu du passage. Il sent la cannelle et la mauvaise idée. Sur son chapeau, quelqu'un a gravé : « MANGEZ-MOI ». Ce n'est jamais bon signe quand la nourriture insiste.
+* En croquer un morceau [sauv CON 12] -> ev_champi_vision / ev_champi_malade
+* {classe:Druide|Rôdeur} L'identifier [Nature/Survie 10] -> ev_champi_remede / ev_champi_doute
+* {!classe:Druide|Rôdeur} L'identifier [Nature/Médecine 13] -> ev_champi_remede / ev_champi_doute
+* Le contourner prudemment -> retour
+
+== ev_champi_vision |
+!xp 30
+Le monde devient violet. Les murs respirent. Un escargot géant vous explique, avec beaucoup de patience, le sens de la vie (c'est « l'humidité »). Quand vous revenez à vous, vous vous sentez plus sage, et vous avez de la mousse dans les cheveux.
+* Remercier l'escargot, qui n'existe pas -> retour
+
+== ev_champi_malade |
+!degats 1d4 poison
+Votre estomac déclare la guerre au reste de votre corps. Pendant un long moment, vous découvrez ce que veut dire « être malade en couleurs ». Le champignon, lui, a l'air content.
+* Repartir, livide -> retour
+
+== ev_champi_remede |
+!objet Potion de soins
+!xp 15
+Un amadouvier pourpre ! Mal préparé, il rend fou ; bien préparé, il soigne. Vous en coupez la partie tendre, l'écrasez dans un peu d'eau, et obtenez une décoction qui vaut n'importe quelle potion de soins.
+* Ranger le remède -> retour
+
+== ev_champi_doute |
+Vous l'observez sous tous les angles. C'est un champignon. Probablement. Ce pourrait aussi être un très gros escargot déguisé. Dans le doute, vous vous abstenez.
+* Continuer -> retour
+
+== ev_porte |
+Une petite porte dans le mur, à hauteur de genou. Elle a une bouche. La bouche bâille. « Mot de passe ? » Vous n'avez pas de mot de passe. Vous n'aviez même pas remarqué qu'il y avait une porte.
+* Deviner le mot de passe [Intuition/Investigation 13] -> ev_porte_ok / ev_porte_non
+* La convaincre de vous ouvrir [Persuasion 12] -> ev_porte_ok / ev_porte_non
+* Lui mentir effrontément [Tromperie 11] -> ev_porte_ok / ev_porte_non
+* {classe:Barde} Lui chanter une sérénade [Représentation 10] -> ev_porte_ok / ev_porte_non
+* La menacer [Intimidation 14] -> ev_porte_ok / ev_porte_non
+* Frapper poliment -> ev_porte_frapper
+
+== ev_porte_ok |
+!or 10
+!objet Gemme brute
+!xp 20
+« Bon, ça ira », soupire la porte, qui s'ouvre sur un minuscule placard. Dedans, une bourse et une pierre rouge. « Le propriétaire est mort il y a deux siècles. Je m'ennuyais. Servez-vous. » Vous vous servez.
+* Remercier la porte -> retour
+
+== ev_porte_non |
+« Non. » La porte referme la bouche, et plus rien ne peut la faire parler : ni les supplications, ni les menaces, ni les coups de pied, que vous essayez dans cet ordre.
+* Abandonner, vaincu par une porte -> retour
+
+== ev_porte_frapper |
+!objet Pièce ancienne
+!xp 10
+Toc, toc. « Qui est là ? » Vous donnez votre nom. « Connais pas. » Silence. Puis : « … Vous avez frappé, au moins. Plus personne ne frappe. » La porte s'entrouvre et vous lance une pièce ancienne, pour le principe.
+* La remercier de sa politesse -> retour
+
+== ev_ronfleur |
+Un ronflement, tout proche. Derrière un pilier, un gobelin dort assis, la bouche ouverte, une bourse à la ceinture et une louche à la main. Sur sa poitrine, une pancarte : « JE NE DORS PAS. JE MONTE LA GARDE. »
+* Lui subtiliser sa bourse [Escamotage/Discrétion 12] -> ev_ronfleur_vol / ev_ronfleur_reveil
+* Passer sans le réveiller [Discrétion 10] -> ev_ronfleur_passe / ev_ronfleur_reveil
+* Le réveiller pour discuter [Persuasion 12] -> ev_ronfleur_parle / ev_ronfleur_reveil
+* L'attaquer dans son sommeil -> ev_ronfleur_attaque
+
+== ev_ronfleur_vol |
+!or 8
+!xp 15
+Vos doigts dénouent la bourse au rythme des ronflements. Il marmonne « maman… », se gratte le ventre et se rendort. Huit pièces d'or plus tard, vous vous éloignez sur la pointe des pieds. La pancarte disait vrai : il ne dormait pas, il rêvait.
+* S'éloigner sans un bruit -> retour
+
+== ev_ronfleur_passe |
+!xp 10
+Vous passez si près de lui que vous sentez son haleine de champignon. Il ronfle plus fort, comme pour vous saluer. Il ne s'est pas réveillé. C'est une petite victoire, mais c'est une victoire.
+* Continuer -> retour
+
+== ev_ronfleur_reveil |
+Une pierre roule sous votre pied. Le gobelin ouvre un œil, puis l'autre. « JE NE DORMAIS PAS ! » hurle-t-il, et il se jette sur vous en brandissant sa louche.
+!combat Garde gobelin -> ev_ronfleur_vaincu | fuite -> retour
+
+== ev_ronfleur_attaque |
+!prep surprise
+Vous levez votre arme. Le gobelin ronfle, innocent comme un nourrisson armé d'une louche.
+!combat Garde gobelin -> ev_ronfleur_vaincu | fuite -> retour
+
+== ev_ronfleur_vaincu |
+!or 8
+!objet Livre de recettes gobelines
+Le gobelin s'effondre. Dans sa bourse, huit pièces d'or ; dans sa poche, un petit livre de cuisine graisseux. Vous ne lirez pas le chapitre 2.
+* Repartir -> retour
+
+== ev_ronfleur_parle |
+!xp 20
+!prep init 3
+Le gobelin sursaute, puis se calme quand vous lui proposez de ne pas le tuer. Il s'appelle Krik, il monte la garde par obligation et il déteste son chef. Il vous raconte tout : les rondes, les passages, les pièges. Il ne veut rien en échange. Juste qu'on l'écoute.
+* Laisser Krik retourner à sa sieste -> retour
+
+== ev_statue |
+Une statue de chevalier, l'épée levée. Vous passez devant. Quand vous vous retournez, elle a baissé l'épée. Vous la fixez : elle ne bouge pas. Vous vous retournez encore… et elle s'est tournée vers vous. Elle a l'air de bien s'amuser.
+* La fixer sans cligner des yeux [sauv SAG 12] -> ev_statue_gagne / ev_statue_perd
+* L'examiner de près [Investigation/Arcanes 12] -> ev_statue_secret / ev_statue_perd
+* {espece:Nain} Tapoter la pierre d'un air connaisseur [Histoire 10] -> ev_statue_secret / ev_statue_perd
+* Lui faire une révérence -> ev_statue_salut
+* Partir sans vous retourner -> retour
+
+== ev_statue_gagne |
+!objet Pièce ancienne
+!xp 20
+Vous la fixez. Elle vous fixe. Une minute. Deux. Vos yeux brûlent. Enfin, avec un grincement agacé, la statue rengaine son épée, ouvre la main et laisse tomber une pièce ancienne. Le prix du concours, visiblement.
+* Ramasser le prix -> retour
+
+== ev_statue_perd |
+Vous clignez des yeux. Quand vous les rouvrez, la statue est juste devant vous, la pointe de l'épée à un pouce de votre nez. Elle ne frappe pas. Elle reste là, et vous jureriez qu'elle sourit. Vous reculez très, très lentement.
+* Reculer, très lentement -> retour
+
+== ev_statue_secret |
+!or 12
+!xp 20
+Le socle sonne creux. Un mécanisme tout simple : la statue tourne la tête vers celui qui marche sur la dalle piégée, pour l'avertir. Ou pour se moquer de lui. Sous la dalle, une cache oubliée par les bâtisseurs : douze pièces d'or.
+* Les empocher -> retour
+
+== ev_statue_salut |
+!xp 10
+!prep toucher 1
+Vous vous inclinez devant la statue. Après un long moment, elle lève son épée et vous rend votre salut. Vous vous sentez, sans savoir pourquoi, prêt à affronter n'importe quoi.
+* Repartir la tête haute -> retour
+
+== ev_piece |
+Une pièce d'or, posée en plein milieu du chemin. Elle brille. Elle est seule. Personne ne laisse traîner une pièce d'or en plein milieu du chemin, à part quelqu'un qui veut qu'on la ramasse.
+* La ramasser -> ev_piece_piege
+* Vérifier d'abord le sol autour [Perception/Investigation 11] -> ev_piece_vu / ev_piece_piege
+* La faire glisser vers vous du bout de votre arme [Escamotage 11] -> ev_piece_ok / ev_piece_piege
+* L'ignorer, par principe -> ev_piece_principe
+
+== ev_piece_piege |
+!degats 1d6 perforants | sauv DEX 12 moitié
+!or 1
+Clic. Une lame jaillit du sol, juste là où était votre main. Vous avez la pièce. Vous avez aussi une belle entaille, et une leçon : la pièce était l'appât, et l'appât, c'était vous.
+* Repartir, une pièce plus riche -> retour
+
+== ev_piece_vu |
+!or 1
+!xp 15
+Une plaque de pression, mal cachée sous la poussière. Vous la bloquez avec un caillou, prenez la pièce et, tant que vous y êtes, démontez la lame du piège. Le piégeur y perd une pièce ; vous, vous y gagnez de l'expérience.
+* Continuer -> retour
+
+== ev_piece_ok |
+!or 1
+!xp 10
+La pièce glisse doucement jusqu'à vous. Derrière elle, une lame jaillit du sol et tranche le vide avec un bruit de dépit. Vous rangez la pièce. Un piège de vaincu, une pièce de gagnée.
+* Continuer -> retour
+
+== ev_piece_principe |
+!xp 5
+Vous l'enjambez avec mépris. Une pièce d'or ne vous achètera pas. Pas une seule, en tout cas. Quelque part dans l'ombre, un piégeur déçu soupire.
+* Continuer, la tête haute -> retour
+
+== ev_chauves |
+Un froissement d'ailes au-dessus de vous. Puis un deuxième. Puis mille. Une nuée de chauves-souris se décroche du plafond et fond sur vous dans un vacarme de cris aigus. L'une d'elles, plus grosse, a l'air nettement moins pacifique que les autres.
+* Vous jeter au sol [Acrobaties 11] -> ev_chauves_ok / ev_chauves_griffe
+* Agiter les bras en hurlant [Intimidation 12] -> ev_chauves_fuite / ev_chauves_griffe
+* {espece:Drakéide|Tieffelin} Cracher une gerbe de flammes -> ev_chauves_feu
+* Affronter la grosse -> ev_chauves_combat
+
+== ev_chauves_ok |
+!xp 10
+Vous plongez au sol. La nuée passe au-dessus de vous comme un orage de cuir et de cris. Quand le silence revient, vous êtes couvert de guano, mais entier. C'est le genre de victoire dont on ne parle pas en taverne.
+* Vous épousseter, longuement -> retour
+
+== ev_chauves_griffe |
+!degats 1d4 perforants
+La nuée vous engloutit : des ailes, des griffes, des dents, et une chauve-souris qui reste coincée dans vos cheveux pendant une bonne minute. Quand tout se calme, vous avez quelques morsures et une solide rancune envers les mammifères volants.
+* Repartir, échevelé -> retour
+
+== ev_chauves_fuite |
+!xp 10
+Vous hurlez si fort que la nuée elle-même hésite, puis s'écarte de vous comme d'un fou. Ce que vous êtes, un peu, à ce moment-là. L'écho de votre cri résonne encore longtemps.
+* Retrouver votre souffle -> retour
+
+== ev_chauves_feu |
+!xp 15
+Vous crachez une gerbe de flammes vers le plafond. La nuée se disperse dans un concert de cris indignés, et une odeur de poil grillé flotte un instant. Vous n'en tirez aucune fierté. Enfin, presque aucune.
+* Continuer -> retour
+
+== ev_chauves_combat |
+La grosse chauve-souris plonge sur vous, crocs en avant.
+!combat Chauve-souris affolée -> ev_chauves_vaincue | fuite -> retour
+
+== ev_chauves_vaincue |
+!objet Boucle d'oreille en argent
+!xp 5
+La chauve-souris tombe, et la nuée disparaît d'un coup dans les profondeurs. Dans le guano, à vos pieds, quelque chose brille.
+* Le ramasser du bout des doigts -> retour
+
+== ev_colporteur |
+« Psst ! L'ami ! » Un gobelin à lunettes surgit d'un recoin, un sac énorme sur le dos. « Grizzle, colporteur agréé ! Je vends de tout, et surtout le reste. Prix d'ami, puisqu'on est amis depuis… maintenant ! » Il ouvre son manteau : des fioles, des cordes, un poulet.
+* {or:25} Acheter une potion de soins (25 po) -> ev_colpo_potion
+* {or:2} Acheter une fiole d'huile (2 po) -> ev_colpo_huile
+* Marchander [Persuasion 13] -> ev_colpo_remise / ev_colpo_vexe
+* {historique:Criminel} Lui faire les poches pendant qu'il parle [Escamotage 14] -> ev_colpo_vol / ev_colpo_vexe
+* Lui demander pourquoi il a un poulet -> ev_colpo_poulet
+* Décliner poliment -> retour
+
+== ev_colpo_potion |
+!or -25
+!objet Potion de soins
+« Excellent choix ! Garantie trois jours, ou mort remboursée ! » Vous ne savez pas comment il compte rembourser un mort, mais la potion a l'air authentique.
+* Repartir -> retour
+
+== ev_colpo_huile |
+!or -2
+!objet Fiole d'huile
+« L'huile ! L'amie de l'aventurier ! Ça brûle, ça glisse, et ça assaisonne. » Il vous la tend avec un clin d'œil. Vous espérez qu'il parlait de la salade.
+* Repartir -> retour
+
+== ev_colpo_remise |
+!objet Potion de soins
+!xp 15
+Vous marchandez si bien que Grizzle finit par pleurer, s'arracher trois poils de nez et vous offrir une potion « pour que vous partiez ». « Vous êtes dur en affaires. Je vous aime bien. Ne revenez jamais. »
+* Partir avec la potion -> retour
+
+== ev_colpo_vexe |
+« Quoi ?! » Grizzle referme son manteau d'un coup sec, vexé jusqu'au bout des oreilles. « On vient chez Grizzle, on respecte Grizzle ! » Il disparaît dans un nuage de fumée. Le poulet, lui, reste. Puis s'en va aussi.
+* Regarder le poulet s'éloigner -> retour
+
+== ev_colpo_vol |
+!or 6
+!objet Fiole d'huile
+!xp 10
+Pendant qu'il vante les mérites de son poulet, vos doigts font leurs courses : six pièces et une fiole d'huile. Grizzle ne remarque rien. Le poulet, si. Il vous fixe, d'un regard lourd de jugement.
+* Éviter le regard du poulet -> retour
+
+== ev_colpo_poulet |
+!xp 10
+Grizzle baisse la voix. « Il n'est pas à vendre. C'est mon associé. Il goûte la marchandise. » Le poulet hoche la tête. Vous décidez de ne plus jamais poser de questions à un gobelin.
+* {or:25} Acheter quand même une potion de soins (25 po) -> ev_colpo_potion
+* {or:2} Acheter une fiole d'huile (2 po) -> ev_colpo_huile
+* Partir -> retour
+
+== ev_brigands |
+Deux silhouettes surgissent des fourrés, armes au clair. « La bourse ou la vie ! » Le second se penche vers le premier : « On avait dit que c'était moi qui le disais. » « T'avais qu'à le dire plus vite. » Ils se tournent vers vous, un peu gênés.
+* {or:10} Payer 10 po -> ev_brig_paye
+* Les intimider [Intimidation 13] -> ev_brig_fuite / ev_brig_combat
+* Leur faire honte de leur métier [Persuasion 12] -> ev_brig_honte / ev_brig_combat
+* {historique:Soldat} Leur aboyer un ordre militaire -> ev_brig_soldat
+* {historique:Criminel} Leur faire le signe des gens de la guilde -> ev_brig_collegue
+* Dégainer -> ev_brig_combat
+
+== ev_brig_paye |
+!or -10
+Ils comptent vos pièces deux fois, puis s'inclinent. « Merci, ce fut un plaisir. Bonne route ! Et attention aux brigands ! » Vous ne relevez pas l'ironie. Eux non plus, d'ailleurs.
+* Reprendre la route -> retour
+
+== ev_brig_fuite |
+!or 6
+!xp 20
+Vous faites un pas en avant, avec le regard de quelqu'un qui a vu des choses. Les brigands se regardent, lâchent leur bourse « pour le dérangement » et s'enfuient dans les fourrés. L'un d'eux crie : « ON AVAIT DIT PAS LES AVENTURIERS ! »
+* Ramasser la bourse -> retour
+
+== ev_brig_honte |
+!xp 25
+Vous leur parlez de leurs mères, de leurs rêves d'enfant, de ce qu'ils auraient pu devenir. Le plus grand se met à pleurer. Le plus petit vous donne l'adresse d'un bon forgeron. Ils repartent ensemble vers la ville chercher un vrai travail. Peut-être.
+* Les regarder partir, ému -> retour
+
+== ev_brig_soldat |
+!xp 20
+!prep init 2
+« GARDE-À-VOUS ! » Par pur réflexe, les deux brigands se redressent, se cognent l'un contre l'autre et lâchent leurs armes. Vous les faites défiler jusqu'au bout du chemin. Le vieux sergent en vous jubile.
+* Reprendre la route, le menton haut -> retour
+
+== ev_brig_collegue |
+!or 3
+!xp 15
+Vous esquissez le signe discret des gens de la guilde. Les brigands rangent aussitôt leurs armes. « Ah, un collègue ! Fallait le dire ! » Ils vous donnent même trois pièces, « pour la cotisation ». Entre professionnels, on se respecte.
+* Leur souhaiter bonne chasse -> retour
+
+== ev_brig_combat |
+« Bon, ben puisque c'est comme ça. » Ils attaquent, sans grande conviction mais avec des gourdins bien réels.
+!combat Brigand maladroit*2 -> ev_brig_vaincus | fuite -> retour
+
+== ev_brig_vaincus |
+!or 9
+!xp 5
+Les deux brigands détalent en se tenant les côtes, et laissent derrière eux une bourse et leur fierté. La bourse vaut plus.
+* La ramasser -> retour
+
+== ev_barde |
+Un barde surgit, luth en bandoulière et chapeau à plume. « Un héros ! Enfin ! Je cherche un sujet pour ma prochaine ballade. Racontez-moi vos exploits, et je vous rendrai immortel. Ou au moins célèbre jusqu'à mardi. »
+* Raconter vos exploits en exagérant à peine [Représentation/Persuasion 11] -> ev_barde_ok / ev_barde_rate
+* Raconter vos exploits en mentant énormément [Tromperie 12] -> ev_barde_ok / ev_barde_rate
+* {classe:Barde} Le défier en duel de chansons [Représentation 12] -> ev_barde_duel / ev_barde_rate
+* {or:2} Le payer pour qu'il s'en aille (2 po) -> ev_barde_paye
+
+== ev_barde_ok |
+!xp 30
+Il gratte trois accords, et la Ballade de l'Intrépide est née. Il y a des dragons (il n'y en avait pas), une princesse (non plus) et un couplet où vous terrassez dix ogres à mains nues. C'est faux, mais c'est beau. Votre légende commence ici.
+* Lui serrer la main -> retour
+
+== ev_barde_rate |
+!xp 5
+Il gratte trois accords : « Il était un héros qui trébuchait souvent, et parlait comme un veau, au milieu des serpents… » Vous espérez de tout cœur que cette chanson ne connaîtra aucun succès. Elle en connaîtra.
+* Partir avant le deuxième couplet -> retour
+
+== ev_barde_duel |
+!or 5
+!xp 30
+Vous sortez votre instrument, il sort le sien. Pendant dix minutes, les oiseaux se taisent pour écouter. Quand vous plaquez l'accord final, il jette son chapeau à terre. « Vous m'avez battu. Prenez ma recette du jour, et ma dignité. » Vous ne prenez que la recette.
+* Lui rendre son chapeau -> retour
+
+== ev_barde_paye |
+!or -2
+« Ah. Bon. » Il empoche les pièces, vexé, et s'en va en sifflotant un air qui ressemble étrangement à votre nom suivi du mot « radin ».
+* Continuer -> retour
+
+== ev_mendiant |
+Un vieillard en haillons, assis au bord du chemin, tend une main tremblante. « Une pièce, pour un vieil homme ? Les dieux récompensent les généreux. Et parfois, ils les observent de très près. » Sous la capuche, ses yeux brillent un peu trop.
+* {or:1} Lui donner une pièce -> ev_mendiant_don
+* {objet:Ration de voyage} Partager votre ration avec lui -> ev_mendiant_ration
+* Le regarder plus attentivement [Intuition 13] -> ev_mendiant_vu / ev_mendiant_rien
+* Passer votre chemin -> ev_mendiant_rien
+
+== ev_mendiant_don |
+!or -1
+!soin tout
+!xp 15
+Il prend la pièce, la fait tourner entre ses doigts et sourit. Le temps d'un clignement d'yeux, il n'y a plus personne. Il ne reste qu'une douce chaleur, et toutes vos blessures sont refermées. Les dieux, apparemment, se déguisent.
+* Remercier le vide -> retour
+
+== ev_mendiant_ration |
+!perd Ration de voyage
+!soin tout
+!objet Potion de soins
+!xp 20
+Vous vous asseyez à côté de lui et partagez votre pain. Il mange en silence, puis pose la main sur votre épaule. « Peu de gens partagent leur repas. » Il disparaît. À sa place, une fiole de verre bleu, et vos blessures sont refermées.
+* Ramasser la fiole -> retour
+
+== ev_mendiant_vu |
+!objet Pierre d'éclat
+!xp 25
+Ses haillons sont trop propres, ses mains trop fines, ses yeux trop vieux. Il remarque votre regard et se met à rire. « Perspicace ! C'est rare. Tiens, pour la peine. » Il vous lance une pierre qui luit, et disparaît dans un nuage de plumes.
+* Ramasser la pierre -> retour
+
+== ev_mendiant_rien |
+Vous passez votre chemin. Derrière vous, le vieillard soupire, puis éclate d'un rire qui n'a rien d'un rire de vieillard. Quand vous vous retournez, il n'y a plus personne. Vous ne saurez jamais.
+* Continuer, un peu troublé -> retour
+
+== ev_chat |
+Un chat noir vous barre la route. Il vous fixe de ses yeux jaunes, s'assied et attend. Vous avancez d'un pas ; il ne bouge pas. À son collier pend une médaille : « SEIGNEUR DES TÉNÈBRES. Si trouvé, rapporter au Refuge. »
+* Le caresser [Dressage 11] -> ev_chat_ami / ev_chat_griffe
+* {objet:Ration de voyage} Lui offrir un bout de viande séchée -> ev_chat_viande
+* {classe:Occultiste|Magicien} Lui demander s'il est un familier -> ev_chat_familier
+* Le contourner -> ev_chat_contourne
+
+== ev_chat_ami |
+!xp 15
+!prep pvt 4
+Il se laisse caresser, ronronne comme un moulin, puis vous mordille le pouce, juste assez pour vous rappeler qui commande. Vous vous sentez étrangement réconforté. Le Seigneur des Ténèbres vous a béni.
+* Le laisser vaquer à ses ténèbres -> retour
+
+== ev_chat_griffe |
+!degats 1d2 tranchants
+Vous tendez la main. Le Seigneur des Ténèbres vous laboure l'avant-bras de quatre griffures parfaitement parallèles, puis se lèche la patte avec dédain. Vous l'aviez mérité.
+* Panser votre orgueil -> retour
+
+== ev_chat_viande |
+!perd Ration de voyage
+!objet Dent en or
+!xp 15
+Il renifle, mange, vous juge, puis disparaît… et revient déposer à vos pieds une dent en or. D'où vient-elle ? Il ne le dira pas. Il est le Seigneur des Ténèbres : il ne doit d'explications à personne.
+* Accepter son offrande -> retour
+
+== ev_chat_familier |
+!xp 20
+« Miaou », répond-il, ce qui, dans la langue des familiers, signifie : « Non, et je trouve la question vexante. » Puis il ajoute un mot de passe, une recette de tarte et un conseil sur votre posture. Ce chat en sait beaucoup trop.
+* Corriger votre posture -> retour
+
+== ev_chat_contourne |
+Vous faites un grand détour. Le chat vous suit des yeux sans bouger, avec l'air de quelqu'un qui prend des notes pour plus tard. Vous avez le sentiment de vous être fait un ennemi.
+* Continuer, en surveillant vos arrières -> retour

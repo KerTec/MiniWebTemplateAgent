@@ -1,8 +1,10 @@
 """Carte des aventures : choix de l'aventure, verrous par niveau, choix du héros."""
 import aventures as AV
+import exploration as EX
 import heros as H
 import regles as R
 import progression as PG
+import taverne as TV
 import ui
 from ui import Option, m
 
@@ -168,6 +170,18 @@ def construire(n, p, sauvees, histoire_test):
             actions.append(None)
     rangs.append(dict(genre="section", label="REFUGE"))
     actions.append(None)
+    if H.moderne(p) and not p.get("prologue") and not en_cours and AV.prologue():
+        rangs.append(dict(genre="item", label="Votre arrivée au Refuge", tag="prologue",
+                          marque=("✦", "A"), apercu=("PROLOGUE", m(
+                              "t") + "Pourquoi votre héros est venu jusqu'à la Tour de Cendre, "
+                                     "et comment il a trouvé sa place au Refuge. Une soirée "
+                                     "pleine de rencontres, de choix et d'expérience.")))
+        actions.append(("prologue", None))
+    rangs.append(dict(genre="item", label="Taverne du Refuge", tag="rumeurs, dés",
+                      marque=("▸", "a"), apercu=("TAVERNE", m(
+                          "t") + "Rumeurs qui préparent vos prochaines aventures, bavardages "
+                                 "avec Brunehilde et parties de dés avec Pépin.")))
+    actions.append(("taverne", None))
     rangs.append(dict(genre="item", label="Échoppe du refuge", tag="%d po" % p.get("po", 0),
                       marque=("▸", "a"), apercu=("ÉCHOPPE", m("t") + "Potions, armes et "
                                                  "armures contre votre or ; rachat de vos "
@@ -200,6 +214,8 @@ PRIX_ARMES = {"Bâton de combat": 1, "Dague": 2, "Gourdin": 1, "Hachette": 5, "J
               "Arbalète lourde": 50, "Arc long": 50}
 PRIX_ARMURES = {"Armure de cuir": 10, "Armure de cuir clouté": 45, "Chemise de mailles": 50,
                 "Cotte de mailles": 75, "Bouclier": 10}
+MATERIEL = [("Ration de voyage", 1), ("Fiole d'huile", 1), ("Pierre à aiguiser", 2),
+            ("Eau bénite", 25)]
 MUNITIONS = {"Arc court": "Flèche ×20", "Arc long": "Flèche ×20",
              "Arbalète légère": "Carreau ×20", "Arbalète lourde": "Carreau ×20",
              "Fronde": "Bille de fronde ×20"}
@@ -292,6 +308,8 @@ def rayon(n, p, titre, articles):
                 cat = "bouclier" if nom == "Bouclier" else R.ARMURES[nom][1]
                 texte += "\n" + (m("v") + "Vous la maîtrisez." if cat in cats else m(
                     "r") + "Vous ne la maîtrisez pas : inutile pour vous.")
+            elif nom in EX.CONSOMMABLES:
+                texte = m("t") + EX.CONSOMMABLES[nom]
             else:
                 texte = m("t") + "Rend %s PV." % H.soin_objet(nom)
             if deja:
@@ -310,6 +328,9 @@ def echoppe(n, p):
     while True:
         opts = [Option("Potions de soins", apercu=("POTIONS", m("t") + "Pour ne pas finir "
                                                    "au fond d'un donjon.")),
+                Option("Matériel d'aventurier", apercu=("MATÉRIEL", m("t") + "Huile, eau "
+                                                        "bénite, pierre à aiguiser, rations : "
+                                                        "de quoi se préparer avant un combat.")),
                 Option("Armes", apercu=("ARMES", m("t") + "Toutes les armes courantes et de "
                                         "guerre du SRD.")),
                 Option("Armures et boucliers", apercu=("ARMURES", m("t") + "Votre CA se met "
@@ -321,13 +342,15 @@ def echoppe(n, p):
                 Option("Quitter l'échoppe")]
         i = ui.choisir("ÉCHOPPE DU REFUGE", opts, droite="%d po" % p.get("po", 0),
                        intro=m("d") + "« Des remèdes pour la route ? Une lame neuve ? »")
-        if i is None or i == 4:
+        if i is None or i == 5:
             return
-        if i == 3:
+        if i == 4:
             vendre(n, p)
         elif i == 0:
             rayon(n, p, "POTIONS", MARCHANDISES)
         elif i == 1:
+            rayon(n, p, "MATÉRIEL", MATERIEL)
+        elif i == 2:
             rayon(n, p, "ARMES", sorted(PRIX_ARMES.items(), key=lambda x: (x[1], x[0])))
         else:
             rayon(n, p, "ARMURES", sorted(PRIX_ARMURES.items(), key=lambda x: x[1]))
@@ -359,7 +382,7 @@ def hub(n, p, histoire_test=None):
         rangs, actions = construire(n, p, sauvees, histoire_test)
         if defaut >= len(rangs) or rangs[defaut]["genre"] == "section":
             defaut = next((i for i, a in enumerate(actions) if a and a[0] in (
-                "reprendre", "monter")), None)
+                "reprendre", "monter", "prologue")), None)
             if defaut is None:
                 defaut = next((i for i, a in enumerate(actions) if a and a[0] == "jouer" and
                                not rangs[i].get("refus") and not p.get("faites", {}).get(
@@ -385,6 +408,13 @@ def hub(n, p, histoire_test=None):
             H.inventaire(n, p)
         elif genre == "echoppe":
             echoppe(n, p)
+        elif genre == "taverne":
+            TV.menu(n, p)
+        elif genre == "prologue":
+            p["aventure"] = AV.nouvel_etat(AV.prologue())
+            H.sauver(n, p)
+            if AV.jouer(n, p, AV.prologue()) == "menu":
+                return
         elif genre == "test":
             histoire_test(n, p)
         elif genre == "monter":
@@ -406,5 +436,6 @@ def hub(n, p, histoire_test=None):
                         continue
                 p["aventure"] = AV.nouvel_etat(adv)
                 H.sauver(n, p)
+                TV.depart(n, p, adv)
             if AV.jouer(n, p, adv) == "menu":
                 return

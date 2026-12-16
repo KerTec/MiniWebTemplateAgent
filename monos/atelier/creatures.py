@@ -964,6 +964,53 @@ def m_mimique():
     return cr
 
 
+def m_brigand():
+    """Brigand de grand chemin : foulard rouge, tunique de cuir, gourdin levé."""
+    cr = Creature()
+    cr.matiere("peau", (222, 176, 140))
+    cr.matiere("haut", (118, 88, 60))
+    cr.matiere("bas", (84, 74, 64))
+    cr.matiere("cuir", (70, 50, 34))
+    cr.matiere("foulard", (170, 44, 40))
+    cr.matiere("bois", (128, 88, 52))
+    c = humanoide(cr, H=1.72, carrure=1.0, tete=0.115, peau="peau", haut="haut", bas="bas",
+                  ceinture="cuir", pieds="cuir",
+                  bras_d=((0.27, 0.62, -0.08), (0.3, 0.76, -0.2)))
+    t, r = c.tete, c.r_tete
+    cr.sphere(t, r, "peau", 0.02)
+    cr.ellipsoide(t + V(0, -0.5 * r, -0.12 * r), (1.04 * r, 0.48 * r, 0.98 * r), "foulard", 0.01)
+    cr.ellipsoide(t + V(0, 0.38 * r, 0.1 * r), (1.06 * r, 0.72 * r, 1.06 * r), "foulard", 0.0)
+    visage(cr, c, yeux=(250, 248, 236), bouche=False)
+    main = c.mains[1]
+    cr.membre(main, main + V(0.06, 0.42, 0.12), 0.03, 0.065, "bois", 0.01)
+    return cr
+
+
+def m_chauve_souris():
+    """Grosse chauve-souris affolée, ailes déployées, petits yeux rouges."""
+    cr = Creature()
+    cr.matiere("corps", (84, 66, 58))
+    cr.matiere("aile", (104, 74, 70), motif=rayures(0, 22.0, 0.3, 0.6))
+    cr.matiere("oreille", (130, 86, 80))
+    corps = V(0, 0.55, 0)
+    cr.ellipsoide(corps, (0.15, 0.22, 0.13), "corps", 0.04)
+    tete = V(0, 0.84, -0.05)
+    cr.sphere(tete, 0.12, "corps", 0.03)
+    for cote in (-1, 1):
+        cr.membre(tete + V(cote * 0.06, 0.08, 0), tete + V(cote * 0.13, 0.27, 0.02), 0.05, 0.01,
+                  "oreille", 0.01)
+        cr.ellipsoide(V(cote * 0.42, 0.62, 0.04), (0.34, 0.2, 0.025), "aile", 0.02)
+        cr.ellipsoide(V(cote * 0.78, 0.7, 0.06), (0.24, 0.15, 0.025), "aile", 0.02)
+        cr.membre(V(cote * 0.12, 0.7, 0.0), V(cote * 1.0, 0.92, 0.06), 0.03, 0.014, "corps",
+                  0.01)
+        cr.membre(V(cote * 0.55, 0.8, 0.03), V(cote * 0.62, 0.45, 0.05), 0.018, 0.01, "corps",
+                  0.01)
+        cr.marque(tete + V(cote * 0.05, 0.02, -0.11), (255, 70, 40))
+    cr.marque(tete + V(-0.025, -0.07, -0.11), (244, 240, 226))
+    cr.marque(tete + V(0.025, -0.07, -0.11), (244, 240, 226))
+    return cr
+
+
 # ----------------------------------------------------------------------------- catalogue
 def _gob(**kw):
     return lambda: gobelin(**kw)
@@ -1006,4 +1053,8 @@ CREATURES = {
     "Charognard rampant": (m_charognard, 26, (30.0, 6.0), 0),
     "Gardien cobra de pierre": (m_cobra, 27, (12.0, 6.0), 0),
     "Derkomai": (m_derkomai, 25, (36.0, 8.0), 0),
+    # imprévus
+    "Coffre affamé": (m_mimique, 17, (25.0, 10.0), 0),
+    "Brigand maladroit": (m_brigand, 27, (15.0, 5.0), 0),
+    "Chauve-souris affolée": (m_chauve_souris, 13, (8.0, 10.0), 9),
 }

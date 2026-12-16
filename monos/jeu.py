@@ -303,6 +303,12 @@ def nouvelle_partie(histoire):
     p = creation.finaliser(E)
     H.completer(p)
     sauver(n, p)
+    adv = AV.prologue()
+    if adv:  # le héros arrive au Refuge avant de voir la carte des aventures
+        p["aventure"] = AV.nouvel_etat(adv)
+        sauver(n, p)
+        if AV.jouer(n, p, adv) == "menu":
+            return
     lancer_hub(n, p, histoire)
 
 
@@ -403,6 +409,15 @@ AIDE = "\n".join([
     m("t") + "Sur les écrans à cases, Entrée coche ou décoche. Sur les réglages, ◀ ▶ "
              "change la valeur et Échap revient.",
     "",
+    m("A") + "PROLOGUE ET TAVERNE",
+    m("t") + "Un nouveau héros commence par une soirée au Refuge, l'auberge au pied de la "
+             "Tour de Cendre : son arrivée dépend de son historique, et chaque rencontre "
+             "réagit à sa classe, son espèce et ses compétences. Les héros plus anciens "
+             "peuvent la jouer depuis la carte (« Votre arrivée au Refuge »).",
+    m("t") + "Entre deux aventures, la taverne propose des rumeurs (une rumeur sur une "
+             "aventure donne +3 à l'initiative au premier combat et de l'expérience au "
+             "départ), les bavardages de Brunehilde et les dés de Pépin.",
+    "",
     m("A") + "CARTE DES AVENTURES",
     m("t") + "Trois aventures par niveau, du niveau 1 au niveau 20. Une aventure reste "
              "verrouillée (✕) tant qu'aucun de vos héros n'a le niveau demandé. Une fois "
@@ -411,13 +426,30 @@ AIDE = "\n".join([
     m("t") + "Chaque aventure terminée rapporte la moitié de l'expérience d'un niveau : "
              "deux aventures font monter d'un niveau. Le héros se repose au refuge entre "
              "deux aventures.",
-    m("t") + "L'échoppe du refuge vend potions, armes et armures, et rachète vos trésors "
-             "(gemmes, bijoux…) à leur valeur ; le reste à moitié prix.",
+    m("t") + "L'échoppe du refuge vend potions, matériel d'aventurier, armes et armures, et "
+             "rachète vos trésors (gemmes, bijoux, curiosités…) à leur valeur ; le reste à "
+             "moitié prix.",
     "",
     m("A") + "AVENTURE",
     m("t") + "La partie est sauvegardée à chaque scène. Les tests utilisent votre fiche : "
              "compétences, caractéristiques, sauvegardes. Un 20 réussit toujours, un 1 "
              "échoue toujours.",
+    "",
+    m("A") + "EXPLORER, SE PRÉPARER",
+    m("t") + "Dans chaque lieu, « Explorer les lieux… » ouvre des actions qui ne se font "
+             "qu'une fois par lieu : fouiller (Investigation : or, objets, curiosités à "
+             "revendre, indices), tendre l'oreille (Perception : savoir ce qui vous attend), "
+             "examiner (Histoire, Nature, Intuition… : indices et expérience).",
+    m("t") + "✦ marque les actions secrètes de votre classe ou de votre espèce : cachettes "
+             "du roublard, traces du rôdeur, magie détectée par le magicien, pierre qui "
+             "parle au nain, et bien d'autres.",
+    m("t") + "Avant un combat, « Se préparer, observer… » : embuscade (les ennemis perdent "
+             "leur premier tour), points faibles (+2 pour toucher), courage (PV "
+             "temporaires), arme enflammée à l'huile, eau bénite, pierre à aiguiser…",
+    m("t") + "Parfois, votre œil accroche une trouvaille sans chercher (Perception "
+             "passive). En changeant de lieu, un imprévu peut survenir. Chaque action "
+             "d'exploration rapporte aussi de l'expérience en fin d'aventure (« Curiosité "
+             "récompensée ») : prendre son temps paie.",
     "",
     m("A") + "VUE À LA PREMIÈRE PERSONNE",
     m("t") + "En haut de l'écran, une image en pixel art du lieu où vous êtes ; en combat, "

@@ -1,0 +1,371 @@
+# Prologue de « La Tour de Cendre » : l'arrivée du héros au Refuge, juste après sa création.
+# Texte original (2026), écrit pour ce jeu. Jamais affiché sur la carte des aventures.
+
+titre: Arrivée au Refuge
+niveau: 1
+xp: 50
+lieu: Salle commune
+genre: taverne
+evenements: non
+resume: Pourquoi votre héros est venu jusqu'au pied de la Tour de Cendre, et comment il a trouvé sa place au Refuge.
+debut: debut
+
+== debut | Route du Refuge
+!si historique:Acolyte -> arrivee_acolyte
+!si historique:Criminel -> arrivee_criminel
+!si historique:Sage -> arrivee_sage
+!si historique:Soldat -> arrivee_soldat
+Le soir tombe sur la route. Vous marchez depuis des jours, avec pour seul bagage votre équipement et l'envie d'écrire votre propre légende. Au bout du chemin, une tour noire découpe le ciel : la Tour de Cendre. À ses pieds brillent les fenêtres du Refuge, la dernière auberge avant les ennuis.
+* Contempler la Tour un moment -> tour
+* Pousser jusqu'au Refuge -> porte
+
+== arrivee_acolyte | Route du Refuge
+Trois semaines de marche, deux paires de sandales et une ampoule qui a désormais sa propre personnalité. Le grand prêtre vous a confié une mission simple : « Les morts s'agitent autour de la Tour de Cendre. Va voir. Et rapporte de la confiture, celle du Refuge est fameuse. »
+
+Au bout de la route, la Tour noire découpe le ciel du soir. À ses pieds brillent les fenêtres du Refuge.
+* Contempler la Tour un moment -> tour
+* Pousser jusqu'au Refuge -> porte
+
+== arrivee_criminel | Route du Refuge
+Vous avez quitté la ville en pleine nuit, après un « malentendu » impliquant un collier, un duc et une fenêtre du deuxième étage. Les avis de recherche sont assez ressemblants. Ils vous ont juste fait le nez plus gros. Vous comptez porter plainte.
+
+Au bout de la route se dresse la Tour de Cendre et, à ses pieds, le Refuge : une auberge où l'on ne pose pas de questions. Exactement ce qu'il vous faut.
+* Contempler la Tour un moment -> tour
+* Pousser jusqu'au Refuge -> porte
+
+== arrivee_sage | Route du Refuge
+Vous avez lu tout ce qui existe sur la Tour de Cendre : trois livres, dix-sept parchemins et un poème très mauvais. Tous disent la même chose : elle est apparue en une nuit, il y a cent ans, et personne n'est jamais redescendu de son sommet. Aucun ne dit ce qu'il y a là-haut.
+
+Vous comptez être le premier à l'écrire. Au pied de la Tour, le Refuge vous attend, avec sûrement une soupe et des gens à interroger.
+* Contempler la Tour un moment -> tour
+* Pousser jusqu'au Refuge -> porte
+
+== arrivee_soldat | Route du Refuge
+Votre compagnie a été dissoute un mardi, par une lettre de trois lignes : « Merci pour vos services. Rendez l'épée. » Vous ne l'avez pas rendue. Depuis, vous cherchez du travail, et on dit qu'au pied de la Tour de Cendre, il y en a pour qui sait se battre.
+
+Le Refuge apparaît au détour du chemin, toutes fenêtres allumées. Derrière, la Tour noire semble vous regarder arriver.
+* Contempler la Tour un moment -> tour
+* Pousser jusqu'au Refuge -> porte
+
+== tour | Route du Refuge
+!xp 10
+La Tour de Cendre monte si haut que son sommet se perd dans les nuages. Ses pierres sont noires et friables comme du charbon, et pourtant elle ne s'est jamais effondrée. Parfois, la nuit, une lueur rouge brille tout en haut. Les gens du coin disent que c'est quelqu'un qui attend. Ils ne disent pas qui.
+* {classe:Magicien|Ensorceleur|Occultiste} Sonder sa magie [Arcanes 12] -> tour_magie / tour_rien
+* {classe:Clerc|Paladin} Prier en la regardant [Religion 11] -> tour_priere / tour_rien
+* Pousser jusqu'au Refuge -> porte
+
+== tour_magie | Route du Refuge
+!xp 20
+Une magie immense pulse dans la Tour, lente comme un cœur endormi. Elle n'a pas été bâtie : elle est retenue. Quelque chose la tient debout depuis cent ans… et vous avez la très nette impression que ce quelque chose vient de vous remarquer.
+* Pousser jusqu'au Refuge, un peu plus vite -> porte
+
+== tour_priere | Route du Refuge
+!xp 20
+Votre prière se heurte à la Tour comme à un mur froid. Là-haut, quelque chose n'aime pas les dieux. Mais votre dieu, lui, vous répond d'un murmure chaud au creux de la poitrine : « Pas encore. Commence par le bas. »
+* Pousser jusqu'au Refuge -> porte
+
+== tour_rien | Route du Refuge
+Vous fixez la Tour avec intensité. La Tour ne vous fixe pas en retour. Du moins, c'est ce que vous préférez croire.
+* Pousser jusqu'au Refuge -> porte
+
+== porte | Porte du Refuge
+Le Refuge est une grande bâtisse de bois et de pierre, avec une enseigne en forme de chope qui grince au vent. Devant la porte, un demi-orc de la taille d'une armoire vous barre le passage, bras croisés. À côté de lui, un écriteau : « PAS D'ARMES DÉGAINÉES. PAS DE NÉCROMANCIE. PAS DE BARDES APRÈS MINUIT. »
+
+« Nom, raison de la visite et intentions concernant la vaisselle », grogne-t-il.
+* Vous présenter poliment [Persuasion 10] -> porte_ok / porte_bof
+* Le toiser sans un mot [Intimidation 12] -> porte_respect / porte_bof
+* Vous dire inspecteur des auberges [Tromperie 12] -> porte_inspecteur / porte_bof
+* {historique:Soldat} Le saluer à la manière militaire -> porte_soldat
+* {historique:Acolyte} Bénir sa porte -> porte_benie
+* {classe:Barde} Lui demander l'heure qu'il est -> porte_barde
+* {espece:Halfelin|Gnome} Passer entre ses jambes [Acrobaties 11] -> porte_jambes / porte_bof
+* {or:1} Lui glisser une pièce -> porte_piece
+
+== porte_ok | Porte du Refuge
+!drapeau ami_machefer
+Il vous écoute, hoche lentement la tête et s'écarte. « Mâchefer. Bienvenue au Refuge. La question sur la vaisselle, c'était pour voir si vous étiez du genre à répondre. » Il vous ouvre la porte : une vague de chaleur, de bruit et d'odeur de ragoût vous enveloppe.
+* Entrer -> salle
+
+== porte_bof | Porte du Refuge
+Mâchefer vous dévisage un long moment. « Vous êtes nul. Mais vous avez l'air fatigué, et il va pleuvoir. » Il ouvre la porte en soupirant. « Pas de bêtises. Je surveille. » Vous entrez avec le sentiment d'avoir été admis par pitié. C'est le cas.
+* Entrer, un peu vexé -> salle
+
+== porte_respect | Porte du Refuge
+!drapeau ami_machefer
+!xp 10
+Vous le fixez. Il vous fixe. Une minute passe. Puis Mâchefer éclate d'un rire qui fait trembler l'enseigne. « Celui-là, il a des tripes ! » Il vous tape dans le dos, ce qui vous projette à moitié à l'intérieur. « Bienvenue au Refuge, dur à cuire. »
+* Entrer en vous massant l'épaule -> salle
+
+== porte_inspecteur | Porte du Refuge
+!drapeau inspecteur
+!xp 15
+« Inspecteur des auberges ? » Mâchefer pâlit, ce qui chez un demi-orc donne un vert très clair. Il vous ouvre avec une courbette et murmure : « La cuisine a été nettoyée ce matin. Enfin, cette semaine. Enfin, ce mois-ci. » Vous prenez des notes graves dans un carnet imaginaire.
+* Entrer, très officiellement -> salle
+
+== porte_soldat | Porte du Refuge
+!drapeau ami_machefer
+!drapeau biere_offerte
+!xp 10
+Talons joints, main à la tempe. Mâchefer se fige, puis vous rend le salut, l'œil humide. « Troisième régiment de la Marche, vingt ans de service. » Vous comparez vos cicatrices un moment. « Pour un camarade, la première bière est pour moi. »
+* Entrer -> salle
+
+== porte_benie | Porte du Refuge
+!drapeau ami_machefer
+!xp 10
+Vous tracez un symbole sacré sur la porte en murmurant une prière. Mâchefer vous regarde, ému. « La semaine dernière, on avait un fantôme dans la cave. Il chantait faux. Merci, vraiment. » Il vous ouvre la porte avec respect.
+* Entrer -> salle
+
+== porte_barde | Porte du Refuge
+!drapeau ami_machefer
+« L'heure ? » répète Mâchefer en plissant les yeux vers votre instrument. Il consulte la lune, compte sur ses doigts et grogne : « Onze heures et demie. Vous avez une demi-heure. Après, je vous sors. » C'est bien plus qu'il ne vous en faut.
+* Entrer en accordant votre instrument -> salle
+
+== porte_jambes | Porte du Refuge
+!xp 10
+Vous plongez entre ses jambes, roulez sur le paillasson et vous relevez à l'intérieur, bras levés. Mâchefer se retourne lentement. « … Bon. Ça compte. » Quelques clients applaudissent. Vous faites une petite révérence.
+* Saluer votre public -> salle
+
+== porte_piece | Porte du Refuge
+!or -1
+La pièce disparaît dans sa grosse main avec une rapidité surprenante. « Je ne l'ai pas vue, et vous ne me l'avez pas donnée », dit-il en s'écartant. Un portier corruptible, c'est rassurant : au moins, on sait à quoi s'en tenir.
+* Entrer -> salle
+
+== salle | Salle commune
+!si drapeau:salle_vue -> salle_soir
+!drapeau salle_vue
+La salle commune est pleine à craquer : aventuriers balafrés, marchands, un nain endormi dans sa soupe. Un grand feu crépite dans l'âtre. Derrière le comptoir, une naine aux bras comme des jambons manie une louche immense : Brunehilde, la patronne.
+
+Dans un coin, un halfelin bat des cartes en souriant à tout le monde. Près de la cheminée, une silhouette encapuchonnée boit seule. Au mur, un grand tableau couvert d'affiches.
+* Parler à Brunehilde, au comptoir -> brunehilde
+* S'asseoir à la table du halfelin -> pepin
+* Approcher la silhouette encapuchonnée -> ysolde
+* Lire le tableau des contrats -> tableau
+
+== salle_soir | Salle commune
+Le feu crépite, les chopes s'entrechoquent, le nain dort toujours dans sa soupe. Le Refuge vit sa soirée, et vous en faites partie.
+* Parler à Brunehilde, au comptoir -> brunehilde
+* {!drapeau:cartes} S'asseoir à la table du halfelin -> pepin
+* {!drapeau:ysolde} Approcher la silhouette encapuchonnée -> ysolde
+* {!drapeau:tableau} Lire le tableau des contrats -> tableau
+* {drapeau:tableau} Relire le tableau des contrats -> tableau
+* {drapeau:biere_offerte, !drapeau:biere_bue} Réclamer la bière offerte par Mâchefer -> biere
+* {drapeau:brunehilde, !drapeau:rixe} Le colosse qui vous fixe depuis tout à l'heure… -> rixe
+* {drapeau:tableau} Monter vous coucher -> chambre
+
+== brunehilde | Comptoir
+!si drapeau:brunehilde -> brunehilde_encore
+!drapeau brunehilde
+« Bienvenue au Refuge ! » Brunehilde abat sa louche sur le comptoir, ce qui fait sursauter trois clients. « Une chambre, c'est cinq pièces la nuit. Pour les nouveaux aventuriers, c'est gratuit, tant que vous me rapportez des histoires. Les histoires attirent les clients, et les clients, ça boit. » Elle vous détaille. « Vous, vous avez une tête à histoires. »
+* Lui demander ce qu'est la Tour de Cendre -> bru_tour
+* Lui demander pourquoi tant d'aventuriers viennent ici -> bru_aventuriers
+* Lui demander pourquoi sa louche est si grande -> bru_louche
+* {drapeau:inspecteur} Inspecter sa vaisselle d'un air sévère [Tromperie 13] -> bru_inspecteur / bru_demasque
+* {or:2} Commander un ragoût (2 po) -> bru_ragout
+* Retourner dans la salle -> salle
+
+== brunehilde_encore | Comptoir
+« Encore vous ? » Brunehilde fait tourner sa louche. « Alors, on a des questions, ou on a soif ? »
+* {!drapeau:bru_tour} Lui demander ce qu'est la Tour de Cendre -> bru_tour
+* {!drapeau:bru_aventuriers} Lui demander pourquoi tant d'aventuriers viennent ici -> bru_aventuriers
+* {!drapeau:bru_louche} Lui demander pourquoi sa louche est si grande -> bru_louche
+* {drapeau:inspecteur, !drapeau:bru_inspecteur} Inspecter sa vaisselle d'un air sévère [Tromperie 13] -> bru_inspecteur / bru_demasque
+* {or:2, !drapeau:ragout} Commander un ragoût (2 po) -> bru_ragout
+* Retourner dans la salle -> salle
+
+== bru_tour | Comptoir
+!drapeau bru_tour
+!xp 10
+Elle baisse la voix. « Apparue en une nuit, il y a cent ans, à la place d'un village. Depuis, elle attire les monstres comme le miel attire les mouches : les tombes se réveillent, les grottes se remplissent. Alors les aventuriers viennent, nettoient, se font payer. Ceux qui reviennent souvent finissent par monter. »
+* « Monter ? » -> bru_monter
+* Retourner dans la salle -> salle
+
+== bru_monter | Comptoir
+« Dans la Tour. Un jour, quand vous serez assez fort. Personne n'est jamais redescendu du sommet, mais il faut bien que quelqu'un essaie. » Elle vous sert un verre d'eau. « En attendant, commencez par les petits contrats du tableau. Un squelette à la fois. »
+* Retourner dans la salle -> salle
+
+== bru_aventuriers | Comptoir
+!drapeau bru_aventuriers
+!xp 5
+« Pour l'or, la gloire, et ma soupe. Dans cet ordre, sauf les jours de soupe. » Elle désigne le tableau d'un coup de louche. « Les villages du coin paient pour qu'on règle leurs problèmes. Les petits contrats en bas, les gros en haut. Les très gros, on ne les affiche plus : les gens arrêtaient de dormir. »
+* Retourner dans la salle -> salle
+
+== bru_louche | Comptoir
+!drapeau bru_louche
+!xp 5
+Brunehilde contemple sa louche avec tendresse. « Elle s'appelle Marguerite. Douze mille bols de soupe, quarante-trois ivrognes assommés, deux trolls et un prince. Le prince l'avait méritée. » Elle ajoute : « Si vous croisez un chat noir, c'est le mien. Seigneur des Ténèbres. Il ne répond pas à son nom. Il ne répond à rien. »
+* Retourner dans la salle -> salle
+
+== bru_inspecteur | Comptoir
+!drapeau bru_inspecteur
+!objet Potion de soins
+!xp 15
+Vous inspectez la vaisselle avec une moue sévère. Brunehilde transpire. Elle vous offre une potion « de la maison », pour que le rapport soit « bienveillant ». Vous promettez trois étoiles. Elle ne sait pas ce que ça veut dire. Vous non plus.
+* Retourner dans la salle -> salle
+
+== bru_demasque | Comptoir
+!drapeau bru_inspecteur
+Brunehilde vous regarde, regarde Mâchefer à la porte, puis vous. « Inspecteur, hein ? » Elle éclate de rire. « Mâchefer croit encore au Père Gel. Allez, asseyez-vous, menteur. Vous me plaisez. » Votre carrière d'inspecteur s'arrête ici.
+* Retourner dans la salle -> salle
+
+== bru_ragout | Comptoir
+!drapeau ragout
+!or -2
+!soin tout
+Le ragoût de Brunehilde est épais, brûlant, et contient des morceaux que vous préférez ne pas identifier. C'est le meilleur repas de votre vie. Vous vous sentez prêt à affronter un dragon. Un petit.
+* Retourner dans la salle -> salle
+
+== pepin | Table de jeu
+« Assieds-toi, l'ami ! » Le halfelin vous tend une main parfaitement manucurée. « Pépin Bourrache, joueur, conteur et ami de tout le monde, surtout de ceux qui perdent. Une petite partie de Trois-Dragons ? Cinq pièces la mise. Je suis très mauvais, je te préviens. » Personne autour de la table n'a l'air de le croire.
+* {or:5} Jouer honnêtement (5 po) [Intuition 13] -> pepin_gagne / pepin_perd
+* {or:5} Jouer en trichant (5 po) [Escamotage 13] -> pepin_triche / pepin_pris
+* L'observer jouer avant de miser [Perception 12] -> pepin_demasque / pepin_rien
+* {historique:Criminel} Lui montrer que vous connaissez ses trucs -> pepin_collegue
+* Retourner dans la salle -> salle
+
+== pepin_gagne | Table de jeu
+!drapeau cartes
+!or 5
+!xp 10
+Vous jouez prudemment, lisez ses bluffs et abattez trois dragons rouges au moment parfait. Pépin fixe ses cartes, puis vous, puis ses cartes. « Ça alors. La chance du débutant. » Il vous paie en souriant, mais son sourire a perdu quelques dents.
+* Empocher vos gains -> salle
+
+== pepin_perd | Table de jeu
+!drapeau cartes
+!or -5
+Vous jouez prudemment. Pépin joue mieux. Il abat trois dragons d'or alors qu'il n'y en a que deux dans le jeu, mais vous ne le remarquez qu'une fois dans votre chambre. « Merci pour la partie, l'ami ! Reviens quand tu veux ! » Il le pense vraiment.
+* Retourner dans la salle, plus pauvre -> salle
+
+== pepin_triche | Table de jeu
+!drapeau cartes
+!or 10
+!xp 15
+Une carte dans la manche, une autre sous la chope : vous gagnez avec une main impossible. Pépin vous regarde longuement, puis éclate de rire. « Toi, tu as du talent. » Il vous paie le double. « Pour la leçon. Et pour que tu ne rejoues jamais à ma table. »
+* Empocher vos gains -> salle
+
+== pepin_pris | Table de jeu
+!drapeau cartes
+!or -5
+Une carte glisse de votre manche et tombe sur la table, face visible. Silence. Pépin la ramasse, l'examine et sourit. « Pas mal. Mais moi, j'en ai sept. » Il secoue ses manches : c'est vrai. Il garde votre mise, « pour les frais de formation ».
+* Retourner dans la salle, humilié -> salle
+
+== pepin_demasque | Table de jeu
+!drapeau cartes
+!objet Dé pipé
+!or 3
+!xp 20
+Vous observez trois parties. Il a un dé pipé dans la manche gauche, des cartes marquées et un complice dans le miroir derrière vous. Vous le lui murmurez à l'oreille. Pépin rougit, vous glisse trois pièces et son dé. « Garde ça. Entre gens qui observent, on se comprend. »
+* Retourner dans la salle -> salle
+
+== pepin_rien | Table de jeu
+Vous l'observez longuement. Il est très mauvais, effectivement : il perd deux parties d'affilée contre un nain ivre. Ou alors, il est très, très bon pour faire semblant. Vous ne saurez pas.
+* {or:5} Jouer quand même (5 po) [Intuition 13] -> pepin_gagne / pepin_perd
+* Retourner dans la salle -> salle
+
+== pepin_collegue | Table de jeu
+!drapeau cartes
+!objet Carte au trésor douteuse
+!xp 15
+Vous lui faites un clin d'œil, tapotez votre manche gauche et retournez la carte qu'il cachait sous sa chope. Pépin s'esclaffe : « Un collègue ! » Il vous offre une carte au trésor gagnée la semaine dernière. « Elle est fausse, mais elle est jolie. »
+* Retourner dans la salle -> salle
+
+== ysolde | Coin de la cheminée
+!drapeau ysolde
+La silhouette relève sa capuche : une vieille elfe au visage couvert de cicatrices, avec un œil de verre qui tourne tout seul. « Un nouveau, hein ? » Elle tapote le banc. « Écoute bien. Ceux qui foncent meurent vite. Ceux qui fouillent, qui écoutent et qui se préparent vivent assez longtemps pour devenir riches. Moi, j'ai fouillé pendant soixante ans. »
+* Lui demander des conseils -> ysolde_conseils
+* {classe:Magicien|Ensorceleur|Occultiste} Remarquer la magie de son œil [Arcanes 11] -> ysolde_oeil / ysolde_conseils
+* Lui demander son nom [Persuasion 11] -> ysolde_nom / ysolde_conseils
+* La laisser à ses souvenirs -> salle
+
+== ysolde_conseils | Coin de la cheminée
+!objet Fiole d'huile
+!objet Ration de voyage
+!xp 15
+« Fouille chaque pièce avant d'en sortir. Tends l'oreille avant d'ouvrir une porte. Et avant un combat, prépare-toi : une embuscade vaut dix coups d'épée. » Elle pousse vers vous une fiole et une ration. « L'huile, sur une lame, ça brûle. La ration, dans l'estomac, ça console. »
+* La remercier -> salle
+
+== ysolde_oeil | Coin de la cheminée
+!objet Fiole d'huile
+!objet Ration de voyage
+!xp 25
+Son œil de verre voit les pièges, la magie et les mensonges. « Bien vu, petit mage. Je m'appelle Ysolde. J'ai atteint le quarantième étage de la Tour, et je n'en parle pas. » Elle vous donne une fiole d'huile, une ration et un conseil : fouiller, écouter, se préparer. Toujours.
+* Lui promettre d'être prudent -> salle
+
+== ysolde_nom | Coin de la cheminée
+!objet Fiole d'huile
+!objet Ration de voyage
+!xp 20
+« Ysolde. » Elle le prononce comme un nom qu'elle n'a pas dit depuis longtemps. « Avant, on m'appelait Ysolde-qui-revient. Je suis toujours revenue, parce que je prenais mon temps. » Elle vous donne une fiole d'huile et une ration. « Fouille, écoute, prépare-toi. Le reste, c'est de la chance. »
+* La remercier -> salle
+
+== tableau | Tableau des contrats
+!drapeau tableau
+!xp 10
+Le tableau déborde d'affiches clouées les unes sur les autres. En bas, les contrats pour débutants : une tombe ouverte par un glissement de terrain, des gobelins sous un vieux tertre, une fontaine qui crache de l'acide à Fontvive. Plus haut, des affiches plus inquiétantes, et tout en haut, d'autres qu'il faudrait un tabouret pour lire.
+
+Dans un coin, un petit papier : « PERDU : chat noir. Répond au nom de Seigneur des Ténèbres (ne répond pas). »
+* Retourner dans la salle -> salle
+
+== biere | Comptoir
+!drapeau biere_bue
+!xp 5
+Mâchefer quitte sa porte pour venir vous servir lui-même une chope mousseuse. La bière est épaisse, amère, et vous réchauffe jusqu'aux orteils. Autour de vous, on vous regarde avec un peu plus de respect : un ami de Mâchefer, ça ne court pas les rues.
+* Retourner dans la salle -> salle
+
+== rixe | Salle commune
+!drapeau rixe
+Un colosse au nez cassé se plante devant vous, une chope dans chaque main. « T'as pris ma place. » Vous n'avez pris la place de personne. « T'as pris ma place, j'te dis. » Il pose ses chopes. Toute la salle se tait. Quelque part, Pépin prend déjà les paris.
+* Le calmer [Persuasion 12] -> rixe_calme / rixe_bagarre
+* L'impressionner [Intimidation 13] -> rixe_peur / rixe_bagarre
+* {or:1} Lui offrir une chope (1 po) -> rixe_chope
+* {espece:Goliath|Orc|Nain} Le défier au bras de fer [Athlétisme 12] -> rixe_bras / rixe_bras_perdu
+* Lever les poings -> rixe_bagarre
+
+== rixe_bagarre | Salle commune
+« Pas d'armes ! » rugit Mâchefer depuis la porte. Le colosse lève des poings gros comme des jambons. Vous levez les vôtres, qui ressemblent plutôt à des saucissons. La salle entière se lève pour mieux voir.
+* Esquiver et le laisser s'épuiser [Acrobaties 12] -> rixe_gagne / rixe_coup
+* Lui rentrer dedans [Athlétisme 13] -> rixe_gagne / rixe_coup
+* Lui lancer votre chope au visage [DEX 11] -> rixe_gagne / rixe_coup
+* {classe:Moine} Le mettre au sol d'une clé de bras -> rixe_gagne
+
+== rixe_gagne | Salle commune
+!xp 25
+Le colosse tourne sur lui-même, cherche son équilibre, ne le trouve pas et s'effondre sur une table, qui s'effondre avec lui. La salle explose en applaudissements. Pépin encaisse les paris. Brunehilde soupire : « La table, c'est sur votre note. » Elle vous fait un clin d'œil : « Je plaisante. À moitié. »
+* Saluer la foule -> salle
+
+== rixe_coup | Salle commune
+!degats 1d4 contondants
+!xp 10
+Le poing du colosse vous cueille au menton. Les étoiles dansent. Quand vous rouvrez les yeux, vous êtes par terre, et lui aussi : Brunehilde l'a assommé d'un coup de louche. « Pas de bagarre chez moi. » Elle vous aide à vous relever. « Mais vous avez du cran. Ça me plaît. »
+* Vous relever en titubant -> salle
+
+== rixe_calme | Salle commune
+!xp 20
+Vous lui expliquez très calmement que la soirée est belle, que les places ne manquent pas et que vous avez une épée. Il réfléchit. C'est long. Puis il hoche la tête, reprend ses chopes et retourne s'asseoir… exactement là où vous étiez. Vous ne relevez pas.
+* Retourner à vos affaires -> salle
+
+== rixe_peur | Salle commune
+!xp 20
+Vous vous levez lentement, très lentement, en le regardant droit dans les yeux. Vous ne dites rien. Le colosse cligne des yeux, puis recule. « Bon… gardez-la, la place. » Toute la salle reprend son souffle. Vous aussi, discrètement.
+* Vous rasseoir, l'air de rien -> salle
+
+== rixe_chope | Salle commune
+!or -1
+!xp 15
+Vous lui tendez une chope pleine. Il la regarde, vous regarde, et ses yeux s'embuent. « Personne m'offre jamais rien… » Il vous serre dans ses bras à vous en faire craquer les côtes, puis vous raconte sa vie pendant une heure. Elle est triste. Vous vous êtes fait un ami.
+* Survivre à l'accolade -> salle
+
+== rixe_bras | Salle commune
+!xp 25
+Coudes sur la table, mains serrées. Les veines gonflent, la table craque, la salle hurle. Enfin, le bras du colosse s'abat sur le bois. Il fixe sa main, incrédule, puis vous tape dans le dos. « Personne m'avait jamais battu. » Il commande une tournée. Pour vous.
+* Savourer la victoire -> salle
+
+== rixe_bras_perdu | Salle commune
+!xp 10
+Coudes sur la table, mains serrées. Le colosse vous sourit, puis vous plaque le bras sur le bois si fort que vous voyez défiler votre enfance. « Pas mal, pour un petit. » Il vous offre quand même une bière. Vous la boirez de la main gauche.
+* Masser votre bras -> salle
+
+== chambre | Chambre du Refuge
+!fin victoire
+Brunehilde vous mène à une petite chambre sous les toits : un lit qui grince, une chandelle, une fenêtre qui donne sur la Tour. Dans le noir, la lueur rouge brille à son sommet, patiente.
+
+Vous vous endormez en pensant au tableau des contrats. Demain, votre histoire commence pour de bon.

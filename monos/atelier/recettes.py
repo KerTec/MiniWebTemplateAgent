@@ -1742,3 +1742,7 @@ RECETTES.update({
     "05-grotte-bernacles": BERNACLES,
     "06-grotte-chantante": CHANTANTE,
 })
+
+from refuge import REFUGE  # noqa: E402  (décors du prologue, au Refuge)
+
+RECETTES["_prologue"] = REFUGE
