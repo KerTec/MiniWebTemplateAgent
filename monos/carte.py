@@ -3,7 +3,9 @@ import aventures as AV
 import exploration as EX
 import heros as H
 import regles as R
+import journal as JO
 import progression as PG
+import succes as SU
 import taverne as TV
 import ui
 from ui import Option, m
@@ -93,6 +95,9 @@ def liste(titre, droite, haut_extra, rangs, defaut, n, p):
             pos = choix[(j + sens) % len(choix)]
         elif k in ("i", "I"):
             H.inventaire(n, p)
+            premier = True
+        elif k in ("j", "J"):
+            JO.ouvrir(n, p)
             premier = True
         elif k in ui.VALIDER or k in ui.DROITE:
             r = rangs[pos]
@@ -191,6 +196,16 @@ def construire(n, p, sauvees, histoire_test):
                       apercu=("FICHE ET SAC", m("t") + "Votre équipement et votre fiche "
                                                        "complète.")))
     actions.append(("sac", None))
+    rangs.append(dict(genre="item", label="Journal", tag="j", marque=("▸", "a"),
+                      apercu=("JOURNAL", m("t") + "Personnages croisés, chronique de vos "
+                                                  "aventures et carnet de route.")))
+    actions.append(("journal", None))
+    nb = len(p.get("succes", {}))
+    rangs.append(dict(genre="item", label="Succès et titres", tag="%d / %d" % (
+        nb, len(SU.SUCCES)), marque=("▸", "a"), apercu=("SUCCÈS ET TITRES", m(
+            "t") + "Vos exploits, petits et grands. Certains donnent un titre, que vous "
+                   "pouvez porter sur votre fiche et sur la carte.")))
+    actions.append(("succes", None))
     if histoire_test:
         rangs.append(dict(genre="item", label="Histoire test", tag="", marque=("▸", "a"),
                           apercu=("HISTOIRE TEST", m("t") + "La petite histoire d'essai du "
@@ -214,8 +229,9 @@ PRIX_ARMES = {"Bâton de combat": 1, "Dague": 2, "Gourdin": 1, "Hachette": 5, "J
               "Arbalète lourde": 50, "Arc long": 50}
 PRIX_ARMURES = {"Armure de cuir": 10, "Armure de cuir clouté": 45, "Chemise de mailles": 50,
                 "Cotte de mailles": 75, "Bouclier": 10}
-MATERIEL = [("Ration de voyage", 1), ("Fiole d'huile", 1), ("Pierre à aiguiser", 2),
-            ("Eau bénite", 25)]
+MATERIEL = [("Ration de voyage", 1), ("Torche", 1), ("Fiole d'huile", 1), ("Corde", 1),
+            ("Pierre à aiguiser", 2), ("Pied-de-biche", 2), ("Lanterne", 5),
+            ("Outils de voleur", 25), ("Eau bénite", 25)]
 MUNITIONS = {"Arc court": "Flèche ×20", "Arc long": "Flèche ×20",
              "Arbalète légère": "Carreau ×20", "Arbalète lourde": "Carreau ×20",
              "Fronde": "Bille de fronde ×20"}
@@ -310,6 +326,8 @@ def rayon(n, p, titre, articles):
                     "r") + "Vous ne la maîtrisez pas : inutile pour vous.")
             elif nom in EX.CONSOMMABLES:
                 texte = m("t") + EX.CONSOMMABLES[nom]
+            elif nom in H.DESCRIPTIONS:
+                texte = m("t") + H.DESCRIPTIONS[nom]
             else:
                 texte = m("t") + "Rend %s PV." % H.soin_objet(nom)
             if deja:
@@ -328,9 +346,10 @@ def echoppe(n, p):
     while True:
         opts = [Option("Potions de soins", apercu=("POTIONS", m("t") + "Pour ne pas finir "
                                                    "au fond d'un donjon.")),
-                Option("Matériel d'aventurier", apercu=("MATÉRIEL", m("t") + "Huile, eau "
-                                                        "bénite, pierre à aiguiser, rations : "
-                                                        "de quoi se préparer avant un combat.")),
+                Option("Matériel d'aventurier", apercu=("MATÉRIEL", m("t") + "Torches, corde, "
+                                                        "pied-de-biche, outils de voleur, huile, "
+                                                        "eau bénite, rations : de quoi explorer "
+                                                        "et se préparer.")),
                 Option("Armes", apercu=("ARMES", m("t") + "Toutes les armes courantes et de "
                                         "guerre du SRD.")),
                 Option("Armures et boucliers", apercu=("ARMURES", m("t") + "Votre CA se met "
@@ -379,6 +398,8 @@ def hub(n, p, histoire_test=None):
         if H.moderne(p) and not p.get("aventure") and p["vie"] < p["pvmax"]:
             H.repos_long(p)
             H.sauver(n, p)
+        SU.annoncer(p)
+        H.sauver(n, p)
         rangs, actions = construire(n, p, sauvees, histoire_test)
         if defaut >= len(rangs) or rangs[defaut]["genre"] == "section":
             defaut = next((i for i, a in enumerate(actions) if a and a[0] in (
@@ -395,6 +416,9 @@ def hub(n, p, histoire_test=None):
                                                          if suite else "") + m("d")
                         + " · PV " + m("t") + "%d/%d" % (p["vie"], p["pvmax"]) + m("d")
                         + " · " + m("t") + "%d po" % p.get("po", 0))
+        if SU.titre(p):
+            haut.append(m("A") + "« %s »" % SU.titre(p) + m("d") + " · %d succès" % len(
+                p.get("succes", {})))
         haut.append("")
         i = liste("CARTE DES AVENTURES", ui.couper(H.titre_heros(p), 30), haut, rangs, defaut,
                   n, p)
@@ -410,6 +434,10 @@ def hub(n, p, histoire_test=None):
             echoppe(n, p)
         elif genre == "taverne":
             TV.menu(n, p)
+        elif genre == "journal":
+            JO.ouvrir(n, p)
+        elif genre == "succes":
+            SU.ecran(n, p)
         elif genre == "prologue":
             p["aventure"] = AV.nouvel_etat(AV.prologue())
             H.sauver(n, p)

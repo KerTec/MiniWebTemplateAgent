@@ -28,7 +28,31 @@ OBJETS_SPECIAUX = {  # objets magiques simples : description
     "Amulette de santé": "Votre Constitution passe à 19.",
     "Gantelets de puissance d'ogre": "Votre Force passe à 19.",
 }
-DESCRIPTIONS = {}  # objets décrits par les aventures
+DESCRIPTIONS = {  # objets décrits par les aventures (et le matériel d'aventurier)
+    "Corde": "Quinze mètres de chanvre solide. Pour descendre, grimper, attacher… ou "
+             "déclencher un piège de loin. Certains choix n'existent que si vous en avez une.",
+    "Torche": "Brûle une heure. Au départ d'une aventure, vous en allumez une : dans les "
+              "lieux sombres, vos fouilles se font avec avantage.",
+    "Lanterne": "Une lanterne à capote : dans les lieux sombres, vos fouilles se font avec "
+                "avantage, et elle ne s'use pas.",
+    "Lampe": "Une lampe à huile : dans les lieux sombres, vos fouilles se font avec "
+             "avantage, et elle ne s'use pas.",
+    "Pied-de-biche": "Pour forcer, soulever, faire levier : avantage aux tests de Force où "
+                     "il sert. Certaines dalles cachent des trésors.",
+    "Outils de voleur": "Crochets, limes et petits miroirs : pour ouvrir serrures et coffrets "
+                        "verrouillés (Escamotage).",
+}
+PAQUETAGES = {  # paquetages de départ, déballés dans le sac (contenu utile en jeu)
+    "Paquetage d'explorateur": ["Corde", "Torche ×10", "Fiole d'huile ×2",
+                                "Ration de voyage ×10"],
+    "Paquetage d'exploration souterraine": ["Corde", "Pied-de-biche", "Torche ×10",
+                                            "Fiole d'huile ×2", "Ration de voyage ×10"],
+    "Paquetage de cambrioleur": ["Corde", "Pied-de-biche", "Lanterne", "Fiole d'huile ×3",
+                                 "Ration de voyage ×5"],
+    "Paquetage d'artiste": ["Lanterne", "Fiole d'huile ×3", "Ration de voyage ×5"],
+    "Paquetage d'ecclésiastique": ["Lampe", "Eau bénite", "Ration de voyage ×5"],
+    "Paquetage d'érudit": ["Lampe", "Fiole d'huile ×3"],
+}
 VALEURS = {}  # objets de valeur des aventures (gemmes, bijoux…) : prix de revente en po
 ANCIENS_OBJETS = {  # objets de l'histoire test : (description, caractéristique, bonus)
     "Potion": ("Une potion de soins : rend 2d4 + 2 PV.", "soin", 6),
@@ -155,6 +179,7 @@ def completer(p):
     p.setdefault("po", 0)
     if moderne(p):
         p["version"] = VERSION
+        deballer(p)
         P = fiche(p)
         p["pvmax"], p["ca"] = P["pv"], P["ca"]
         p["vie"] = min(p["vie"], p["pvmax"])
@@ -173,6 +198,19 @@ def niveau_de(p):
 
 def titre_heros(p):
     return "%s · %s niv %d" % (p["nom"], p["classe"], niveau_de(p))
+
+
+def deballer(p):
+    """Remplace les paquetages du sac par leur contenu (corde, torches, huile, rations…)."""
+    if p.get("deballe") or "sac" not in p:
+        return
+    p["deballe"] = True
+    for o in list(p["sac"]):
+        base = R.nom_objet(o)[0]
+        if base in PAQUETAGES:
+            p["sac"].remove(o)
+            for x in PAQUETAGES[base]:
+                ajouter_objet(p, x)
 
 
 def rafraichir(p):
@@ -349,7 +387,8 @@ def inventaire(n, p, sauver_fn=None):
         defaut = i
         label = opts[i].label
         if label == "Fiche du personnage" and moderne(p):
-            ui.lire("FICHE · " + p["nom"].upper(), creation.texte_fiche(
+            import succes
+            ui.lire("FICHE · " + p["nom"].upper(), succes.entete_fiche(p) + creation.texte_fiche(
                 p["choix"], vie=p["vie"], sac=p["sac"], po=p.get("po", 0),
                 niveau=niveau_de(p), prog=p.get("prog"), xp=p.get("xp", 0)))
         elif soin_objet(label) and 0 < p["vie"] < p["pvmax"]:

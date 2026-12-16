@@ -15,6 +15,7 @@ niveau: 1
 ordre: 3
 lieu: Fontvive
 resume: La fontaine musicale de Fontvive crache une eau acide qui brûle les passants. Sous ses pavés dort la crypte d'un gnome inventeur, truffée de mécanismes et de pièges hydrauliques. Le conseil de la ville paie bien qui réparera la fontaine.
+objectif: Réparer la fontaine musicale de Fontvive.
 debut: place
 
 monstre Méphite de vase | CA 11 | PV 8 | px 50 | type élémentaire | att Griffe gluante +3 1d4+1 acide | imm poison, acide | sp Crachat de vase 6 DEX 11 1d6 acide
@@ -25,6 +26,9 @@ objet Marteau d'argent +1: Un marteau léger en argent, finement gravé d'engren
 objet Bourse de gemmes: Quinze petites pierres fines, triées par couleur.
 
 == place | Place de la fontaine
+!objectif fontaine | Réparer la fontaine musicale de Fontvive (cinquante pièces d'or promises).
+!pnj Le bourgmestre de Fontvive | Promet cinquante pièces d'or à qui réparera la fontaine.
+!pnj Tictac Rouagefin | Gnome inventeur, bâtisseur de la fontaine, enterré dessous avec ses inventions.
 La fontaine musicale de Fontvive faisait la fierté de la ville. Depuis une semaine, elle joue faux et crache une eau verdâtre qui ronge la pierre et brûle la peau. Le bourgmestre vous montre la vasque fumante.
 
 « Elle a été bâtie par un gnome, Tictac Rouagefin, enterré dessous avec ses inventions. Réparez-la et vous aurez cinquante pièces d'or. »
@@ -44,13 +48,16 @@ Vous redressez le tuyau de cuivre. Un déclic, un chuintement : un pavé glisse 
 
 == citerne | Citerne
 !si drapeau:citerne -> citerne_vide
+!indice La citerne donne leur pression aux mécanismes du gnome : vidée, ses pièges ne fonctionneraient plus.
 Au nord de la place, une grille de fer donne sur une vieille citerne pleine à ras bord. Des tuyaux en partent vers la fontaine : c'est elle qui donne leur pression aux mécanismes du gnome.
 * Ouvrir la vanne de vidange [Athlétisme 12] -> citerne_videe / citerne_bloquee
+* {objet:Pied-de-biche} Pied-de-biche sur la vanne [Athlétisme 6] -> citerne_videe / citerne_bloquee
 * Retourner à la fontaine -> place
 
 == citerne_bloquee | Citerne
 La vanne est grippée par la rouille. Elle a bougé d'un cheveu.
 * Insister [Athlétisme 12] -> citerne_videe / citerne_bloquee
+* {objet:Pied-de-biche} Pied-de-biche sur la vanne [Athlétisme 6] -> citerne_videe / citerne_bloquee
 * Retourner à la fontaine -> place
 
 == citerne_videe | Citerne
@@ -71,6 +78,8 @@ L'escalier débouche sur un bassin de pierre où l'eau de la ville s'accumule av
 == bassin_victoire | Bassin collecteur
 !drapeau mephites
 !xp 50
+!accompli fontaine
+!objectif crypte | (Facultatif) Trouver la crypte de Tictac Rouagefin et ses trésors.
 Les méphites éclatent en flaques de boue. Peu à peu, l'eau du bassin s'éclaircit. Là-haut, la fontaine se remet à jouer juste : votre mission est accomplie.
 
 Une porte mène au sud ; le mur ouest sonne étrangement creux.
@@ -149,6 +158,7 @@ Des pièces détachées et des bobines de cuivre.
 == mur_ouest | Porte secrète
 !drapeau passage_ouest
 !xp 15
+!indice « Ici repose Tictac Rouagefin. Que les voleurs passent leur chemin ! »
 Une pierre s'enfonce sous vos doigts et le mur pivote. Une voix grinçante, venue d'un pavillon de cuivre, résonne aussitôt : « Ici repose Tictac Rouagefin. Que les voleurs passent leur chemin ! »
 * Continuer -> escalier_gnome
 
@@ -157,6 +167,7 @@ Une pierre s'enfonce sous vos doigts et le mur pivote. Une voix grinçante, venu
 Derrière la porte, un escalier monte au lieu de descendre ; ses marches semblent posées à l'envers. Au bas, un gnome de bronze, les mains sur une manivelle, sourit de toutes ses dents. C'est un treuil.
 * {!drapeau:citerne} Bloquer la manivelle du gnome de bronze [Escamotage 12] -> treuil_bloque / escalier_rejete
 * {drapeau:citerne} Monter tranquillement (le mécanisme est à sec) -> treuil_bloque
+* {!drapeau:citerne, objet:Pied-de-biche|Corde} Coincer la manivelle (pied-de-biche ou corde) -> treuil_bloque
 * Monter les marches sans y toucher -> escalier_rejete
 * Revenir au bassin -> bassin_calme
 
@@ -209,6 +220,7 @@ Une plaque de pression, et au-dessus, une fente dans le plafond. Un bloc de gran
 == mur_flou | Vraie crypte
 !drapeau vraie_crypte
 !xp 25
+!accompli crypte
 Votre main traverse le mur : une illusion ! Derrière se cache la vraie crypte. Un sarcophage de cuivre, et une table chargée : un épais tome de plans, une collection de boîtes à musique, un marteau d'argent finement gravé et une bourse lourde.
 * Prendre les trésors de la table -> tresor
 * Ouvrir le sarcophage -> sarcophage

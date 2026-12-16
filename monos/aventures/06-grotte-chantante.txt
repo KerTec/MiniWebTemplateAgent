@@ -15,6 +15,7 @@ niveau: 2
 ordre: 3
 lieu: Grotte chantante
 resume: Des hommes-lézards brigands pillent les routes depuis une grotte à flanc de colline. Les villageois vous paient pour les en déloger. Personne ne vous a parlé du chant qui monte, la nuit, du fond de la grotte…
+objectif: Déloger les hommes-lézards brigands de la Grotte chantante.
 debut: entree
 
 monstre Abeille tueuse = Guêpe géante | PV 9 | att Dard +3 1d4+2 perforants +1d4 poison | f

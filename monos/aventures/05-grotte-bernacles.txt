@@ -15,6 +15,7 @@ niveau: 2
 ordre: 2
 lieu: Grotte aux bernacles
 resume: Vous escortiez un coffre vers le temple d'Ulérish avec deux acolytes et leur familier sacré, le Houdouk. Ce matin, le coffre est pillé, l'acolyte Bingood et le Houdouk ont disparu. Des traces mènent à une grotte qui crache de la vapeur.
+objectif: Retrouver l'acolyte Bingood, le Houdouk et le contenu du coffre pillé.
 debut: camp
 
 monstre Kobold à bernacles = Kobold | PV 7 | att Pique corallienne +4 1d6+2 perforants

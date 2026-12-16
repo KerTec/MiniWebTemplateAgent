@@ -3,23 +3,29 @@
 
 titre: Arrivée au Refuge
 niveau: 1
-xp: 50
+xp: 25
 lieu: Salle commune
 genre: taverne
 evenements: non
 resume: Pourquoi votre héros est venu jusqu'au pied de la Tour de Cendre, et comment il a trouvé sa place au Refuge.
 debut: debut
+plan: Route du Refuge=1,4; Porte du Refuge=1,3; Salle commune=1,2; Comptoir=0,2; Table de jeu=2,2; Coin de la cheminée=2,1; Tableau des contrats=0,1; Chambre du Refuge=1,1; Escalier de la cave=0,3; Cave du Refuge=0,4
+
+objet Médaillon de Fernand (15 po): Le médaillon du ménestrel fantôme. Au dos, gravé : « À mon public, qui viendra un jour. »
 
 == debut | Route du Refuge
 !si historique:Acolyte -> arrivee_acolyte
 !si historique:Criminel -> arrivee_criminel
 !si historique:Sage -> arrivee_sage
 !si historique:Soldat -> arrivee_soldat
+!objectif refuge | Trouver le Refuge, la dernière auberge avant la Tour de Cendre.
 Le soir tombe sur la route. Vous marchez depuis des jours, avec pour seul bagage votre équipement et l'envie d'écrire votre propre légende. Au bout du chemin, une tour noire découpe le ciel : la Tour de Cendre. À ses pieds brillent les fenêtres du Refuge, la dernière auberge avant les ennuis.
 * Contempler la Tour un moment -> tour
 * Pousser jusqu'au Refuge -> porte
 
 == arrivee_acolyte | Route du Refuge
+!objectif refuge | Trouver le Refuge, la dernière auberge avant la Tour de Cendre.
+!quete Découvrir pourquoi les morts s'agitent autour de la Tour de Cendre. Et rapporter de la confiture.
 Trois semaines de marche, deux paires de sandales et une ampoule qui a désormais sa propre personnalité. Le grand prêtre vous a confié une mission simple : « Les morts s'agitent autour de la Tour de Cendre. Va voir. Et rapporte de la confiture, celle du Refuge est fameuse. »
 
 Au bout de la route, la Tour noire découpe le ciel du soir. À ses pieds brillent les fenêtres du Refuge.
@@ -27,6 +33,8 @@ Au bout de la route, la Tour noire découpe le ciel du soir. À ses pieds brille
 * Pousser jusqu'au Refuge -> porte
 
 == arrivee_criminel | Route du Refuge
+!objectif refuge | Trouver le Refuge, la dernière auberge avant la Tour de Cendre.
+!quete Se faire oublier quelque temps, et se refaire une bourse.
 Vous avez quitté la ville en pleine nuit, après un « malentendu » impliquant un collier, un duc et une fenêtre du deuxième étage. Les avis de recherche sont assez ressemblants. Ils vous ont juste fait le nez plus gros. Vous comptez porter plainte.
 
 Au bout de la route se dresse la Tour de Cendre et, à ses pieds, le Refuge : une auberge où l'on ne pose pas de questions. Exactement ce qu'il vous faut.
@@ -34,6 +42,8 @@ Au bout de la route se dresse la Tour de Cendre et, à ses pieds, le Refuge : un
 * Pousser jusqu'au Refuge -> porte
 
 == arrivee_sage | Route du Refuge
+!objectif refuge | Trouver le Refuge, la dernière auberge avant la Tour de Cendre.
+!quete Découvrir ce qu'il y a au sommet de la Tour de Cendre, et l'écrire.
 Vous avez lu tout ce qui existe sur la Tour de Cendre : trois livres, dix-sept parchemins et un poème très mauvais. Tous disent la même chose : elle est apparue en une nuit, il y a cent ans, et personne n'est jamais redescendu de son sommet. Aucun ne dit ce qu'il y a là-haut.
 
 Vous comptez être le premier à l'écrire. Au pied de la Tour, le Refuge vous attend, avec sûrement une soupe et des gens à interroger.
@@ -41,6 +51,8 @@ Vous comptez être le premier à l'écrire. Au pied de la Tour, le Refuge vous a
 * Pousser jusqu'au Refuge -> porte
 
 == arrivee_soldat | Route du Refuge
+!objectif refuge | Trouver le Refuge, la dernière auberge avant la Tour de Cendre.
+!quete Trouver du travail pour qui sait se battre.
 Votre compagnie a été dissoute un mardi, par une lettre de trois lignes : « Merci pour vos services. Rendez l'épée. » Vous ne l'avez pas rendue. Depuis, vous cherchez du travail, et on dit qu'au pied de la Tour de Cendre, il y en a pour qui sait se battre.
 
 Le Refuge apparaît au détour du chemin, toutes fenêtres allumées. Derrière, la Tour noire semble vous regarder arriver.
@@ -49,6 +61,7 @@ Le Refuge apparaît au détour du chemin, toutes fenêtres allumées. Derrière,
 
 == tour | Route du Refuge
 !xp 10
+!indice La Tour de Cendre est apparue en une nuit, il y a cent ans. Une lueur rouge brille parfois à son sommet.
 La Tour de Cendre monte si haut que son sommet se perd dans les nuages. Ses pierres sont noires et friables comme du charbon, et pourtant elle ne s'est jamais effondrée. Parfois, la nuit, une lueur rouge brille tout en haut. Les gens du coin disent que c'est quelqu'un qui attend. Ils ne disent pas qui.
 * {classe:Magicien|Ensorceleur|Occultiste} Sonder sa magie [Arcanes 12] -> tour_magie / tour_rien
 * {classe:Clerc|Paladin} Prier en la regardant [Religion 11] -> tour_priere / tour_rien
@@ -56,11 +69,13 @@ La Tour de Cendre monte si haut que son sommet se perd dans les nuages. Ses pier
 
 == tour_magie | Route du Refuge
 !xp 20
+!indice Une magie immense retient la Tour debout. Et quelque chose, là-haut, vous a remarqué.
 Une magie immense pulse dans la Tour, lente comme un cœur endormi. Elle n'a pas été bâtie : elle est retenue. Quelque chose la tient debout depuis cent ans… et vous avez la très nette impression que ce quelque chose vient de vous remarquer.
 * Pousser jusqu'au Refuge, un peu plus vite -> porte
 
 == tour_priere | Route du Refuge
 !xp 20
+!indice Là-haut, quelque chose n'aime pas les dieux. « Pas encore. Commence par le bas. »
 Votre prière se heurte à la Tour comme à un mur froid. Là-haut, quelque chose n'aime pas les dieux. Mais votre dieu, lui, vous répond d'un murmure chaud au creux de la poitrine : « Pas encore. Commence par le bas. »
 * Pousser jusqu'au Refuge -> porte
 
@@ -69,6 +84,8 @@ Vous fixez la Tour avec intensité. La Tour ne vous fixe pas en retour. Du moins
 * Pousser jusqu'au Refuge -> porte
 
 == porte | Porte du Refuge
+!accompli refuge
+!pnj Mâchefer | Demi-orc, videur du Refuge. Pas d'armes dégainées, pas de nécromancie, pas de bardes après minuit.
 Le Refuge est une grande bâtisse de bois et de pierre, avec une enseigne en forme de chope qui grince au vent. Devant la porte, un demi-orc de la taille d'une armoire vous barre le passage, bras croisés. À côté de lui, un écriteau : « PAS D'ARMES DÉGAINÉES. PAS DE NÉCROMANCIE. PAS DE BARDES APRÈS MINUIT. »
 
 « Nom, raison de la visite et intentions concernant la vaisselle », grogne-t-il.
@@ -133,6 +150,8 @@ La pièce disparaît dans sa grosse main avec une rapidité surprenante. « Je n
 == salle | Salle commune
 !si drapeau:salle_vue -> salle_soir
 !drapeau salle_vue
+!objectif contrats | Lire le tableau des contrats.
+!objectif habitues | (Facultatif) Faire connaissance avec les habitués du Refuge.
 La salle commune est pleine à craquer : aventuriers balafrés, marchands, un nain endormi dans sa soupe. Un grand feu crépite dans l'âtre. Derrière le comptoir, une naine aux bras comme des jambons manie une louche immense : Brunehilde, la patronne.
 
 Dans un coin, un halfelin bat des cartes en souriant à tout le monde. Près de la cheminée, une silhouette encapuchonnée boit seule. Au mur, un grand tableau couvert d'affiches.
@@ -150,17 +169,21 @@ Le feu crépite, les chopes s'entrechoquent, le nain dort toujours dans sa soupe
 * {drapeau:tableau} Relire le tableau des contrats -> tableau
 * {drapeau:biere_offerte, !drapeau:biere_bue} Réclamer la bière offerte par Mâchefer -> biere
 * {drapeau:brunehilde, !drapeau:rixe} Le colosse qui vous fixe depuis tout à l'heure… -> rixe
+* {drapeau:cave_vue, !drapeau:fantome_fini} Descendre à la cave -> cave_escalier
+* {drapeau:fantome_fini, !drapeau:bru_merci} Annoncer à Brunehilde que la cave est calme -> bru_merci
 * {drapeau:tableau} Monter vous coucher -> chambre
 
 == brunehilde | Comptoir
 !si drapeau:brunehilde -> brunehilde_encore
 !drapeau brunehilde
+!pnj Brunehilde | Naine, patronne du Refuge. Sa louche s'appelle Marguerite. Chambre gratuite contre de bonnes histoires.
 « Bienvenue au Refuge ! » Brunehilde abat sa louche sur le comptoir, ce qui fait sursauter trois clients. « Une chambre, c'est cinq pièces la nuit. Pour les nouveaux aventuriers, c'est gratuit, tant que vous me rapportez des histoires. Les histoires attirent les clients, et les clients, ça boit. » Elle vous détaille. « Vous, vous avez une tête à histoires. »
 * Lui demander ce qu'est la Tour de Cendre -> bru_tour
 * Lui demander pourquoi tant d'aventuriers viennent ici -> bru_aventuriers
 * Lui demander pourquoi sa louche est si grande -> bru_louche
 * {drapeau:inspecteur} Inspecter sa vaisselle d'un air sévère [Tromperie 13] -> bru_inspecteur / bru_demasque
 * {or:2} Commander un ragoût (2 po) -> bru_ragout
+* {!drapeau:cave_vue} Lui proposer un coup de main -> bru_service
 * Retourner dans la salle -> salle
 
 == brunehilde_encore | Comptoir
@@ -170,11 +193,14 @@ Le feu crépite, les chopes s'entrechoquent, le nain dort toujours dans sa soupe
 * {!drapeau:bru_louche} Lui demander pourquoi sa louche est si grande -> bru_louche
 * {drapeau:inspecteur, !drapeau:bru_inspecteur} Inspecter sa vaisselle d'un air sévère [Tromperie 13] -> bru_inspecteur / bru_demasque
 * {or:2, !drapeau:ragout} Commander un ragoût (2 po) -> bru_ragout
+* {!drapeau:cave_vue} Lui proposer un coup de main -> bru_service
+* {drapeau:fantome_fini, !drapeau:bru_merci} Lui annoncer que la cave est calme -> bru_merci
 * Retourner dans la salle -> salle
 
 == bru_tour | Comptoir
 !drapeau bru_tour
 !xp 10
+!indice Ceux qui reviennent souvent des contrats finissent par monter dans la Tour. Personne n'est jamais redescendu du sommet.
 Elle baisse la voix. « Apparue en une nuit, il y a cent ans, à la place d'un village. Depuis, elle attire les monstres comme le miel attire les mouches : les tombes se réveillent, les grottes se remplissent. Alors les aventuriers viennent, nettoient, se font payer. Ceux qui reviennent souvent finissent par monter. »
 * « Monter ? » -> bru_monter
 * Retourner dans la salle -> salle
@@ -192,11 +218,13 @@ Elle baisse la voix. « Apparue en une nuit, il y a cent ans, à la place d'un v
 == bru_louche | Comptoir
 !drapeau bru_louche
 !xp 5
+!pnj Seigneur des Ténèbres | Le chat noir de Brunehilde. Ne répond pas à son nom. Ne répond à rien.
 Brunehilde contemple sa louche avec tendresse. « Elle s'appelle Marguerite. Douze mille bols de soupe, quarante-trois ivrognes assommés, deux trolls et un prince. Le prince l'avait méritée. » Elle ajoute : « Si vous croisez un chat noir, c'est le mien. Seigneur des Ténèbres. Il ne répond pas à son nom. Il ne répond à rien. »
 * Retourner dans la salle -> salle
 
 == bru_inspecteur | Comptoir
 !drapeau bru_inspecteur
+!succes langue_argent
 !objet Potion de soins
 !xp 15
 Vous inspectez la vaisselle avec une moue sévère. Brunehilde transpire. Elle vous offre une potion « de la maison », pour que le rapport soit « bienveillant ». Vous promettez trois étoiles. Elle ne sait pas ce que ça veut dire. Vous non plus.
@@ -215,6 +243,8 @@ Le ragoût de Brunehilde est épais, brûlant, et contient des morceaux que vous
 * Retourner dans la salle -> salle
 
 == pepin | Table de jeu
+!pnj Pépin Bourrache | Halfelin, joueur de cartes « très mauvais ». Il triche. Évidemment.
+!accompli habitues
 « Assieds-toi, l'ami ! » Le halfelin vous tend une main parfaitement manucurée. « Pépin Bourrache, joueur, conteur et ami de tout le monde, surtout de ceux qui perdent. Une petite partie de Trois-Dragons ? Cinq pièces la mise. Je suis très mauvais, je te préviens. » Personne autour de la table n'a l'air de le croire.
 * {or:5} Jouer honnêtement (5 po) [Intuition 13] -> pepin_gagne / pepin_perd
 * {or:5} Jouer en trichant (5 po) [Escamotage 13] -> pepin_triche / pepin_pris
@@ -237,6 +267,7 @@ Vous jouez prudemment. Pépin joue mieux. Il abat trois dragons d'or alors qu'il
 
 == pepin_triche | Table de jeu
 !drapeau cartes
+!succes main_leste
 !or 10
 !xp 15
 Une carte dans la manche, une autre sous la chope : vous gagnez avec une main impossible. Pépin vous regarde longuement, puis éclate de rire. « Toi, tu as du talent. » Il vous paie le double. « Pour la leçon. Et pour que tu ne rejoues jamais à ma table. »
@@ -270,6 +301,8 @@ Vous lui faites un clin d'œil, tapotez votre manche gauche et retournez la cart
 
 == ysolde | Coin de la cheminée
 !drapeau ysolde
+!pnj Ysolde | Vieille elfe à l'œil de verre. On l'appelait Ysolde-qui-revient, parce qu'elle prenait son temps.
+!accompli habitues
 La silhouette relève sa capuche : une vieille elfe au visage couvert de cicatrices, avec un œil de verre qui tourne tout seul. « Un nouveau, hein ? » Elle tapote le banc. « Écoute bien. Ceux qui foncent meurent vite. Ceux qui fouillent, qui écoutent et qui se préparent vivent assez longtemps pour devenir riches. Moi, j'ai fouillé pendant soixante ans. »
 * Lui demander des conseils -> ysolde_conseils
 * {classe:Magicien|Ensorceleur|Occultiste} Remarquer la magie de son œil [Arcanes 11] -> ysolde_oeil / ysolde_conseils
@@ -277,6 +310,7 @@ La silhouette relève sa capuche : une vieille elfe au visage couvert de cicatri
 * La laisser à ses souvenirs -> salle
 
 == ysolde_conseils | Coin de la cheminée
+!indice Ysolde : fouiller chaque pièce, tendre l'oreille avant d'ouvrir une porte, se préparer avant un combat.
 !objet Fiole d'huile
 !objet Ration de voyage
 !xp 15
@@ -284,6 +318,7 @@ La silhouette relève sa capuche : une vieille elfe au visage couvert de cicatri
 * La remercier -> salle
 
 == ysolde_oeil | Coin de la cheminée
+!indice Ysolde : fouiller chaque pièce, tendre l'oreille avant d'ouvrir une porte, se préparer avant un combat.
 !objet Fiole d'huile
 !objet Ration de voyage
 !xp 25
@@ -291,6 +326,7 @@ Son œil de verre voit les pièges, la magie et les mensonges. « Bien vu, petit
 * Lui promettre d'être prudent -> salle
 
 == ysolde_nom | Coin de la cheminée
+!indice Ysolde : fouiller chaque pièce, tendre l'oreille avant d'ouvrir une porte, se préparer avant un combat.
 !objet Fiole d'huile
 !objet Ration de voyage
 !xp 20
@@ -300,6 +336,9 @@ Son œil de verre voit les pièges, la magie et les mensonges. « Bien vu, petit
 == tableau | Tableau des contrats
 !drapeau tableau
 !xp 10
+!accompli contrats
+!objectif dormir | Monter se coucher. Demain, les contrats.
+!indice Contrats pour débutants : une tombe ouverte par un glissement de terrain, des gobelins sous le tertre de Gilliard, une fontaine qui crache de l'acide à Fontvive.
 Le tableau déborde d'affiches clouées les unes sur les autres. En bas, les contrats pour débutants : une tombe ouverte par un glissement de terrain, des gobelins sous un vieux tertre, une fontaine qui crache de l'acide à Fontvive. Plus haut, des affiches plus inquiétantes, et tout en haut, d'autres qu'il faudrait un tabouret pour lire.
 
 Dans un coin, un petit papier : « PERDU : chat noir. Répond au nom de Seigneur des Ténèbres (ne répond pas). »
@@ -328,6 +367,7 @@ Un colosse au nez cassé se plante devant vous, une chope dans chaque main. « T
 * {classe:Moine} Le mettre au sol d'une clé de bras -> rixe_gagne
 
 == rixe_gagne | Salle commune
+!succes dur_a_cuire
 !xp 25
 Le colosse tourne sur lui-même, cherche son équilibre, ne le trouve pas et s'effondre sur une table, qui s'effondre avec lui. La salle explose en applaudissements. Pépin encaisse les paris. Brunehilde soupire : « La table, c'est sur votre note. » Elle vous fait un clin d'œil : « Je plaisante. À moitié. »
 * Saluer la foule -> salle
@@ -355,6 +395,7 @@ Vous lui tendez une chope pleine. Il la regarde, vous regarde, et ses yeux s'emb
 * Survivre à l'accolade -> salle
 
 == rixe_bras | Salle commune
+!succes dur_a_cuire
 !xp 25
 Coudes sur la table, mains serrées. Les veines gonflent, la table craque, la salle hurle. Enfin, le bras du colosse s'abat sur le bois. Il fixe sa main, incrédule, puis vous tape dans le dos. « Personne m'avait jamais battu. » Il commande une tournée. Pour vous.
 * Savourer la victoire -> salle
@@ -365,7 +406,151 @@ Coudes sur la table, mains serrées. Le colosse vous sourit, puis vous plaque le
 * Masser votre bras -> salle
 
 == chambre | Chambre du Refuge
+!accompli dormir
 !fin victoire
 Brunehilde vous mène à une petite chambre sous les toits : un lit qui grince, une chandelle, une fenêtre qui donne sur la Tour. Dans le noir, la lueur rouge brille à son sommet, patiente.
 
 Vous vous endormez en pensant au tableau des contrats. Demain, votre histoire commence pour de bon.
+
+== bru_service | Comptoir
+!drapeau cave_vue
+!objectif cave | (Facultatif) Faire taire le fantôme qui chante faux dans la cave du Refuge.
+« Un coup de main ? » Brunehilde pose sa louche. « Le fantôme de la cave est revenu. Il chante faux, toute la nuit, et les clients du dessus ne dorment plus. Moi non plus. » Elle désigne une trappe derrière le comptoir. « La porte d'en bas est coincée depuis qu'il est là. Débarrasse-moi de lui, et je saurai te remercier. »
+* Descendre à la cave -> cave_escalier
+* Retourner dans la salle -> salle
+
+== cave_escalier | Escalier de la cave
+!si drapeau:cave_ouverte -> cave
+Un escalier de pierre raide plonge sous le comptoir. Tout en bas, une porte de chêne bardée de fer. Derrière, une voix chevrotante massacre une chanson à boire, en ratant toutes les notes avec une régularité admirable.
+
+La porte est fermée. De l'intérieur.
+* {objet:Pied-de-biche} Forcer la porte avec votre pied-de-biche -> cave_forcee
+* {objet:Outils de voleur} Crocheter la serrure [Escamotage 10] -> cave_crochetee / cave_porte_rate
+* Enfoncer la porte d'un coup d'épaule [Athlétisme 13] -> cave_forcee / cave_porte_rate
+* Frapper poliment et demander au fantôme d'ouvrir [Persuasion 12] -> cave_poli / cave_porte_rate
+* {classe:Magicien|Ensorceleur|Occultiste|Barde} Ouvrir la serrure d'un tour de magie [Arcanes 11] -> cave_crochetee / cave_porte_rate
+* Remonter dans la salle -> salle
+
+== cave_forcee | Escalier de la cave
+!drapeau cave_ouverte
+!xp 10
+Le bois gémit, la serrure abandonne, et la porte s'ouvre en grand. Le chant s'interrompt net. « Hé ! On frappe, avant d'entrer chez les gens ! » proteste une voix outrée.
+* Entrer dans la cave -> cave
+
+== cave_crochetee | Escalier de la cave
+!drapeau cave_ouverte
+!xp 15
+Un déclic discret, et la porte s'entrouvre sans un bruit. Le fantôme, absorbé par son troisième couplet, ne vous a même pas entendu entrer.
+* Entrer dans la cave -> cave
+
+== cave_poli | Escalier de la cave
+!drapeau cave_ouverte
+!xp 15
+Toc, toc. Le chant s'arrête. « … Qui est là ? » Vous vous présentez. Un long silence, puis la serrure tourne toute seule. « Entrez. Mais je vous préviens : je n'ai rien à boire. Je suis mort. »
+* Entrer dans la cave -> cave
+
+== cave_porte_rate | Escalier de la cave
+!degats 1d2 contondants
+La porte ne bouge pas. De l'autre côté, la voix monte d'une octave, de travers, comme pour se moquer de vous. Vous avez mal à l'épaule. Et aux oreilles.
+* Réessayer autrement -> cave_escalier
+* Remonter dans la salle -> salle
+
+== cave | Cave du Refuge
+!si drapeau:fantome_fini -> cave_calme
+!si !lumiere -> cave_noire
+!pnj Fernand Trémolo | Fantôme d'un ménestrel mort dans la cave du Refuge, en plein contre-ut. Chante faux. Très faux.
+Une cave voûtée qui sent le vin, le fromage et le froid. Assis sur le plus gros tonneau, un fantôme bleuté chante à pleins poumons, si l'on peut parler de poumons. Il porte une fraise, des collants, et l'air de quelqu'un qui n'a jamais douté de son talent.
+
+Sur un tonneau voisin, un chat noir le fixe avec un mépris absolu.
+* Lui demander pourquoi il hante cette cave [Intuition 10] -> fantome_raison / fantome_vexe
+* Lui dire qu'il chante merveilleusement bien [Tromperie 12] -> fantome_flatte / fantome_vexe
+* {classe:Barde} Lui donner une leçon de chant [Représentation 12] -> fantome_duo / fantome_vexe
+* {classe:Clerc|Paladin} Prier pour le repos de son âme [Religion 11] -> fantome_paix / fantome_vexe
+* {!drapeau:chat_ami} Approcher le chat noir [Dressage 12] -> cave_chat / cave_chat_rate
+* Remonter dans la salle -> salle
+
+== cave_noire | Cave du Refuge
+Il fait noir comme dans un four, et dans ce four, quelqu'un chante faux. Vous avancez à tâtons, une main sur le mur glacé. Quelque chose de froid vous frôle la nuque. Quelque chose d'autre, de poilu, vous frôle le mollet.
+* Avancer à tâtons vers la voix [Perception 13] -> cave_tatons / cave_trebuche
+* Remonter emprunter une lumière à Brunehilde -> cave_lanterne
+
+== cave_tatons | Cave du Refuge
+!objet Lanterne
+!xp 5
+Vous suivez la voix, pas à pas. Votre main rencontre enfin quelque chose : un tonneau, et posée dessus, une vieille lanterne. Un coup de briquet plus tard, la cave s'illumine.
+* Regarder autour de vous -> cave
+
+== cave_trebuche | Cave du Refuge
+!degats 1d4 contondants
+Vous trébuchez sur un tonneau, rebondissez sur un autre, et finissez assis dans une flaque de vin. Le chant s'arrête, puis reprend, plus fort, avec une nuance de triomphe.
+* Remonter emprunter une lumière à Brunehilde -> cave_lanterne
+* Réessayer à tâtons [Perception 13] -> cave_tatons / cave_trebuche
+
+== cave_lanterne | Comptoir
+!objet Lanterne
+!indice Une lanterne (ou une torche) éclaire vos fouilles dans les lieux sombres : elles se font avec avantage.
+« Une lumière ? Évidemment qu'il fait noir dans une cave, c'est le principe. » Brunehilde vous tend une lanterne cabossée. « Garde-la, j'en ai trois. Tu en auras besoin, là où tu vas : les tombes, c'est pire que les caves. »
+* Redescendre à la cave -> cave
+
+== fantome_raison | Cave du Refuge
+!xp 10
+Le fantôme soupire, et votre lumière vacille. « Je suis Fernand Trémolo, ménestrel. Je suis mort ici même, au milieu de mon plus grand succès. Personne n'a applaudi. Personne. Tant qu'on ne m'aura pas applaudi, je chanterai. »
+* L'applaudir à tout rompre -> fantome_paix
+* Lui dire la vérité : il chante faux [Persuasion 13] -> fantome_verite / fantome_vexe
+
+== fantome_flatte | Cave du Refuge
+!xp 10
+« Merveilleusement ? » Le fantôme rosit, ce qui est étrange pour quelqu'un de bleu. « Enfin, un connaisseur ! » Il vous chante tout son répertoire, les yeux mi-clos, puis s'élève lentement vers la voûte. « Je peux partir, maintenant. J'ai eu mon public. »
+* Le regarder s'effacer -> fantome_fin
+
+== fantome_duo | Cave du Refuge
+!xp 15
+Vous corrigez sa posture, son souffle, son la. Il proteste, puis essaie. Et pour la première fois depuis des siècles, Fernand Trémolo chante juste. Ses yeux s'emplissent de larmes lumineuses. « C'était donc ça, la note… » Il s'efface en fredonnant.
+* Le saluer, de musicien à musicien -> fantome_fin
+
+== fantome_paix | Cave du Refuge
+!xp 10
+Le silence, puis les applaudissements, ou la prière, résonnent sous la voûte. Le fantôme porte la main à son cœur, s'incline très bas et se dissout dans un dernier trémolo, presque juste.
+* Le regarder s'effacer -> fantome_fin
+
+== fantome_verite | Cave du Refuge
+!xp 15
+« Faux ? Moi ? » Le fantôme se fige. Puis il éclate d'un rire qui fait trembler les tonneaux. « Des siècles que j'attends que quelqu'un ose me le dire ! » Il s'efface, hilare, en chantant encore plus faux, exprès.
+* Le regarder s'effacer -> fantome_fin
+
+== fantome_vexe | Cave du Refuge
+!degats 1d4 froid
+« Quoi ?! » Le fantôme gonfle, devient glacial, et vous traverse de part en part dans un cri suraigu. Vous claquez des dents. Puis il retourne s'asseoir sur son tonneau et reprend sa chanson, en boudant.
+* Retenter votre chance -> cave
+* Remonter dans la salle -> salle
+
+== fantome_fin | Cave du Refuge
+!drapeau fantome_fini
+!accompli cave
+!succes fantome
+!objet Médaillon de Fernand
+Là où chantait le fantôme, il ne reste qu'un silence délicieux et, sur le tonneau, un médaillon terni qu'il portait autour du cou.
+* Remonter annoncer la nouvelle à Brunehilde -> bru_merci
+
+== bru_merci | Comptoir
+!drapeau bru_merci
+!objet Potion de soins
+!xp 15
+Brunehilde écoute le silence qui monte de la cave, ferme les yeux et soupire d'aise. « Trois semaines que j'attendais ça. » Elle vous tend une potion de soins. « De la maison. Et ta chope sera toujours pleine, ici. Enfin, presque toujours. »
+* Retourner dans la salle -> salle
+
+== cave_calme | Cave du Refuge
+La cave est silencieuse. Les tonneaux dorment, le vin vieillit, et plus personne ne chante faux.
+* Remonter dans la salle -> salle
+
+== cave_chat | Cave du Refuge
+!drapeau chat_ami
+!succes chat_noir
+!xp 10
+Vous tendez la main, lentement. Le chat la renifle longuement, vous juge, puis daigne frotter sa tête contre vos doigts. Le Seigneur des Ténèbres vous a accepté. Brunehilde n'en reviendra pas.
+* Revenir au fantôme -> cave
+
+== cave_chat_rate | Cave du Refuge
+!degats 1d2 tranchants
+Le chat vous laisse approcher, très près, puis vous gratifie de quatre griffures parfaitement parallèles. Il retourne à la contemplation du fantôme comme si de rien n'était.
+* Panser votre orgueil -> cave

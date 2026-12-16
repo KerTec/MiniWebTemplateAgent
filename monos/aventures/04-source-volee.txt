@@ -14,6 +14,7 @@ niveau: 2
 ordre: 1
 lieu: Moulinbas
 resume: À Moulinbas, les gens tombent malades : la peau pèle, la mémoire s'efface, puis viennent les accès de rage. Le vieux mage Mazmul a ouvert quelque chose sous la source du village, et personne ne l'a revu. Quelqu'un doit descendre dans le puits.
+objectif: Découvrir ce qui rend malades les gens de Moulinbas, au fond du puits.
 debut: place
 
 monstre Gobelin malade = Gobelin | PV 7 | att Pioche +3 1d6+1 perforants

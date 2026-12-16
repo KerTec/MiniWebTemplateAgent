@@ -7,7 +7,7 @@ comme des volumes et éclairées par le feu.
 import math
 
 from peintre import planches, hachage, bruit2, fbm2, mel, mul, add, flamme
-from decors import nouveau, piece, exterieur, CHAUD
+from decors import nouveau, piece, exterieur, avec_escalier, CHAUD
 import objets as O
 
 BRAISE = (1.0, 0.55, 0.22)
@@ -410,6 +410,59 @@ def p_chambre():
     return m.finir()
 
 
+# ----------------------------------------------------------------------------- 9 : la cave
+def fantome(u, v):
+    """Fernand Trémolo, ménestrel fantôme : bleuté, translucide, fraise autour du cou."""
+    x = u - 0.5
+    bleu = (150, 200, 230)
+    a = 0.75 - 0.4 * max(0.0, v - 0.6)  # s'efface vers le bas
+    if (x / 0.13) ** 2 + ((v - 0.12) / 0.1) ** 2 < 1:
+        if abs(v - 0.12) < 0.025 and abs(abs(x) - 0.05) < 0.025:
+            return (30, 50, 80, 0.9)  # yeux
+        if abs(x) < 0.03 and 0.16 < v < 0.2:
+            return (40, 60, 90, 0.9)  # bouche ouverte : il chante
+        return bleu + (0.85,)
+    if abs(v - 0.25) < 0.04 and abs(x) < 0.2:  # la fraise
+        return (230, 240, 250, 0.9)
+    w = 0.16 + 0.12 * max(0.0, v - 0.3)
+    if 0.27 < v < 0.95 and abs(x) < w:
+        return mul(bleu, 0.85 + 0.15 * math.sin(x * 30)) + (a,)
+    for c in (0.25, 0.75):  # bras ouverts, en plein contre-ut
+        if 0.28 < v < 0.42 and abs(u - c - (0.5 - c) * (v - 0.28) * 2) < 0.05:
+            return bleu + (0.7,)
+    return None
+
+
+def p_escalier_cave():
+    m = debut(ambiance=(0.05, 0.045, 0.045), exposition=1.2)
+    base = piece(m, a=1.0, plaf=1.4, fond=8.0, murs="blocs", fond_mat="noir", g=18)
+    m.decor(avec_escalier(m, base, 1.0, 1.0, 1.9, n=18, couleur=(160, 146, 124)))
+    O.torche(m, -0.95, 0.35, 1.7, 1.3)
+    # tout en bas, la lueur bleue qui filtre sous la porte de la cave
+    m.sprite(0.0, -3.2, 9.3, 1.1, 0.12, lambda u, v: (120, 180, 230), emissif=True,
+             eclat=((25, 55, 85), 3.0))
+    return m.finir()
+
+
+def p_cave():
+    m = debut(ambiance=(0.04, 0.045, 0.06))
+    m.decor(piece(m, a=1.7, plaf=1.2, fond=4.2, murs="blocs", sol_mat="dalles", g=19))
+    for x, z in ((-1.35, 2.4), (-1.35, 3.0), (-1.35, 3.6), (1.35, 2.6), (1.35, 3.3)):
+        O.tonneau(m, x, z, r=0.3, haut=0.7)
+    O.tonneau(m, -0.25, 3.3, r=0.38, haut=0.75)
+    O.tonneau(m, 0.75, 3.6, r=0.26, haut=0.6)
+    O.toile(m, -1.5, 0.9, 3.9, 0.7)
+    # le fantôme sur le gros tonneau, le chat sur le petit
+    m.sprite(-0.25, -0.27, 3.2, 0.8, 1.2, fantome, emissif=True,
+             eclat=((30, 50, 70), 4.0))
+    m.lumiere(-0.25, 0.1, 3.0, (0.45, 0.65, 0.85), 1.2, 1.4)
+    m.sprite(1.35, -0.32, 2.55, 0.3, 0.42, chat_noir, contour=0.3)
+    O.lueur(m, 0.9, -0.8, 1.6, CHAUD, 1.3, 1.2, halo=(70, 50, 15), rayon=2.5)
+    m.sprite(0.9, -1.0, 1.6, 0.14, 0.22, lambda u, v: (255, 210, 120) if 0.2 < u < 0.8 and
+             0.25 < v < 0.85 else (50, 36, 26), emissif=True)
+    return m.finir()
+
+
 REFUGE = {
     "Route du Refuge": p_route,
     "Porte du Refuge": p_porte,
@@ -419,4 +472,6 @@ REFUGE = {
     "Coin de la cheminée": p_cheminee,
     "Tableau des contrats": p_tableau,
     "Chambre du Refuge": p_chambre,
+    "Escalier de la cave": p_escalier_cave,
+    "Cave du Refuge": p_cave,
 }

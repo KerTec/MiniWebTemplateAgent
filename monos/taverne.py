@@ -6,6 +6,7 @@ import random
 import aventures as AV
 import exploration as EX
 import heros as H
+import succes as SU
 import ui
 import vue as VU
 from ui import Option, m
@@ -118,12 +119,14 @@ def menu(n, p):
         else:
             des_pepin(n, p)
         H.sauver(n, p)
+        SU.annoncer(p)
 
 
 def rumeur(n, p, rumeurs):
     adv = random.choice(rumeurs)
     p["po"] -= 1
     p.setdefault("rumeurs", []).append(adv["id"])
+    SU.compter(p, "rumeurs")
     texte = RUMEURS.get(adv["id"]) or "« %s »" % adv["meta"].get("resume", "")
     qui = random.choice(QUI)
     ui.annonce("RUMEUR", m("d") + "Vous offrez une tournée. %s se penche vers vous :" %
@@ -135,6 +138,7 @@ def rumeur(n, p, rumeurs):
 def bavarder(n, p):
     k = p.get("bavardage", 0)
     p["bavardage"] = k + 1
+    SU.compter(p, "bavardages")
     ui.annonce("BRUNEHILDE", m("t") + BAVARDAGES[k % len(BAVARDAGES)])
 
 
@@ -187,6 +191,7 @@ def des_pepin(n, p):
         if EX._jet(p, "Escamotage", 13):
             moi = max(moi, _des(), key=_valeur)
             lignes.append(m("d") + "Un dé glisse discrètement sous votre paume…")
+            SU.debloquer(p, "main_leste")
         else:
             p["po"] -= mise
             ui.annonce("DÉS", m("t") + "Votre dé de rechange tombe de votre manche et roule "
@@ -205,6 +210,7 @@ def des_pepin(n, p):
             "Durgar se réveille, crie « BRAVO » et se rendort."]))
     elif _valeur(moi) < _valeur(lui):
         p["po"] -= mise
+        SU.compter(p, "des_perdus")
         lignes.append("")
         lignes.append(m("r") + "Perdu ! -%d po. " % mise + m("d") + random.choice([
             "Pépin ramasse vos pièces avec une tendresse suspecte.",
@@ -223,6 +229,9 @@ def depart(n, p, adv):
     if not st:
         return
     lignes = [m("t") + random.choice(ROUTE)]
+    lumiere = EX.allumer(p, st)
+    if lumiere:
+        lignes.append(m("a") + lumiere)
     if adv["id"] in p.get("rumeurs", []):
         p["rumeurs"].remove(adv["id"])
         prep = st.setdefault("prep", {})

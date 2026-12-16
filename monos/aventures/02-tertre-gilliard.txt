@@ -14,6 +14,7 @@ niveau: 1
 ordre: 2
 lieu: Tertre de Gilliard
 resume: Le vieux Tooley jure que des bruits montent du tertre où l'on a enterré Gilliard, chef barbare devenu fou après avoir pactisé avec de mauvais esprits. On dit aussi qu'une épée magique dort avec lui. Des gobelins, un elfe pillard et un totem de loup vous attendent sous la colline.
+objectif: Découvrir ce qui cogne sous le tertre de Gilliard.
 debut: village
 
 monstre Scarabée de feu | CA 13 | PV 6 | px 25 | type bête | att Morsure +3 1d6 feu
@@ -30,6 +31,9 @@ objet Épée de Gilliard +1: Une épée à deux mains enchantée, encore tachée
 objet Dague d'argent: Une dague d'argent ciselée : elle mord la chair des lycanthropes.
 
 == village | Village de Tooley
+!objectif tertre | Découvrir ce qui cogne sous le tertre de Gilliard.
+!pnj Tooley | Vieil homme du village. Jure que ça cogne sous le tertre depuis trois nuits.
+!indice On raconte que Gilliard Loup-de-Clan a emporté une épée magique dans sa tombe.
 Le vieux Tooley vous agrippe la manche. « Gilliard Loup-de-Clan… il parlait aux mauvais esprits. Son clan l'a tué et l'a enterré sous le tertre, avec ses fidèles. Depuis trois nuits, ça cogne là-dessous. Et on raconte qu'il a emporté une épée magique dans la tombe. »
 
 Le tertre se dresse à une heure de marche, coiffé d'un chêne noir et tordu.
@@ -37,6 +41,7 @@ Le tertre se dresse à une heure de marche, coiffé d'un chêne noir et tordu.
 * Interroger Tooley sur les pillards de la région -> tooley
 
 == tooley | Village de Tooley
+!indice Un elfe « qui sourit trop » rôde dans la région depuis le printemps.
 « Des pillards ? Un groupe est passé au printemps. On les a chassés… sauf un elfe, qu'on n'a jamais retrouvé. » Il frissonne. « Un elfe qui sourit trop. »
 * Partir vers le tertre -> chene
 
@@ -63,8 +68,14 @@ Le chêne noir, le sanctuaire éventré, et le puits de pierre qui s'enfonce dan
 !si drapeau:porte_jarres -> etagere_ouverte
 Le puits débouche dans une cave basse. Une étagère croule sous des jarres d'argile. Un courant d'air froid passe entre les jarres et le mur, et un couloir part vers l'est.
 * Examiner l'étagère [Investigation 11] -> porte_jarres / etagere_rien
+* {objet:Torche|Lanterne|Lampe} Approcher votre flamme du courant d'air -> flamme_jarres
 * Prendre le couloir de l'est -> couloir_est
 * Remonter par le puits -> chene_calme
+
+== flamme_jarres | Cave aux jarres
+!xp 10
+La flamme se couche, toujours du même côté : l'air vient de derrière l'étagère. Vous la tirez d'un coup sec.
+* Regarder derrière -> porte_jarres
 
 == etagere_rien | Cave aux jarres
 Des jarres de grain moisi, rien d'autre. Pourtant, ce courant d'air…
@@ -88,6 +99,8 @@ L'étagère est écartée de la porte secrète.
 !si drapeau:fosse -> totem
 Un couloir de terre battue. À mi-chemin, le sol sonne creux.
 * Sonder le sol avant d'avancer [Perception 12] -> fosse_vue / fosse_chute
+* {objet:Pied-de-biche} Tâter le sol du bout de votre pied-de-biche -> fosse_vue
+* {objet:Corde} Avancer encordé à une racine -> fosse_corde
 * Avancer sans s'arrêter -> fosse_chute
 * Revenir à la cave -> etagere
 
@@ -95,6 +108,12 @@ Un couloir de terre battue. À mi-chemin, le sol sonne creux.
 !drapeau fosse
 !xp 10
 Une trappe recouverte de terre. Vous longez le mur, un pied après l'autre.
+* Continuer -> totem
+
+== fosse_corde | Couloir de l'est
+!drapeau fosse
+!xp 10
+Le sol cède sous vos pieds… et votre corde, nouée à une grosse racine, se tend d'un coup sec. Vous voilà suspendu au-dessus d'un trou de trois mètres. Vous remontez à la force des bras, sans une égratignure, et longez le bord.
 * Continuer -> totem
 
 == fosse_chute | Couloir de l'est
@@ -115,6 +134,7 @@ Une niche taillée dans la roche abrite un totem de bois : une louve aux yeux d'
 !drapeau totem_fini
 !drapeau avertissement
 !xp 25
+!indice Les griffes de Gilliard figent le sang. Hogor, le vrai chef des gobelins, est enchaîné et rêve de vengeance contre l'elfe.
 Une voix rauque résonne dans votre tête. « Gilliard a trahi les esprits du clan. Ne laisse pas ses griffes te toucher : elles figent le sang. Et méfie-toi de l'elfe qui commande aux gobelins : leur vrai chef, Hogor, rêve de vengeance. »
 * Continuer -> fissure
 
@@ -149,6 +169,7 @@ Les deux mille-pattes géants se tordent une dernière fois. Plus loin, le coulo
 Deux gobelins morts gisent devant une porte de pierre ronde, gravée de loups qui se dévorent la queue. Leurs visages sont gonflés, violacés. Une poussière verdâtre colle aux reliefs de la porte.
 * Ouvrir la porte en retenant votre souffle [sauv CON 12] -> spores_evitees / spores
 * La faire rouler de loin, avec une lance de gobelin -> spores_evitees
+* {objet:Corde} Tirer la porte de loin, avec votre corde -> spores_evitees
 * Revenir en arrière -> totem_calme
 
 == spores | Porte ronde
@@ -165,9 +186,12 @@ Un nuage de spores jaillit et retombe lentement sur les corps des gobelins. Vous
 
 == camp | Camp des gobelins
 !si drapeau:camp_fini -> camp_calme
+!pnj Skazic | Elfe pillard au sourire trop large, maître des gobelins du tertre.
+!pnj Blehk | Gobelin sorcier couvert de grigris, bras droit de Skazic.
 Une salle enfumée. Six gobelins boivent de la bière volée en se disputant. Sur une caisse, un elfe au sourire trop large les commande : Skazic, le pillard disparu. À ses côtés, un gobelin couvert de grigris agite un os : Blehk, le sorcier. Dans un coin, un gros gobelin enchaîné rumine, deux haches à ses pieds.
 * {drapeau:avertissement} Libérer discrètement le gobelin enchaîné [Discrétion 12] -> hogor / camp_alerte
 * Interpeller le gros gobelin enchaîné [Persuasion 12] -> hogor / camp_alerte
+* {objet:Outils de voleur} Crocheter ses fers sans un bruit [Escamotage 11] -> hogor / camp_alerte
 * Attaquer Skazic et son sorcier -> camp_combat
 * Reculer sans être vu -> etagere_ouverte
 
@@ -178,6 +202,7 @@ Skazic vous repère. « Tiens, un héros ! » L'elfe dégaine ; un gobelin à la
 == hogor | Camp des gobelins
 !drapeau hogor
 !xp 25
+!pnj Hogor | Ancien chef gobelin, enchaîné par Skazic. « Toi libérer Hogor, Hogor aider toi ! »
 Le gros gobelin s'appelle Hogor : c'était le chef, avant que l'elfe le mette aux fers. « Toi libérer Hogor, Hogor aider toi ! » Il récupère ses haches et rugit. La moitié des gobelins se range de son côté ; Skazic et Blehk se retrouvent seuls.
 * Affronter Skazic et Blehk avec Hogor -> camp_combat_allie
 
@@ -217,6 +242,7 @@ Une trappe s'ouvre sur un tunnel humide, qui rejoint le couloir de l'est près d
 
 == tombeau | Tombeau de Gilliard
 !si drapeau:gilliard -> tombeau_vide
+!objectif gilliard | Vaincre Gilliard Loup-de-Clan, revenu sous la forme d'une goule.
 Une salle ronde sous la colline. Sur une dalle de pierre repose un colosse desséché, une épée à deux mains sur la poitrine. Autour, les os de ses fidèles, trop vieux pour se relever. Quand vous entrez, Gilliard ouvre des yeux de braise. Ses ongles sont devenus des griffes.
 
 « Enfin… de la chair fraîche. Et la sortie. »
@@ -226,6 +252,8 @@ Une salle ronde sous la colline. Sur une dalle de pierre repose un colosse dess�
 !drapeau gilliard
 !objet Épée de Gilliard +1
 !xp 50
+!accompli gilliard
+!accompli tertre
 Gilliard s'effondre pour de bon, et les os de ses fidèles avec lui. Son épée luit d'un éclat froid : c'est elle, l'arme magique des légendes. Sous la dalle, une cavité creuse attend.
 * Fouiller sous la dalle -> cavite
 

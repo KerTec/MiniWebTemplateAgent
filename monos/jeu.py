@@ -400,6 +400,8 @@ AIDE = "\n".join([
     m("a") + "←  Échap" + m("t") + "  ou  " + m("a") + "q" + m("t") + "    revenir en arrière",
     m("a") + "1 à 9" + m("t") + "    choisir directement",
     m("a") + "i" + m("t") + "    inventaire et fiche (pendant l'aventure)",
+    m("a") + "j" + m("t") + "    journal de quête (aventure et carte)",
+    m("a") + "c" + m("t") + "    carte du donjon (pendant l'aventure)",
     m("a") + "Ctrl + C" + m("t") + "    quitter",
     "",
     m("A") + "CRÉATION DU HÉROS",
@@ -450,6 +452,28 @@ AIDE = "\n".join([
              "passive). En changeant de lieu, un imprévu peut survenir. Chaque action "
              "d'exploration rapporte aussi de l'expérience en fin d'aventure (« Curiosité "
              "récompensée ») : prendre son temps paie.",
+    "",
+    m("A") + "JOURNAL ET CARTE DU DONJON",
+    m("t") + "j ouvre le journal : votre but, les objectifs de l'aventure, les indices "
+             "trouvés, le récit de ce qui s'est passé, les personnages croisés et la "
+             "chronique de vos aventures.",
+    m("t") + "c ouvre la carte : les lieux visités, numérotés dans l'ordre de visite, et "
+             "« [ ?] » pour les sorties aperçues mais pas encore explorées. ↑↓ parcourt les "
+             "lieux et montre leurs sorties.",
+    "",
+    m("A") + "OBJETS UTILES",
+    m("t") + "Les paquetages de départ sont déballés dans le sac : corde, torches, lanterne, "
+             "pied-de-biche, huile, rations… Certains choix n'apparaissent que si vous avez "
+             "le bon objet : descendre à la corde, forcer au pied-de-biche, crocheter avec "
+             "des outils de voleur, éclairer un recoin.",
+    m("t") + "Au départ d'une aventure, une torche (ou une lanterne, une lampe, un sort de "
+             "lumière) s'allume : dans les lieux sombres, vos fouilles se font avec "
+             "avantage. L'échoppe vend tout ce matériel.",
+    "",
+    m("A") + "SUCCÈS ET TITRES",
+    m("t") + "Des succès récompensent vos exploits, petits et grands. Beaucoup donnent un "
+             "titre, à porter depuis la carte (Succès et titres) : il s'affiche sur la "
+             "carte et en tête de votre fiche.",
     "",
     m("A") + "VUE À LA PREMIÈRE PERSONNE",
     m("t") + "En haut de l'écran, une image en pixel art du lieu où vous êtes ; en combat, "

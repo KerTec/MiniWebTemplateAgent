@@ -18,7 +18,8 @@ Format d'un fichier d'aventure (UTF-8) :
     == entree | Entrée de la tombe
     Texte de la scène. Une ligne vide sépare les paragraphes.
     !objet Potion de soins          (effets : combat, degats, soin, or, objet, perd, xp,
-    !drapeau porte_vue               drapeau, efface, repos, si, fin, prep)
+    !drapeau porte_vue               drapeau, efface, repos, si, fin, prep, objectif,
+                                     accompli, indice, pnj, journal, succes, quete)
     * Descendre l'escalier -> escalier
     * Examiner les dalles [Perception 12] -> dalles_ok / dalles_rate
     * {drapeau:porte_vue, !objet:Clé} Forcer la porte [Athlétisme 13] -> ok / rate
@@ -32,8 +33,10 @@ import bestiaire as B
 import combat as CB
 import exploration as EX
 import heros as H
+import journal as JO
 import progression as PG
 import regles as R
+import succes as SU
 import ui
 import vue as VU
 from ui import m
@@ -264,6 +267,13 @@ def lire_aventure(chemin):
                     sc["effets"].append((cmd, val))
                 elif cmd == "repos":
                     sc["effets"].append(("repos", True))
+                elif cmd in ("objectif", "pnj"):  # !objectif cle | Texte  ·  !pnj Nom | Texte
+                    cle, _, texte = val.partition("|")
+                    if not texte.strip():
+                        raise Erreur("!%s demande « nom | texte »" % cmd)
+                    sc["effets"].append((cmd, (cle.strip(), texte.strip())))
+                elif cmd in ("accompli", "indice", "journal", "succes", "quete"):
+                    sc["effets"].append((cmd, val))
                 elif cmd == "prep":  # !prep surprise | init 3 | toucher 1 | pvt 5
                     mots = val.split()
                     if mots[0] not in ("surprise", "init", "toucher", "pvt"):
@@ -323,7 +333,7 @@ def verifier(adv):
                     pb.append("%s : caractéristique inconnue « %s »" % (ident, t[1]))
             for neg, cle, val in c["cond"]:
                 if cle not in ("drapeau", "objet", "classe", "espece", "historique", "sort",
-                               "or", "comp", "niveau"):
+                               "or", "comp", "niveau", "lumiere"):
                     pb.append("%s : condition inconnue « %s »" % (ident, cle))
         effets = dict()
         for cmd, val in s["effets"]:
@@ -510,6 +520,19 @@ def jet(titre, bonus, objectif, avantage=0, chanceux=False, plancher=0):
 
 def faire_test(p, test):
     """Résout un test de l'aventure avec la fiche du héros."""
+    ok = _faire_test(p, test)
+    compter_de(p)
+    return ok
+
+
+def compter_de(p):
+    if DERNIER["de"] == 20:
+        SU.compter(p, "critiques")
+    elif DERNIER["de"] == 1:
+        SU.compter(p, "fumbles")
+
+
+def _faire_test(p, test):
     P = H.fiche(p)
     genre, quoi, dd = test
     chanceux = p.get("espece") == "Halfelin"
@@ -584,7 +607,9 @@ def condition(p, st, cond):
         if cle == "drapeau":
             ok = val in st["drapeaux"]
         elif cle == "objet":
-            ok = H.possede(p, val)
+            ok = any(H.possede(p, x.strip()) for x in val.split("|"))
+        elif cle == "lumiere":
+            ok = EX.a_de_la_lumiere(p)
         elif cle == "classe":
             ok = p["classe"] in [x.strip() for x in val.split("|")]
         elif cle == "espece":
@@ -631,7 +656,8 @@ def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
     """Image du lieu, texte écrit lettre à lettre puis liste de choix ; i ouvre le sac."""
     W = ui.largeur_utile()
     pos, premier = defaut, True
-    aide = ui.pied(("↑↓", "choisir"), ("→", "valider"), ("i", "sac"))
+    aide = ui.pied(("↑↓", "choisir"), ("→", "valider"), ("i", "sac"), ("j", "journal"),
+                   ("c", "carte"))
 
     def ecran(flash=False):
         corps = ui.envelopper(m("t") + texte, W) + [""]
@@ -656,6 +682,13 @@ def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
         k = ui.touche()
         if k in ("i", "I"):
             H.inventaire(n, p)
+            ui.transition(ecran()[0])
+        elif k in ("j", "J"):
+            JO.ouvrir(n, p)
+            ui.transition(ecran()[0])
+        elif k in ("c", "C"):
+            import plan as PL
+            PL.ouvrir(n, p)
             ui.transition(ecran()[0])
         elif k in ui.HAUT:
             pos = (pos - 1) % len(options)
@@ -701,7 +734,30 @@ def appliquer(n, p, adv, st, sc):
         elif cmd == "objet":
             H.ajouter_objet(p, val)
             st["objets"].append(val)
+            JO.noter(st, "objet", "Trouvé : " + val)
             lignes.append(m("A") + "Objet obtenu : " + val)
+        elif cmd == "objectif":
+            if JO.objectif(st, val[0], val[1]):
+                lignes.append(m("a") + "Nouvel objectif : " + m("t") + val[1])
+        elif cmd == "accompli":
+            fait = JO.accomplir(st, val)
+            if fait:
+                lignes.append(m("v") + "Objectif accompli : " + fait)
+        elif cmd == "indice":
+            if JO.indice(st, val):
+                SU.compter(p, "indices")
+                lignes.append(m("d") + "✎ Indice noté dans le journal (j).")
+        elif cmd == "pnj":
+            nom, texte = val
+            if JO.pnj(p, nom, texte):
+                lignes.append(m("d") + "✎ %s : noté dans le journal (j)." % nom)
+        elif cmd == "journal":
+            JO.noter(st, "recit", val)
+        elif cmd == "quete":
+            p["quete"] = val
+            lignes.append(m("a") + "Votre but : " + m("t") + val)
+        elif cmd == "succes":
+            SU.debloquer(p, val)
         elif cmd == "perd":
             if H.retirer_objet(p, val):
                 lignes.append(m("d") + "Objet perdu : " + val)
@@ -788,6 +844,11 @@ def jouer(n, p, adv):
         lieu = sc["lieu"] or adv["lieu"]
         image = VU.decor(adv["id"], lieu)
         st["lieu_courant"] = lieu
+        if lieu not in st.setdefault("visites", []):
+            st["visites"].append(lieu)
+            JO.noter(st, "lieu", lieu)
+            SU.compter(p, "lieux")
+        SU.annoncer(p)
         if st.pop("evt_attente", False) and adv["meta"].get("evenements") != "non":
             if EX.peut_etre(n, p, adv, st, sc, lieu, image) == "defaite":
                 return defaite(n, p, adv, "")
@@ -870,6 +931,7 @@ def jouer(n, p, adv):
             if issue == "victoire":
                 st["vaincus"].append(sc["id"])
                 st["scene"] = val["victoire"]
+                victoire(p, st, val["liste"])
             elif issue == "fuite":
                 st["scene"] = val["fuite"] or st["scene"]
             else:
@@ -898,6 +960,13 @@ def jouer(n, p, adv):
         H.sauver(n, p)
 
 
+def victoire(p, st, liste):
+    """Un combat gagné : une ligne au journal, un point au compteur."""
+    JO.noter(st, "combat", "Victoire : " + ", ".join(
+        "%s%s" % (nom, " ×%d" % nb if nb > 1 else "") for nom, nb in liste))
+    SU.compter(p, "victoires")
+
+
 def defaite(n, p, adv, texte):
     W = ui.largeur_utile()
     p["vie"] = 1
@@ -920,8 +989,17 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
     curieux = EX.bonus_curiosite(st, adv)
     gain += curieux
     prologue = adv["id"] == "_prologue"
+    JO.chroniquer(p, adv, st, issue, time.strftime("%Y-%m-%d"))
+    if issue == "victoire":
+        SU.compter(p, "aventures")
+        if adv["id"] in SU.FIN_AVENTURE:
+            SU.debloquer(p, SU.FIN_AVENTURE[adv["id"]])
+    import plan as PL
+    if set(PL.graphe(adv)[0]) <= set(st.get("visites", [])):
+        SU.debloquer(p, "cartographe")
     if prologue:
         p["prologue"] = True
+        SU.debloquer(p, "arrivee")
     else:
         faites = p.setdefault("faites", {})
         rec = faites.setdefault(adv["id"], {"fois": 0, "tentatives": 0})
@@ -956,6 +1034,7 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
         corps += "\n\n" + m("A") + "Vous avez assez d'expérience pour monter de niveau !"
     scene_choisir(n, p, lieu, corps, [("Découvrir la carte des aventures" if prologue else
                                        "Retour à la carte des aventures", "")])
+    SU.annoncer(p)
     for _ in range(niveaux):
         montee.monter(n, p)
     H.repos_long(p)

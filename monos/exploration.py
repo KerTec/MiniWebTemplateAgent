@@ -10,7 +10,9 @@ import random
 import zlib
 
 import heros as H
+import journal as JO
 import regles as R
+import succes as SU
 import ui
 from ui import Option, m
 
@@ -91,6 +93,49 @@ def genre(adv, lieu):
         if any(mot in l for mot in mots):
             return g
     return adv.get("meta", {}).get("genre", "crypte")
+
+
+SOMBRES = ("crypte", "grotte", "eau")
+LUMIERES = ("Lanterne", "Lampe", "Torche")
+SORTS_LUMIERE = ("lumière", "lumières dansantes", "flammes")
+
+
+def _sorts(p):
+    try:
+        import aventures as AV
+        return AV.sorts_connus(p)
+    except Exception:
+        return set()
+
+
+def a_de_la_lumiere(p):
+    """Une source de lumière, un sort qui éclaire, ou la vision dans le noir."""
+    if any(H.possede(p, x) for x in LUMIERES) or set(SORTS_LUMIERE) & _sorts(p):
+        return True
+    return R.ESPECES.get(p.get("espece"), {}).get("vision", 0) > 0
+
+
+def allumer(p, st):
+    """Au départ d'une aventure : lanterne, lampe, torche (consommée) ou sort de lumière.
+    Renvoie la phrase à afficher, ou None."""
+    if st.get("lumiere"):
+        return None
+    for nom in ("Lanterne", "Lampe"):
+        if H.possede(p, nom):
+            st["lumiere"] = nom.lower()
+            return "Vous allumez votre %s : dans les lieux sombres, vos fouilles se feront " \
+                   "avec avantage." % nom.lower()
+    if H.possede(p, "Torche"):
+        H.retirer_objet(p, "Torche")
+        st["lumiere"] = "torche"
+        reste = sum(R.nom_objet(o)[1] for o in p["sac"] if R.nom_objet(o)[0] == "Torche")
+        return "Vous allumez une torche (il vous en reste %d) : dans les lieux sombres, vos " \
+               "fouilles se feront avec avantage." % reste
+    sorts = set(SORTS_LUMIERE) & _sorts(p)
+    if sorts:
+        st["lumiere"] = "sort"
+        return "Un sort de %s éclairera vos fouilles dans les lieux sombres." % sorted(sorts)[0]
+    return None
 
 
 def _hasard(*cles):
@@ -337,6 +382,7 @@ def _gain_or(p, st, adv, a, b):
 def _gain_objet(p, st, nom):
     H.ajouter_objet(p, nom)
     st.setdefault("objets", []).append(nom)
+    JO.noter(st, "objet", "Trouvé : " + nom)
 
 
 def _stat(st, cle, n=1):
@@ -361,7 +407,9 @@ def _jet(p, comp, dd, avantage=0):
         bonus = _comp(P, comp)
         titre = comp
     chanceux = p.get("espece") == "Halfelin"
-    return AV.jet(titre, bonus, dd, avantage, chanceux)
+    ok = AV.jet(titre, bonus, dd, avantage, chanceux)
+    AV.compter_de(p)
+    return ok
 
 
 def _resultat(titre, texte, gains=()):
@@ -419,11 +467,32 @@ def actions(n, p, adv, st, sc, lieu):
             return
         out.append(Action(k, label, tag, desc, faire, secret))
 
+    eclaire = st.get("lumiere") and g in SOMBRES
     if not combat:
-        ajoute("fouiller", "Fouiller les lieux", "Investigation %s" % R.signe(
-            _comp(P, "Investigation")),
+        ajoute("fouiller", "Fouiller les lieux", "Investigation %s%s" % (R.signe(
+            _comp(P, "Investigation")), ", av." if eclaire else ""),
             "Tout retourner, soulever chaque pierre. Or, objets, curiosités… ou rien du tout, "
-            "et un peu de honte.", lambda: fouiller(n, p, adv, st, lieu, g))
+            "et un peu de honte." + (" Votre lumière fouille les recoins avec vous : "
+                                     "avantage." if eclaire else ""),
+            lambda: fouiller(n, p, adv, st, lieu, g, 1 if eclaire else 0))
+        if g in SOMBRES and not st.get("lumiere") and any(H.possede(p, x) for x in LUMIERES):
+            out.append(Action("allumer", "Allumer une lumière", "torche, lanterne",
+                              "Pour la suite de l'aventure, vos fouilles dans les lieux sombres "
+                              "se feront avec avantage.", lambda: _allumer_ici(p, st),
+                              unique=False))
+        rng = _hasard(adv["id"], lieu, st.get("debut", ""), "objets")
+        tirage = rng.random()
+        if H.possede(p, "Pied-de-biche") and g in ("crypte", "grotte", "maison") and \
+                tirage < 0.5:
+            ajoute("levier", "Forcer une dalle descellée", "Athlétisme %s, av." % R.signe(
+                _comp(P, "Athlétisme")), "Une dalle bouge sous le pied. Avec un pied-de-biche, "
+                "on peut toujours voir ce qu'il y a dessous.",
+                lambda: levier(n, p, adv, st, lieu))
+        if H.possede(p, "Outils de voleur") and g in ("crypte", "maison", "taverne") and \
+                0.25 < tirage < 0.65:
+            ajoute("serrure", "Crocheter un coffret verrouillé", "Escamotage %s" % R.signe(
+                _comp(P, "Escamotage")), "Un petit coffret, une serrure, et vos outils de "
+                "voleur qui frétillent d'impatience.", lambda: serrure(n, p, adv, st, lieu))
         comp = EXAMEN_COMP.get(g, "Investigation")
         ajoute("examiner", "Examiner les lieux", "%s %s" % (comp, R.signe(_comp(P, comp))),
                "Lire les inscriptions, comprendre ce qui s'est passé ici. Le savoir rapporte de "
@@ -451,11 +520,48 @@ def actions(n, p, adv, st, sc, lieu):
         desc = m("A") + "Secret · " + (qui or "") + "\n" + m("t") + a[3]
         ajoute(a[0], a[1], a[2], desc, a[4], secret=True,
                par_aventure=a[5] if len(a) > 5 else False)
-    if H.possede(p, "Ration de voyage") and p["vie"] < p["pvmax"]:
+    if H.possede(p, "Ration de voyage") and p["vie"] < p["pvmax"] and \
+            "manger" not in faites:
         out.append(Action("manger", "Manger un morceau", "1d4 PV",
                           "Une ration de voyage, assis sur une pierre. Ce n'est pas un festin, "
-                          "mais c'est un repas.", lambda: manger(n, p), unique=False))
+                          "mais c'est un repas. Une fois par aventure.",
+                          lambda: manger(n, p)))
     return out
+
+
+def _allumer_ici(p, st):
+    texte = allumer(p, st)
+    _resultat("LUMIÈRE", texte or "Vous n'avez rien pour vous éclairer.")
+
+
+def levier(n, p, adv, st, lieu):
+    if _jet(p, "Athlétisme", 12, 1):
+        SU.compter(p, "leviers")
+        _trouvaille(n, p, adv, st, "crypte", CACHETTE, "LEVIER")
+    else:
+        v = _blesser(p, "1d2")
+        _resultat("LEVIER", "La dalle résiste. Le pied-de-biche ripe, rebondit, et retombe "
+                  "pile sur votre orteil. La dalle, elle, n'a pas bougé.", [m("r") + "-%d PV" % v])
+
+
+COFFRET = [(40, "or", (5, 14)), (30, "curio", ("Bague en cuivre", "Médaillon terni",
+                                                "Boucle d'oreille en argent", "Pièce ancienne",
+                                                "Gemme brute")),
+           (15, "objet", ("Fiole d'huile", "Eau bénite")), (15, "potion", None)]
+
+
+def serrure(n, p, adv, st, lieu):
+    if _jet(p, "Escamotage", 13):
+        SU.compter(p, "serrures")
+        _trouvaille(n, p, adv, st, genre(adv, lieu), COFFRET, "SERRURE")
+    elif _de() == 1 or random.random() < 0.4:
+        v = _blesser(p, "1d4")
+        _resultat("SERRURE", "Clic… puis aïe : une aiguille jaillit de la serrure et vous pique "
+                  "le doigt. Le coffret, lui, reste fermé, et vous avez un doigt tout bleu.",
+                  [m("r") + "-%d PV (poison)" % v])
+    else:
+        _resultat("SERRURE", "Le crochet tourne, tourne… et casse net dans la serrure. Le "
+                  "coffret garde ses secrets, et vous un bout de métal en moins.")
 
 
 def menu(n, p, adv, st, sc, lieu):
@@ -482,6 +588,7 @@ def menu(n, p, adv, st, sc, lieu):
             st["explo"].append(a.cle)
         a.faire()
         H.sauver(n, p)
+        SU.annoncer(p)
 
 
 # ----------------------------------------------------------------------------- fouiller
@@ -565,12 +672,15 @@ def _trouvaille(n, p, adv, st, g, table, titre, critique=False):
         texte = random.choice(INDICES.get(g, INDICES["crypte"]))
         v = _gagner_xp(st, adv, 10)
         _stat(st, "indices")
+        if JO.indice(st, texte):
+            SU.compter(p, "indices")
         if v:
             gains.append(m("v") + "+%d XP (indice)" % v)
     else:
         texte = random.choice(RIEN.get(g, RIEN["crypte"]))
     if quoi != "rien":
         _stat(st, "trouvailles")
+        SU.compter(p, "trouvailles")
     elif cache:
         texte = "En fouillant mieux, vous tombez sur une chose que vous aviez failli manquer."
     _resultat(titre, texte, gains)
@@ -583,6 +693,7 @@ def _de():
 
 def fouiller(n, p, adv, st, lieu, g, avantage=0, table=None, titre="FOUILLE"):
     _stat(st, "fouilles")
+    SU.compter(p, "fouilles")
     dd = 11 + min(4, adv["niveau"] // 3)
     ok = _jet(p, "Investigation", dd, avantage)
     if ok and (_de() == 20 or random.random() < 0.12):
@@ -603,7 +714,10 @@ def examiner(n, p, adv, st, lieu, g, comp):
     if _jet(p, comp, dd):
         v = _gagner_xp(st, adv, 10)
         _stat(st, "indices")
-        _resultat("EXAMEN", random.choice(INDICES.get(g, INDICES["crypte"])), _xp_txt(v))
+        texte = random.choice(INDICES.get(g, INDICES["crypte"]))
+        if JO.indice(st, texte):
+            SU.compter(p, "indices")
+        _resultat("EXAMEN", texte, _xp_txt(v))
     else:
         _resultat("EXAMEN", random.choice(EXAMEN_RATE))
 
@@ -630,6 +744,7 @@ def ecouter(n, p, adv, st, sc, danger, avantage=0, titre="À L'ÉCOUTE"):
 
 def manger(n, p):
     H.retirer_objet(p, "Ration de voyage")
+    SU.compter(p, "repas")
     v = H.des("1d4")
     p["vie"] = min(p["pvmax"], p["vie"] + v)
     _resultat("CASSE-CROÛTE", random.choice([
@@ -723,7 +838,11 @@ def preparer(n, p, adv, st, sc, lieu, danger):
         st.setdefault("prep_faites", []).append(cle)
         f()
         _stat(st, "preparations")
+        SU.compter(p, "preparations")
+        if len(st["prep_faites"]) >= 3:
+            SU.debloquer(p, "prepare")
         H.sauver(n, p)
+        SU.annoncer(p)
 
 
 def resume_prep(prep):
@@ -750,6 +869,7 @@ def embuscade(p, st, avantage):
     prep = st.setdefault("prep", {})
     if _jet(p, "Discrétion", 12, avantage):
         prep["surprise"] = True
+        SU.compter(p, "embuscades")
         _resultat("EMBUSCADE", "Vous vous fondez dans l'ombre, immobile, respirant à peine. "
                   "Ils ne vous ont pas vu. Ils ne vous verront qu'une fois qu'il sera trop tard.",
                   [m("v") + "Les ennemis perdront leur premier tour."])
@@ -1075,6 +1195,7 @@ def coup_d_oeil(n, p, adv, st, lieu):
     P = H.fiche(p)
     passif = 10 + _comp(P, "Perception")
     if passif >= dd:
+        SU.compter(p, "passives")
         ligne = (m("A") + "✦ Perception passive (%d) : " % passif + m("t") +
                  "votre œil accroche quelque chose %s : %s." % (rng.choice(OU), nom.lower()))
         st.setdefault("visible", {})[lieu] = (ligne, nom)
@@ -1113,6 +1234,16 @@ TABLE = [
     ("ev_mendiant", ("route", "village", "exterieur"), 2, 1),
     ("ev_chat", ("village", "maison", "crypte", "exterieur", "route"), 2, 1),
 ]
+
+
+TITRES = {"ev_rat": "un rat voleur", "ev_crane": "un crâne bavard", "ev_coffre": "un coffre "
+          "louche", "ev_fontaine": "une fontaine bleutée", "ev_coince": "Gontran le Magnifique",
+          "ev_champignon": "un champignon insistant", "ev_porte": "une porte qui parle",
+          "ev_ronfleur": "un garde qui ronfle", "ev_statue": "une statue qui bouge",
+          "ev_piece": "une pièce d'or appâtante", "ev_chauves": "une nuée de chauves-souris",
+          "ev_colporteur": "Grizzle le colporteur", "ev_brigands": "deux brigands maladroits",
+          "ev_barde": "un barde en quête de héros", "ev_mendiant": "un mendiant étrange",
+          "ev_chat": "un chat noir"}
 
 
 def evenements():
@@ -1169,6 +1300,8 @@ def evenement(n, p, adv, st, lieu, image, ident=None):
     st.setdefault("evts", []).append(ident)
     vus = p.setdefault("evts_vus", {})
     vus[ident] = vus.get(ident, 0) + 1
+    JO.noter(st, "imprevu", "Imprévu : " + TITRES.get(ident, "une rencontre"))
+    SU.compter(p, "imprevus")
     perso = dict(adv.get("monstres", {}))
     perso.update(evs["monstres"])
     cur, premier = ident, True
@@ -1208,6 +1341,7 @@ def evenement(n, p, adv, st, lieu, image, ident=None):
             suites.append(("fin", None))
         i = AV.scene_choisir(n, p, ici, texte, options, 0, image)
         quoi, val = suites[i]
+        SU.annoncer(p)
         if quoi == "fin":
             return "ok"
         if quoi == "combat":
@@ -1217,6 +1351,7 @@ def evenement(n, p, adv, st, lieu, image, ident=None):
                                  prep=prep)
             H.sauver(n, p)
             if issue == "victoire":
+                AV.victoire(p, st, val["liste"])
                 cur = val["victoire"]
             elif issue == "fuite":
                 cur = val["fuite"] or "retour"

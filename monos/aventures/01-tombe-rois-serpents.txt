@@ -14,6 +14,7 @@ niveau: 1
 ordre: 1
 lieu: Tombe des Rois-Serpents
 resume: Un glissement de terrain a ouvert la tombe d'un peuple disparu : les hommes-serpents. Leurs rois y dorment avec leur trésor, leurs pièges et leurs gardiens. Le donjon d'initiation le plus aimé de la communauté : observez, réfléchissez, et ne vous battez que si vous y êtes forcé.
+objectif: Explorer la tombe des Rois-Serpents et en rapporter le trésor.
 debut: entree
 
 monstre Squelette paré = Squelette | CA 13 | PV 9 | px 50 | att Griffes +4 1d6+1 tranchants
@@ -34,6 +35,7 @@ objet Clé du basilic: Une lourde clé de fer, autrefois au collier du basilic.
 objet Couronne des Rois-Serpents: La couronne magique des anciens rois. Un humain qui la porte risque d'y perdre la raison : mieux vaut la vendre.
 
 == entree | Couloir d'entrée
+!objectif tombe | Explorer la tombe des Rois-Serpents et en rapporter le trésor.
 Le glissement de terrain a ouvert une porte dans la colline. Derrière, un long couloir taillé à la hâte, où pendent des racines. Il fait plus froid qu'au-dehors et l'air sent la poussière.
 
 De chaque côté s'ouvrent de petites salles funéraires. Au fond, une grande porte de pierre est barrée par une lourde barre posée sur deux chevilles de fer.
@@ -55,6 +57,7 @@ Deux petites salles identiques. Dans chacune, un cercueil de bois contient une s
 !degats 1d4 poison | sauv CON 11 moitié
 !or 2
 !drapeau gardes
+!indice Les statues d'argile crachent du gaz quand on les ouvre à la main : mieux vaut les briser de loin.
 La statue se fend et crache un nuage verdâtre en plein visage. Vous reculez en toussant. Dans les débris : deux amulettes d'or et des squelettes de serpents desséchés.
 
 Ici, tout ce qu'on peut ouvrir de loin devrait s'ouvrir de loin.
@@ -125,6 +128,7 @@ Il ne reste que des éclats d'argile peinte.
 
 == porte | Grande porte barrée
 !si drapeau:porte_ouverte -> porte_ouverte
+!objectif porte | Ouvrir la grande porte barrée.
 Une barre de pierre longue comme un homme repose sur deux chevilles de fer. Il faudrait être trois pour la soulever, ou très fort. Au plafond, juste au-dessus de vous, une fente sombre court d'un mur à l'autre.
 * Examiner les chevilles et le plafond [Perception 11] -> marteau_vu / porte_rien
 * Soulever la barre de toutes vos forces [Athlétisme 12] -> marteau / barre_lourde
@@ -144,19 +148,22 @@ La barre se soulève à peine, puis retombe dans un bruit sourd. Vous avez vu le
 == marteau_vu | Grande porte barrée
 Quand la barre se soulève, les chevilles montent avec elle : elles retiennent quelque chose. Dans la fente du plafond, vous devinez la tête d'un énorme marteau de pierre, prêt à balayer le couloir à hauteur de dos.
 * Caler les chevilles avec des pierres, puis soulever la barre [Athlétisme 10] -> porte_sure / barre_lourde
-* Déclencher le piège de loin, avec une corde -> marteau_vide
+* {objet:Corde} Tirer la barre de loin, avec votre corde -> marteau_vide
 * {sort:main du mage} Soulever la barre à distance avec main du mage -> marteau_vide
 * Revenir dans le couloir -> entree
 
 == marteau | Couloir d'entrée
 !degats 2d6 contondants | sauv DEX 12 annule
 !drapeau porte_ouverte
+!accompli porte
+!indice Un marteau de pierre géant dort dans la fente du plafond, au-dessus de la grande porte.
 La barre glisse enfin… et un grondement éclate au-dessus de vous. Un marteau de pierre géant jaillit du plafond et balaie le couloir. Le choc fait voler la grande porte en éclats, puis le marteau remonte lentement dans sa fente.
 * Entrer dans la salle au-delà de la porte -> roi
 * Revenir dans le couloir -> entree
 
 == marteau_vide | Couloir d'entrée
 !drapeau porte_ouverte
+!accompli porte
 !xp 25
 De loin, vous tirez la barre. Le marteau de pierre jaillit du plafond et fend l'air là où vous auriez dû vous tenir. La grande porte vole en éclats ; le marteau remonte lentement, prêt à resservir.
 * Entrer dans la salle au-delà de la porte -> roi
@@ -164,6 +171,7 @@ De loin, vous tirez la barre. Le marteau de pierre jaillit du plafond et fend l'
 
 == porte_sure | Couloir d'entrée
 !drapeau porte_ouverte
+!accompli porte
 !drapeau marteau_bloque
 !xp 25
 Les chevilles calées, vous soulevez la barre sans que rien ne bouge au plafond. La porte s'ouvre en grinçant.
@@ -200,6 +208,7 @@ Vous filez dans le couloir, les squelettes sur les talons, et tirez la barre au 
 
 == roi_victoire | Tombe du faux roi
 !drapeau roi_vaincu
+!indice Le roi couvert de bijoux n'était qu'un leurre : le vrai tombeau est ailleurs.
 !or 15
 Le squelette n'est plus qu'un tas d'os. Ses bijoux de pacotille valent tout de même quelques pièces. Ce roi-là n'était qu'un leurre : le vrai tombeau est ailleurs.
 * Suivre le filet d'eau vers l'est -> temple
@@ -214,6 +223,7 @@ Des os brisés jonchent le sol entre les cercueils ouverts.
 !si drapeau:passage -> temple_ouvert
 Une statue géante emplit la salle : un dieu-serpent hideux, mi-crapaud, mi-bougie fondue. L'eau qui ruisselle le long du mur a creusé le sol à ses pieds.
 * Examiner le sol rongé sous la statue [Investigation 10] -> passage / temple_rien
+* {objet:Torche|Lanterne|Lampe} Promener votre lumière au ras du sol -> passage
 * Revenir dans la salle du faux roi -> roi
 
 == temple_rien | Faux temple
@@ -229,6 +239,7 @@ Sous la statue hideuse, le passage secret descend dans le noir.
 == passage | Passage secret
 !drapeau passage
 !xp 25
+!journal La fausse tombe n'était qu'un décor : la vraie tombe commence sous le faux temple.
 Sous la statue, l'eau s'est frayé un chemin entre les dalles disjointes. Un passage étroit et glissant descend dans le noir, vers une maçonnerie bien plus soignée.
 
 Vous quittez la fausse tombe. La vraie commence ici.
@@ -244,6 +255,7 @@ Six statues colossales d'hommes-serpents en armure bordent un large couloir. L'u
 == statue_lourde | Salle des statues
 La statue ne bouge pas d'un pouce. Pourtant, des traces dans la poussière montrent qu'elle a déjà pivoté.
 * Réessayer en faisant levier [Athlétisme 11] -> salle_garde / statue_lourde
+* {objet:Pied-de-biche} Faire levier au pied-de-biche -> salle_garde
 * Avancer jusqu'à la salle octogonale -> atrium
 
 == salle_garde | Salle de garde secrète
@@ -450,6 +462,7 @@ Les boucliers luisent faiblement aux murs. Le gardien n'est plus.
 == gouffre | Chemin du gouffre
 Un sentier glissant de trois pas de large longe un gouffre sans fond. Au nord, il se perd dans une impasse ; au sud, il continue dans l'obscurité.
 * Suivre le sentier vers le sud [Acrobaties 10] -> bernacles / glissade
+* {objet:Corde} Vous encorder à un rocher et longer le gouffre -> bernacles
 * Revenir dans l'arène -> arene
 
 == glissade | Chemin du gouffre
@@ -520,6 +533,7 @@ La gelée s'étale et se fige, ses os éparpillés sur la pente.
 Au milieu du couloir, une dalle manque : en dessous, une fosse. Les dalles voisines sont fausses ; seul un rebord étroit est sûr.
 * Longer le rebord -> dome
 * Descendre fouiller la fosse [Athlétisme 10] -> fosse_bague / fosse_chute
+* {objet:Corde} Descendre dans la fosse avec votre corde -> fosse_bague
 * Remonter vers la salle des cérémonies -> salles
 
 == fosse_chute | Fosse
@@ -558,7 +572,8 @@ Les chaînes pendent, immobiles.
 == dome | Salle du dôme
 Une salle ronde sous un dôme couvert de fresques : des rois-serpents couronnés reçoivent le tribut de peuples à genoux. Au sud, une porte de fer verrouillée. Au nord, une lueur rouge et un sifflement. D'autres passages s'ouvrent tout autour.
 * {drapeau:cle_basilic, !drapeau:tresor} Ouvrir la porte de fer avec la clé -> tresor
-* {!drapeau:cle_basilic} Examiner la porte de fer -> porte_fer
+* {!drapeau:cle_basilic, !drapeau:porte_fer} Examiner la porte de fer -> porte_fer
+* {drapeau:porte_fer, !drapeau:cle_basilic, !drapeau:tresor} Entrer dans la salle du trésor -> tresor
 * Aller vers la lueur rouge -> fosse_sacrifice
 * La salle des gardiens pétrifiés -> gardiens
 * La salle encombrée de débris -> invocation
@@ -568,13 +583,28 @@ Une salle ronde sous un dôme couvert de fresques : des rois-serpents couronnés
 * Remonter vers la salle des cérémonies -> salles
 
 == porte_fer | Salle du dôme
+!objectif cle | Trouver la clé de la porte de fer, dans la salle du dôme.
 Une porte de fer massive à la serrure énorme. La forcer prendrait des jours. La clé doit se trouver quelque part dans le tombeau.
+* {objet:Outils de voleur} Crocheter l'énorme serrure [Escamotage 15] -> porte_fer_ok / porte_fer_rate
+* Revenir -> dome
+
+== porte_fer_ok | Salle du dôme
+!drapeau porte_fer
+!accompli cle
+!xp 50
+Il vous faut une heure, trois crochets cassés et un vocabulaire que votre mère n'approuverait pas. Puis la serrure cède dans un claquement sec, et la porte de fer pivote sur ses gonds.
+* Entrer dans la salle du trésor -> tresor
+* Revenir dans la salle du dôme -> dome
+
+== porte_fer_rate | Salle du dôme
+Votre crochet tourne dans le vide, accroche, glisse… et se casse net. Cette serrure-là a été faite pour décourager les meilleurs. Il faudra la clé.
 * Revenir -> dome
 
 == fosse_sacrifice | Fosse des sacrifices
 !si drapeau:gemmes -> fosse_sacrifice_vide
 Une fosse de cinq mètres où brûle une flamme éternelle, nourrie par un gaz. Au fond, entre les ossements, des gemmes noircies et des traînées d'or luisent.
 * Descendre chercher le trésor [sauv CON 12] -> gemmes / gaz_fosse
+* {objet:Corde} Descendre à la corde, en apnée [sauv CON 9] -> gemmes / gaz_fosse
 * Revenir dans la salle du dôme -> dome
 
 == gemmes | Fosse des sacrifices
@@ -747,6 +777,7 @@ Vous détournez les yeux à temps et filez à l'abri des piliers. Le basilic gro
 
 == cle_volee | Salle du basilic
 !drapeau cle_basilic
+!accompli cle
 !objet Clé du basilic
 !xp 50
 Le basilic s'occupe à engloutir ce que vous lui avez jeté ; vous décrochez la clé de son collier sans qu'il bronche.
@@ -759,6 +790,7 @@ Le basilic se dresse au bout de sa chaîne. Évitez son regard !
 == basilic_victoire | Salle du basilic
 !drapeau basilic_mort
 !drapeau cle_basilic
+!accompli cle
 !objet Clé du basilic
 !or 60
 !xp 100
@@ -774,11 +806,12 @@ Le cadavre du basilic gît entre les piliers brisés.
 
 == tresor | Salle du trésor
 !drapeau tresor
+!accompli tombe
 !or 150
 !objet Potion de soins
 !objet Cape de protection
 !xp 50
-La clé tourne en grinçant. Derrière la porte de fer, intact depuis des siècles : des coffres de pièces anciennes, des urnes de pierres fines, une cape tissée de fils d'argent et une fiole scellée.
+La porte de fer s'ouvre en grinçant. Derrière, intact depuis des siècles : des coffres de pièces anciennes, des urnes de pierres fines, une cape tissée de fils d'argent et une fiole scellée.
 
 Le vrai trésor des Rois-Serpents. Il ne reste qu'à sortir vivant.
 * Revenir dans la salle du dôme -> dome

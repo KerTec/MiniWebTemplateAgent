@@ -16,7 +16,7 @@ objet Crâne bavard (20 po): Un crâne qui parle. Beaucoup. Trop. Un antiquaire 
 == ev_rat |
 Un bruissement dans votre sac. Vous baissez les yeux : un rat gros comme un chat bien nourri est en train de repartir avec votre bourse entre les dents. Il s'arrête. Il vous regarde. Vous le regardez. Aucun de vous deux n'avait prévu ce moment.
 * Lui sauter dessus [Athlétisme/Acrobaties 12] -> ev_rat_attrape / ev_rat_rate
-* {objet:Ration de voyage} Lui proposer un échange : votre ration contre la bourse -> ev_rat_troc
+* {objet:Ration de voyage} Échanger votre ration contre la bourse -> ev_rat_troc
 * {espece:Gnome} Lui parler dans la langue des petites bêtes -> ev_rat_gnome
 * {classe:Druide|Rôdeur} L'amadouer d'un sifflement [Dressage 10] -> ev_rat_ami / ev_rat_rate
 * Le foudroyer du regard [Intimidation 13] -> ev_rat_peur / ev_rat_rate
@@ -33,6 +33,7 @@ Vous plongez avec panache. Le rat fait un pas de côté avec encore plus de pana
 * Ramasser ce qu'il reste de votre dignité -> retour
 
 == ev_rat_troc |
+!succes murmure_rats
 !perd Ration de voyage
 !objet Figurine de grenouille
 !xp 15
@@ -40,12 +41,14 @@ Le rat lâche la bourse, renifle la ration et l'emporte avec une dignité de not
 * Saluer ce rat d'honneur -> retour
 
 == ev_rat_gnome |
+!succes murmure_rats
 !objet Pièce ancienne
 !xp 20
 « Couic ? » demandez-vous poliment. Le rat lâche la bourse, gêné. Il s'appelle Fromageon, il a trois enfants et les temps sont durs. Pour se faire pardonner, il vous montre où « le grand mort » cachait ses économies : une pièce ancienne. Il refuse toute commission.
 * Souhaiter bonne chance à Fromageon -> retour
 
 == ev_rat_ami |
+!succes murmure_rats
 !or 3
 !xp 15
 Votre sifflement fait frémir ses moustaches. Il lâche la bourse, s'approche et vous mordille amicalement le doigt. Puis il vous rapporte une pièce d'or, comme pour s'excuser. Vous avez un ami. Il sent le fromage moisi, mais c'est un ami.
@@ -106,11 +109,13 @@ Le sortilège est vieux et mal fichu : une pierre d'éclat coincée dans la mâc
 Au milieu du passage, un coffre. Un beau coffre cerclé de cuivre, posé là comme s'il attendait quelqu'un. Il n'y a aucune raison qu'un coffre se trouve ici. C'est précisément ce qui le rend si tentant.
 * L'ouvrir sans attendre -> ev_coffre_mord
 * L'examiner d'abord [Investigation/Perception 12] -> ev_coffre_vu / ev_coffre_mord
+* {objet:Pied-de-biche} Soulever le couvercle au pied-de-biche -> ev_coffre_vu
 * {objet:Ration de voyage} Poser une ration devant lui, pour voir -> ev_coffre_nourri
 * Lui donner un grand coup de pied -> ev_coffre_coup
 * Le laisser tranquille -> ev_coffre_laisse
 
 == ev_coffre_mord |
+!succes tete_brulee
 !degats 1d4 perforants
 Le couvercle s'ouvre… sur une rangée de dents. Le coffre vous mord la main, recule en grondant et se met à ramper vers vous sur des pseudopodes gluants. Un coffre affamé ! La prochaine fois, vous ouvrirez les coffres avec un bâton. Un long bâton.
 !combat Coffre affamé -> ev_coffre_vaincu | fuite -> retour
@@ -180,6 +185,7 @@ Votre pièce tombe dans l'eau. Plic. Rien ne se passe. Vous venez de faire un do
 * Continuer, une pièce plus pauvre -> retour
 
 == ev_fontaine_vol |
+!succes main_leste
 !or 9
 L'eau est froide, vos doigts sont agiles. Vous repêchez neuf pièces d'or, une à une, sans un bruit. Les vœux de ces inconnus ne se réaliseront jamais. Le vôtre, si.
 * Repartir, les poches lourdes et la conscience légère -> retour
@@ -201,6 +207,7 @@ Vous sentez une bénédiction… ou une malédiction. Ou une fuite de canalisati
 == ev_coince |
 « Ohé ! Par ici ! » Un homme pend la tête en bas dans un filet accroché au plafond. Moustache impeccable, armure dorée, dignité absente. « Gontran le Magnifique, aventurier de renom ! Ce piège était prévu. Je teste sa solidité. Il est solide. Vous m'aidez à vérifier de plus près ? »
 * Couper le filet [Escamotage/Athlétisme 11] -> ev_coince_libre / ev_coince_chute
+* {objet:Corde} Lui lancer votre corde -> ev_coince_libre
 * Lui demander comment il en est arrivé là [Intuition 10] -> ev_coince_verite / ev_coince_vantard
 * {historique:Criminel} Lui faire les poches avant de l'aider [Escamotage 13] -> ev_coince_poches / ev_coince_vu
 * Le laisser pendre là -> ev_coince_laisse
@@ -229,6 +236,7 @@ Il finit par avouer : il voulait voler le trésor de cet endroit, a marché sur 
 * Le laisser là, avec ses dragons -> ev_coince_laisse
 
 == ev_coince_poches |
+!succes main_leste
 !or 15
 !xp 10
 Pendant qu'il vous raconte ses exploits, vos doigts visitent sa bourse. Quinze pièces d'or changent de propriétaire. Puis vous coupez le filet. « Merci, ami ! Je ne l'oublierai pas ! » Lui, non. Sa bourse, peut-être.
@@ -369,6 +377,7 @@ Une pièce d'or, posée en plein milieu du chemin. Elle brille. Elle est seule. 
 * La ramasser -> ev_piece_piege
 * Vérifier d'abord le sol autour [Perception/Investigation 11] -> ev_piece_vu / ev_piece_piege
 * La faire glisser vers vous du bout de votre arme [Escamotage 11] -> ev_piece_ok / ev_piece_piege
+* {objet:Pied-de-biche} Bloquer la dalle au pied-de-biche -> ev_piece_vu
 * L'ignorer, par principe -> ev_piece_principe
 
 == ev_piece_piege |
@@ -463,6 +472,7 @@ Vous marchandez si bien que Grizzle finit par pleurer, s'arracher trois poils de
 * Regarder le poulet s'éloigner -> retour
 
 == ev_colpo_vol |
+!succes main_leste
 !or 6
 !objet Fiole d'huile
 !xp 10
@@ -591,6 +601,7 @@ Un chat noir vous barre la route. Il vous fixe de ses yeux jaunes, s'assied et a
 * Le contourner -> ev_chat_contourne
 
 == ev_chat_ami |
+!succes chat_noir
 !xp 15
 !prep pvt 4
 Il se laisse caresser, ronronne comme un moulin, puis vous mordille le pouce, juste assez pour vous rappeler qui commande. Vous vous sentez étrangement réconforté. Le Seigneur des Ténèbres vous a béni.
@@ -602,6 +613,7 @@ Vous tendez la main. Le Seigneur des Ténèbres vous laboure l'avant-bras de qua
 * Panser votre orgueil -> retour
 
 == ev_chat_viande |
+!succes chat_noir
 !perd Ration de voyage
 !objet Dent en or
 !xp 15
