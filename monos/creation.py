@@ -7,6 +7,9 @@ at https://creativecommons.org/licenses/by/4.0/legalcode.
 Les noms francais sont une traduction libre.
 """
 import random
+import shutil
+
+from descriptions import DESC
 
 CAR = ["FOR", "DEX", "CON", "INT", "SAG", "CHA"]
 COMPETENCES = {
@@ -136,10 +139,24 @@ def classe_armure(classe, car, sac, style):
     return armure + bouclier + (1 if style == "Defense" else 0)
 
 
+def valider(ui, texte):
+    """Affiche une description (par pages si besoin) puis demande Oui ou Non."""
+    lignes = ui.mise_en_page(texte).split("\n")
+    taille = max(8, shutil.get_terminal_size().lines - 8)
+    while len(lignes) > taille:
+        if ui.choisir("\n".join(lignes[:taille]), ["Suite", "Non, retour"]) == 1:
+            return False
+        lignes = lignes[taille:]
+    return ui.choisir("\n".join(lignes) + "\n\nValider ce choix ?", ["Oui", "Non"]) == 0
+
+
 def creer(nom, ui):
-    """ui fournit choisir(texte, choix) et cadre(*lignes). Renvoie la fiche."""
+    """ui fournit choisir(texte, choix) et mise_en_page(texte). Renvoie la fiche."""
     def pick(titre, options):
-        return options[ui.choisir(titre, options, anime=False)]
+        while True:
+            choix = options[ui.choisir(titre, options, anime=False)]
+            if choix not in DESC or valider(ui, "%s\n\n%s" % (choix.upper(), DESC[choix])):
+                return choix
 
     noms = list(CLASSES)
     classe = pick("1/6  Choisissez votre classe.", noms)
@@ -155,8 +172,8 @@ def creer(nom, ui):
         if choix == "Elfe sylvestre":
             vitesse = 10.5
 
-    methode = ui.choisir("4/6  Caracteristiques", [
-        "Repartition conseillee", "Repartir moi-meme", "Lancer les des (4d6)"], anime=False)
+    methodes = ["Repartition conseillee", "Repartir moi-meme", "Lancer les des (4d6)"]
+    methode = methodes.index(pick("4/6  Caracteristiques", methodes))
     if methode == 0:
         car = dict(c["tableau"])
     else:
@@ -167,15 +184,18 @@ def creer(nom, ui):
                               for _ in range(6)), reverse=True)
         car, libres = {}, list(CAR)
         for v in valeurs:
-            k = pick("Ou placer le %d ?" % v, libres)
+            k = pick("Ou placer le %d ?\nFOR force, DEX adresse,\nCON endurance, INT savoir,\nSAG instinct, CHA presence" % v, libres)
             car[k] = v
             libres.remove(k)
     a, b, d = bonus_possibles
     repartitions = [{x: 2, y: 1} for x in bonus_possibles for y in bonus_possibles if x != y]
     repartitions.append({a: 1, b: 1, d: 1})
     textes = [", ".join("%s +%d" % (k, v) for k, v in r.items()) for r in repartitions]
-    for k, v in repartitions[ui.choisir("Bonus de l'historique %s :" % historique, textes,
-                                         anime=False)].items():
+    while True:
+        i = ui.choisir("Bonus de l'historique %s :" % historique, textes, anime=False)
+        if valider(ui, "Ajouter " + textes[i] + " a vos caracteristiques."):
+            break
+    for k, v in repartitions[i].items():
         car[k] += v
 
     competences = list(comp_hist)
@@ -217,13 +237,20 @@ def creer(nom, ui):
     lots = list(c["equip"].items())
     textes = ["%s : %s%d po" % (k, t.split(",")[0] + "... + " if t else "", po)
               for k, (t, po) in lots]
-    detail = "\n".join("%s) %s%d po" % (k, t + ", " if t else "", po) for k, (t, po) in lots)
-    i = ui.choisir("6/6  Equipement de classe\n" + detail, textes, anime=False)
+    while True:
+        i = ui.choisir("6/6  Equipement de classe", textes, anime=False)
+        t, or_lot = lots[i][1]
+        if valider(ui, "LOT %s\n\n%s%d po" % (lots[i][0], t + ", " if t else "", or_lot)):
+            break
     texte_classe, po = lots[i][1]
     sac = materiel(texte_classe)
-    detail = "A) %s, %d po\nB) 50 po" % (objets_hist, or_hist)
-    if ui.choisir("Equipement d'historique\n" + detail, ["Lot A", "Lot B (50 po)"],
-                  anime=False) == 0:
+    while True:
+        lot = ui.choisir("Equipement d'historique", ["Lot A (objets)", "Lot B (50 po)"],
+                         anime=False)
+        texte = "%s, %d po" % (objets_hist, or_hist) if lot == 0 else "50 pieces d'or"
+        if valider(ui, "LOT %s\n\n%s" % ("AB"[lot], texte)):
+            break
+    if lot == 0:
         sac += materiel(objets_hist)
         po += or_hist
     else:
