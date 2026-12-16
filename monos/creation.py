@@ -1,282 +1,1103 @@
-"""Creation de personnage niveau 1 (regles 5e).
+"""Assistant de création de personnage : niveau 1, règles du SRD 5.2.1.
 
 This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1")
 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1
 is licensed under the Creative Commons Attribution 4.0 International License, available
 at https://creativecommons.org/licenses/by/4.0/legalcode.
-Les noms francais sont une traduction libre.
+
+Chaque choix montre sa description en direct : pas de « Valider ? Oui / Non ».
 """
 import random
-import shutil
+import time
 
-from descriptions import DESC
+import regles as R
+import ui
+from ui import Champ, Groupe, Option, m
 
-CAR = ["FOR", "DEX", "CON", "INT", "SAG", "CHA"]
-COMPETENCES = {
-    "Acrobaties": "DEX", "Arcanes": "INT", "Athletisme": "FOR", "Discretion": "DEX",
-    "Dressage": "SAG", "Escamotage": "DEX", "Histoire": "INT", "Intimidation": "CHA",
-    "Investigation": "INT", "Medecine": "SAG", "Nature": "INT", "Perception": "SAG",
-    "Perspicacite": "SAG", "Persuasion": "CHA", "Religion": "INT", "Representation": "CHA",
-    "Survie": "SAG", "Tromperie": "CHA",
-}
-INSTRUMENTS = ["Luth", "Flute", "Lyre", "Tambour", "Viole", "Cor"]
-JEUX = ["Des", "Cartes", "Echecs draconiques", "Jeu des trois dragons"]
-OUTILS = ["Outils de forgeron", "Outils de charpentier", "Materiel de calligraphie",
-          "Outils de cuisinier", "Outils de tanneur", "Outils de tisserand"]
+SUIVANT, RETOUR, FINI, ABANDON = "suivant", "retour", "fini", "abandon"
+TITRE = "CRÉATION"
 
 
-def cl(de, sorts, tableau, nb, comps, traits, **equipement):
-    return dict(de=de, sorts=sorts, tableau=dict(zip(CAR, tableau)), nb=nb,
-                comps=comps.split(), traits=traits, equip=equipement)
+def kv(cle, valeur, role="t"):
+    return m("d") + cle + " " + m(role) + valeur
 
 
-CLASSES = {
-    "Barbare": cl(12, None, [15, 13, 14, 10, 12, 8], 2,
-        "Dressage Athletisme Intimidation Nature Perception Survie",
-        "Rage, Defense sans armure, Bottes d'armes",
-        A=("Hache a deux mains, 4 Hachettes, Sac d'explorateur", 15), B=("", 75)),
-    "Barde": cl(8, "CHA", [8, 14, 12, 13, 10, 15], 3, " ".join(COMPETENCES),
-        "Inspiration bardique, Incantation",
-        A=("Armure de cuir, 2 Dagues, {instrument}, Sac d'artiste", 19), B=("", 90)),
-    "Clerc": cl(8, "SAG", [14, 8, 13, 10, 15, 12], 2,
-        "Histoire Perspicacite Medecine Persuasion Religion", "Incantation, Ordre divin",
-        A=("Chemise de mailles, Bouclier, Masse d'armes, Symbole sacre, Sac de pretre", 7),
-        B=("", 110)),
-    "Druide": cl(8, "SAG", [8, 12, 14, 13, 15, 10], 2,
-        "Dressage Arcanes Perspicacite Medecine Nature Perception Religion Survie",
-        "Incantation, Druidique, Ordre primitif",
-        A=("Armure de cuir, Bouclier, Serpe, Focaliseur (baton), Sac d'explorateur, "
-           "Materiel d'herboriste", 9), B=("", 50)),
-    "Guerrier": cl(10, None, [15, 14, 13, 8, 10, 12], 2,
-        "Acrobaties Dressage Athletisme Histoire Perspicacite Intimidation Persuasion "
-        "Perception Survie", "Style de combat, Second souffle, Bottes d'armes",
-        A=("Cotte de mailles, Epee a deux mains, Fleau, 8 Javelines, Sac d'exploration", 4),
-        B=("Cuir cloute, Cimeterre, Epee courte, Arc long, 20 Fleches, Carquois, "
-           "Sac d'exploration", 11), C=("", 155)),
-    "Moine": cl(8, None, [12, 15, 13, 10, 14, 8], 2,
-        "Acrobaties Athletisme Histoire Perspicacite Religion Discretion",
-        "Arts martiaux, Defense sans armure",
-        A=("Lance, 5 Dagues, {outil}, Sac d'explorateur", 11), B=("", 50)),
-    "Paladin": cl(10, "CHA", [15, 10, 13, 8, 12, 14], 2,
-        "Athletisme Perspicacite Intimidation Medecine Persuasion Religion",
-        "Imposition des mains, Incantation, Bottes d'armes",
-        A=("Cotte de mailles, Bouclier, Epee longue, 6 Javelines, Symbole sacre, "
-           "Sac de pretre", 9), B=("", 150)),
-    "Rodeur": cl(10, "SAG", [12, 15, 13, 8, 14, 10], 3,
-        "Dressage Athletisme Perspicacite Investigation Nature Perception Discretion Survie",
-        "Incantation, Ennemi jure, Bottes d'armes",
-        A=("Cuir cloute, Cimeterre, Epee courte, Arc long, 20 Fleches, Carquois, "
-           "Focaliseur (gui), Sac d'explorateur", 7), B=("", 150)),
-    "Roublard": cl(8, None, [12, 15, 13, 14, 10, 8], 4,
-        "Acrobaties Athletisme Tromperie Perspicacite Intimidation Investigation Perception "
-        "Persuasion Escamotage Discretion",
-        "Expertise, Attaque sournoise, Argot des voleurs, Bottes d'armes",
-        A=("Armure de cuir, 2 Dagues, Epee courte, Arc court, 20 Fleches, Carquois, "
-           "Outils de voleur, Sac de cambrioleur", 8), B=("", 100)),
-    "Ensorceleur": cl(6, "CHA", [10, 13, 14, 8, 12, 15], 2,
-        "Arcanes Tromperie Perspicacite Intimidation Persuasion Religion",
-        "Incantation, Sorcellerie innee",
-        A=("Lance, 2 Dagues, Focaliseur (cristal), Sac d'exploration", 28), B=("", 50)),
-    "Occultiste": cl(8, "CHA", [8, 14, 13, 12, 10, 15], 2,
-        "Arcanes Tromperie Histoire Intimidation Investigation Nature Religion",
-        "Manifestations occultes, Magie de pacte",
-        A=("Armure de cuir, Serpe, 2 Dagues, Focaliseur (orbe), Livre occulte, "
-           "Sac d'erudit", 15), B=("", 100)),
-    "Magicien": cl(6, "INT", [8, 12, 13, 15, 14, 10], 2,
-        "Arcanes Histoire Perspicacite Investigation Medecine Nature Religion",
-        "Incantation, Adepte des rituels, Recuperation arcanique",
-        A=("2 Dagues, Focaliseur (baton), Robe, Grimoire, Sac d'erudit", 5), B=("", 55)),
-}
-HISTORIQUES = {
-    "Acolyte": (["INT", "SAG", "CHA"], "Initie a la magie (clerc)", ["Perspicacite", "Religion"],
-        "Materiel de calligraphie, Livre de prieres, Symbole sacre, 10 Parchemins, Robe", 8),
-    "Criminel": (["DEX", "CON", "INT"], "Vigilant", ["Escamotage", "Discretion"],
-        "2 Dagues, Outils de voleur, Pied-de-biche, 2 Bourses, Habits de voyage", 16),
-    "Sage": (["CON", "INT", "SAG"], "Initie a la magie (magicien)", ["Arcanes", "Histoire"],
-        "Baton, Materiel de calligraphie, Livre d'histoire, 8 Parchemins, Robe", 8),
-    "Soldat": (["FOR", "DEX", "CON"], "Agresseur sauvage", ["Athletisme", "Intimidation"],
-        "Lance, Arc court, 20 Fleches, {jeu}, Trousse de soins, Carquois, Habits de voyage", 14),
-}
-# espece : (vitesse en metres, traits, titre du sous-choix, sous-choix)
-ESPECES = {
-    "Drakeide": (9, "Souffle, Resistance, Vision dans le noir", "Ascendance draconique",
-        ["Airain", "Argent", "Blanc", "Bleu", "Bronze", "Cuivre", "Noir", "Or", "Rouge", "Vert"]),
-    "Nain": (9, "Robustesse (+1 PV), Resistance naine, Connaissance de la pierre, "
-             "Vision dans le noir", None, []),
-    "Elfe": (9, "Ascendance feerique, Sens aiguises, Transe, Vision dans le noir", "Lignage",
-        ["Drow", "Haut elfe", "Elfe sylvestre"]),
-    "Gnome": (9, "Ruse gnome, Vision dans le noir", "Lignage", ["Des forets", "Des roches"]),
-    "Goliath": (10.5, "Heritage des geants, Forte carrure", "Heritage",
-        ["Nuages", "Feu", "Givre", "Collines", "Pierre", "Tempetes"]),
-    "Halfelin": (9, "Chance (relance les 1), Brave, Agilite, Discretion naturelle", None, []),
-    "Humain": (9, "Ingenieux, Competent, Polyvalent", None, []),
-    "Orc": (9, "Poussee d'adrenaline, Acharnement, Vision dans le noir", None, []),
-    "Tieffelin": (9, "Presence d'outre-monde, Vision dans le noir", "Heritage fielon",
-        ["Abyssal", "Chtonien", "Infernal"]),
-}
+def puce(nom, desc=""):
+    return m("a") + "▸ " + m("b") + nom + ((m("d") + " — " + desc) if desc else "")
 
 
-def mod(score):
-    return (score - 10) // 2
+def intro(texte):
+    return m("d") + texte
 
 
-def classe_armure(classe, car, sac, style):
-    dex, bouclier = mod(car["DEX"]), 2 if "Bouclier" in sac else 0
-    if "Cotte de mailles" in sac:
-        armure = 16
-    elif "Chemise de mailles" in sac:
-        armure = 13 + min(dex, 2)
-    elif "Cuir cloute" in sac:
-        armure = 12 + dex
-    elif "Armure de cuir" in sac:
-        armure = 11 + dex
-    elif classe == "Barbare":
-        return 10 + dex + mod(car["CON"]) + bouclier
-    elif classe == "Moine":
-        return 10 + dex + mod(car["SAG"])
+def et_liste(noms):
+    noms = list(noms)
+    if not noms:
+        return "aucune"
+    return ", ".join(noms[:-1]) + (" et " if len(noms) > 1 else "") + noms[-1]
+
+
+def armures_txt(cats):
+    noms = [R.CATEGORIES_ARMURES[c] for c in ("légère", "intermédiaire", "lourde") if c in cats]
+    if "bouclier" in cats:
+        noms.append("boucliers")
+    return et_liste(noms)
+
+
+def caracs(E):
+    """Valeurs finales actuelles (ou celles conseillées si pas encore choisies)."""
+    if E.get("valeurs") and E.get("bonus") is not None and E.get("bonus_hist") == E.get(
+            "historique"):
+        return R.caracs_finales(E)
+    return dict(R.CLASSES[E["classe"]]["tableau"])
+
+
+# ------------------------------------------------------------------ aperçus
+
+def apercu_classe(nom):
+    C = R.CLASSES[nom]
+    lien = " ou " if nom == "Guerrier" else " et "
+    niveau = m("a") + "●" * C["difficulte"] + m("f") + "●" * (3 - C["difficulte"])
+    lignes = [m("t") + C["resume"], "",
+              m("b") + "d%d" % C["de"] + m("d") + " · " + m("t")
+              + lien.join(R.NOMS_CARAC[k] for k in C["principale"]) + m("d") + " · aime "
+              + m("t") + C["aime"],
+              kv("Complexité", niveau),
+              kv("Sauvegardes", et_liste(R.NOMS_CARAC[k] for k in C["sauvegardes"])),
+              kv("Armures", armures_txt(C["armures"])),
+              kv("Armes", C["armes"]), ""]
+    lignes += [puce(n, c) for n, _, c in C["aptitudes"]]
+    return (nom.upper(), "\n".join(lignes))
+
+
+def apercu_historique(nom):
+    H = R.HISTORIQUES[nom]
+    don = H["don"] + (" (%s)" % H["liste_don"] if H["liste_don"] else "")
+    outil = "une boîte de jeux au choix" if H["outil"] == "{jeu}" else H["outil"]
+    objets = ", ".join("Boîte de jeux" if o == "{jeu}" else o for o in H["lot"][0])
+    lignes = [m("t") + H["resume"], "",
+              kv("Bonus", et_liste(R.NOMS_CARAC[k] for k in H["carac"])),
+              kv("Compétences", et_liste(H["comps"])),
+              kv("Outil", outil), "",
+              puce(don, R.DONS[H["don"]]), "",
+              kv("Équipement", "%s, %d po — ou bien 50 po" % (objets, H["lot"][1]))]
+    return (nom.upper(), "\n".join(lignes))
+
+
+def apercu_espece(nom):
+    S = R.ESPECES[nom]
+    taille = {"M": "Moyenne", "P": "Petite", "M ou P": "Moyenne ou Petite"}[S["taille"]]
+    lignes = [m("t") + S["resume"], "",
+              kv("Taille", taille) + "    " + kv("Vitesse", R.metres(S["vitesse"])), ""]
+    lignes += [puce(n, d) for n, d in S["traits"]]
+    return (nom.upper(), "\n".join(lignes))
+
+
+def apercu_sort(nom):
+    s = R.SORTS[nom]
+    niveau = "Tour de magie" if s["niv"] == 0 else "Sort de niveau 1"
+    tags = " · ".join([niveau] + s["tags"])
+    return (nom.upper(), m("t") + s["desc"] + "\n\n" + m("a") + tags)
+
+
+def tag_sort(nom):
+    t = R.SORTS[nom]["tags"]
+    court = {"rituel": "rituel", "concentration": "conc.", "réaction": "réaction",
+             "action bonus": "bonus"}
+    return " ".join(court[x] for x in t if x in court)
+
+
+def option_sort(nom):
+    return Option(nom[0].upper() + nom[1:], tag_sort(nom), apercu=lambda n=nom: apercu_sort(n),
+                  cle=nom)
+
+
+def option_comp(nom, E):
+    k = R.CARAC_COMP[nom]
+    bonus = R.mod(caracs(E)[k]) + R.MAITRISE
+    texte = (m("t") + R.DESC_COMP[nom] + "\n\n" + kv("Caractéristique", R.NOMS_CARAC[k])
+             + "\n" + kv("Bonus si maîtrisée", R.signe(bonus), "A"))
+    return Option(nom, k, apercu=(nom.upper(), texte))
+
+
+def option_outil(nom):
+    if nom in R.INSTRUMENTS:
+        desc = "Instrument de musique : jouer, accompagner un chant, captiver un public."
+    elif nom in R.JEUX:
+        desc = "Boîte de jeux : jouer, parier et lire le jeu des autres."
+    elif nom in R.OUTILS_ARTISAN:
+        desc = "Outil d'artisan : fabriquer, réparer et estimer les objets de ce métier."
     else:
-        return 10 + dex + bouclier
-    return armure + bouclier + (1 if style == "Defense" else 0)
+        desc = "Outil spécialisé, utile dans des situations particulières."
+    return Option(nom, "outil", apercu=(nom.upper(), m("t") + desc))
 
 
-def valider(ui, texte):
-    """Affiche une description (par pages si besoin) puis demande Oui ou Non."""
-    lignes = ui.mise_en_page(texte).split("\n")
-    taille = max(8, shutil.get_terminal_size().lines - 8)
-    while len(lignes) > taille:
-        if ui.choisir("\n".join(lignes[:taille]), ["Suite", "Non, retour"]) == 1:
-            return False
-        lignes = lignes[taille:]
-    return ui.choisir("\n".join(lignes) + "\n\nValider ce choix ?", ["Oui", "Non"]) == 0
+def option_arme(nom):
+    a = R.ARMES[nom]
+    props = ", ".join(a["props"]) or "aucune"
+    texte = (kv("Dégâts", "%s %s" % (a["des"], a["type"]), "b") + "\n"
+             + kv("Type", "arme %s, %s" % ("courante" if a["cat"] == "courante" else "de guerre",
+                                           "corps à corps" if a["genre"] == "cac" else "distance"))
+             + "\n" + kv("Propriétés", props) + "\n\n"
+             + puce("Botte : " + a["botte"], R.BOTTES[a["botte"]]))
+    return Option(nom, a["botte"], apercu=(nom.upper(), texte))
 
 
-def creer(nom, ui):
-    """ui fournit choisir(texte, choix) et mise_en_page(texte). Renvoie la fiche."""
-    def pick(titre, options):
-        while True:
-            choix = options[ui.choisir(titre, options, anime=False)]
-            if choix not in DESC or valider(ui, "%s\n\n%s" % (choix.upper(), DESC[choix])):
-                return choix
+# ------------------------------------------------------------------ groupes de choix
 
-    noms = list(CLASSES)
-    classe = pick("1/6  Choisissez votre classe.", noms)
-    c = CLASSES[classe]
-    historique = pick("2/6  Choisissez votre historique.", list(HISTORIQUES))
-    bonus_possibles, don, comp_hist, objets_hist, or_hist = HISTORIQUES[historique]
-    espece = pick("3/6  Choisissez votre espece.", list(ESPECES))
-    vitesse, traits_espece, titre_sous, sous = ESPECES[espece]
-    details = []
-    if sous:
-        choix = pick(titre_sous + " :", sous)
-        details.append("%s : %s" % (titre_sous, choix))
-        if choix == "Elfe sylvestre":
-            vitesse = 10.5
+def groupes_competences(E):
+    """Les groupes les plus restreints d'abord, pour ne pas se priver d'un choix."""
+    C, H = R.CLASSES[E["classe"]], R.HISTORIQUES[E["historique"]]
+    deja = {c: "historique" for c in H["comps"]}
+    groupes = []
+    if E["espece"] == "Elfe":
+        groupes.append(("comps_elfe", Groupe("Sens aiguisés (elfe)", 1, [option_comp(c, E) for c in (
+            "Intuition", "Perception", "Survie")], deja, E.get("comps_elfe"))))
+    groupes.append(("comps_classe", Groupe("Compétences de classe", C["nb"],
+                                           [option_comp(c, E) for c in C["comps"]], deja,
+                                           E.get("comps_classe"))))
+    if E["espece"] == "Humain":
+        groupes.append(("comps_humain", Groupe("Compétent (humain)", 1, [
+            option_comp(c, E) for c, _, _ in R.COMPETENCES], deja, E.get("comps_humain"))))
+        if E.get("don_humain") == "Doué":
+            deja2 = dict(deja)
+            for o in [H["outil"]] + R.CLASSES[E["classe"]]["outils"]:
+                deja2[o] = "déjà maîtrisé"
+            opts = [option_comp(c, E) for c, _, _ in R.COMPETENCES] + [
+                option_outil(o) for o in R.TOUS_OUTILS]
+            groupes.append(("doue", Groupe("Doué", 3, opts, deja2, E.get("doue"))))
+    return groupes
 
-    methodes = ["Repartition conseillee", "Repartir moi-meme", "Lancer les des (4d6)"]
-    methode = methodes.index(pick("4/6  Caracteristiques", methodes))
-    if methode == 0:
-        car = dict(c["tableau"])
+
+def groupes_outils(E):
+    C, H = R.CLASSES[E["classe"]], R.HISTORIQUES[E["historique"]]
+    deja = {}
+    for o in [H["outil"]] + C["outils"] + [x for x in E.get("doue", []) if x not in R.CARAC_COMP]:
+        deja[o] = "déjà maîtrisé"
+    groupes = []
+    if E["classe"] == "Barde":
+        groupes.append(("instruments", Groupe("Instruments (Barde)", 3, [
+            option_outil(o) for o in R.INSTRUMENTS], deja, E.get("instruments"))))
+    if E["classe"] == "Moine":
+        groupes.append(("outil_moine", Groupe("Outil ou instrument (Moine)", 1, [
+            option_outil(o) for o in R.OUTILS_ARTISAN + R.INSTRUMENTS], deja,
+            E.get("outil_moine"))))
+    if H["outil"] == "{jeu}":
+        groupes.append(("jeu", Groupe("Boîte de jeux (Soldat)", 1, [
+            option_outil(o) for o in R.JEUX], deja, E.get("jeu"))))
+    langue = lambda n, d: Option(n, "", apercu=(n.upper(), m("t") + d[0].upper() + d[1:] + "."))
+    groupes.append(("langues", Groupe("Langues", 2, [langue(n, d) for n, d in R.LANGUES], {},
+                                      E.get("langues"))))
+    if E["classe"] == "Roublard":
+        groupes.append(("langue_roublard", Groupe("Langue en plus (Roublard)", 1, [
+            langue(n, d) for n, d in R.LANGUES + R.LANGUES_RARES], {},
+            E.get("langue_roublard"))))
+    return groupes
+
+
+def groupes_expertise(E):
+    comps = R.comps_maitrisees(E)
+    return [("expertise", Groupe("Expertise", 2, [option_comp(c, E) for c in comps], {},
+                                 E.get("expertise")))]
+
+
+def bottes_defaut(E):
+    eligibles = R.armes_bottes(E)
+    sac = R.inventaire(E)[0] if E.get("lot_classe") else []
+    out = []
+    for o in sac:
+        a = R.arme_de(o)
+        if a and a in eligibles and a not in out:
+            out.append(a)
+    return out
+
+
+def groupes_bottes(E):
+    n = R.CLASSES[E["classe"]]["bottes"]
+    choisis = E.get("bottes") if E.get("bottes") is not None else bottes_defaut(E)
+    return [("bottes", Groupe("Bottes d'arme", n, [option_arme(a) for a in R.armes_bottes(E)],
+                              {}, choisis))]
+
+
+def groupes_sorts(E):
+    C = R.CLASSES[E["classe"]]
+    tours, niv1 = R.LISTES[E["classe"]]
+    groupes = []
+    if R.nb_tours(E):
+        groupes.append(("tours", Groupe("Tours de magie", R.nb_tours(E),
+                                        [option_sort(s) for s in tours],
+                                        R.sorts_connus(E, "tours"), E.get("tours"))))
+    if E["classe"] == "Magicien":
+        groupes.append(("grimoire", Groupe("Grimoire", 6, [option_sort(s) for s in niv1],
+                                           R.sorts_connus(E, "grimoire"), E.get("grimoire"))))
     else:
-        if methode == 1:
-            valeurs = [15, 14, 13, 12, 10, 8]
+        groupes.append(("sorts", Groupe("Sorts préparés", C["prepares"],
+                                        [option_sort(s) for s in niv1],
+                                        R.sorts_connus(E, "sorts"), E.get("sorts"))))
+    return groupes
+
+
+def groupes_prepares(E):
+    grimoire = E.get("grimoire", [])
+    return [("sorts", Groupe("Sorts préparés", 4, [option_sort(s) for s in grimoire], {},
+                             E.get("sorts")))]
+
+
+def groupes_codex(E):
+    return [("codex_tours", Groupe("Tours de magie (toutes listes)", 3,
+                                   [option_sort(s) for s in R.TOUS_TOURS],
+                                   R.sorts_connus(E, "codex_tours"), E.get("codex_tours"))),
+            ("codex_rituels", Groupe("Rituels de niveau 1", 2,
+                                     [option_sort(s) for s in R.RITUELS_1],
+                                     R.sorts_connus(E, "codex_rituels"),
+                                     E.get("codex_rituels")))]
+
+
+def carac_magie_defaut(E):
+    k = R.CLASSES[E["classe"]]["sorts"]
+    if k in ("INT", "SAG", "CHA"):
+        return k
+    v = caracs(E)
+    return max(("INT", "SAG", "CHA"), key=lambda c: v[c])
+
+
+def groupes_initie(E):
+    groupes = []
+    for cle, liste in R.initiations(E):
+        carac = [Option(R.NOMS_CARAC[k], k, apercu=(R.NOMS_CARAC[k].upper(), m("t") + (
+            "Caractéristique utilisée pour lancer ces sorts. Votre modificateur : %s."
+            % R.signe(R.mod(caracs(E)[k])))), cle=k) for k in ("INT", "SAG", "CHA")]
+        choix = E.get(cle + "_carac") or carac_magie_defaut(E)
+        tours, niv1 = R.LISTES[liste]
+        groupes += [
+            (cle + "_carac", Groupe("Incantation (%s)" % liste, 1, carac, {}, [choix])),
+            (cle + "_tours", Groupe("Tours de magie (%s)" % liste, 2,
+                                    [option_sort(s) for s in tours],
+                                    R.sorts_connus(E, cle + "_tours"), E.get(cle + "_tours"))),
+            (cle + "_sort", Groupe("Sort de niveau 1 (%s)" % liste, 1,
+                                   [option_sort(s) for s in niv1],
+                                   R.sorts_connus(E, cle + "_sort"), E.get(cle + "_sort")))]
+    return groupes
+
+
+def _valeur(E, cle, g):
+    if cle.endswith("_carac"):
+        return E.get(cle) == (g.choisis[0] if g.choisis else None)
+    return list(E.get(cle) or []) == g.choisis
+
+
+def complet_groupes(fabrique):
+    """Complet si chaque groupe est rempli et que rien d'obsolète ne traîne dans les choix."""
+    def test(E):
+        paires = fabrique(E)
+        return ui.complet([g for _, g in paires]) and all(_valeur(E, c, g) for c, g in paires)
+    return test
+
+
+def normaliser(E):
+    """Remet chaque liste de choix au propre (classe ou espèce changée en cours de route)."""
+    fabriques = [groupes_competences, groupes_outils]
+    if E["classe"] == "Roublard":
+        fabriques.append(groupes_expertise)
+    if R.CLASSES[E["classe"]]["bottes"]:
+        fabriques.append(groupes_bottes)
+    if R.CLASSES[E["classe"]]["sorts"]:
+        fabriques.append(groupes_sorts)
+    if E["classe"] == "Magicien":
+        fabriques.append(groupes_prepares)
+    if E.get("manifestation") == "Pacte du grimoire" and E["classe"] == "Occultiste":
+        fabriques.append(groupes_codex)
+    if R.initiations(E):
+        fabriques.append(groupes_initie)
+    for fabrique in fabriques:
+        for cle, g in fabrique(E):
+            if cle.endswith("_carac"):
+                if g.choisis:
+                    E[cle] = g.choisis[0]
+            else:
+                E[cle] = list(g.choisis)
+    return E
+
+
+def etape_groupes(fabrique, titre, texte):
+    def lancer(E, et):
+        paires = fabrique(E)
+        ok = ui.cocher(TITRE + " · " + titre.upper(), [g for _, g in paires], etape=et,
+                       intro=intro(texte(E) if callable(texte) else texte))
+        for cle, g in paires:
+            if cle.endswith("_carac"):
+                if g.choisis:
+                    E[cle] = g.choisis[0]
+            else:
+                E[cle] = list(g.choisis)
+        return SUIVANT if ok else RETOUR
+    return lancer
+
+
+# ------------------------------------------------------------------ étapes simples
+
+def etape_liste(titre, cle, noms, fabrique_option, texte):
+    def lancer(E, et):
+        liste = noms(E) if callable(noms) else noms
+        opts = [fabrique_option(n, E) for n in liste]
+        defaut = liste.index(E[cle]) if E.get(cle) in liste else 0
+        t = titre(E) if callable(titre) else titre
+        i = ui.choisir(TITRE + " · " + t.upper(), opts, etape=et, defaut=defaut,
+                       intro=intro(texte(E) if callable(texte) else texte))
+        if i is None:
+            return RETOUR
+        E[cle] = liste[i]
+        return SUIVANT
+    return lancer
+
+
+def opt_classe(n, E):
+    C = R.CLASSES[n]
+    return Option(n, "d%d · %s" % (C["de"], "/".join(C["principale"])),
+                  apercu=apercu_classe(n))
+
+
+def opt_historique(n, E):
+    return Option(n, " ".join(R.HISTORIQUES[n]["carac"]), apercu=apercu_historique(n))
+
+
+def opt_espece(n, E):
+    S = R.ESPECES[n]
+    return Option(n, "%s · %s" % (S["taille"], R.metres(S["vitesse"])), apercu=apercu_espece(n))
+
+
+def opt_heritage(n, E):
+    S = R.ESPECES[E["espece"]]
+    return Option(n, S["sous"][n][0], apercu=(n.upper(), m("t") + S["sous"][n][1]))
+
+
+def dons_humain(E):
+    H = R.HISTORIQUES[E["historique"]]
+    noms = ["Doué"] + ["Initié à la magie (%s)" % l for l in ("Clerc", "Druide", "Magicien")
+                       if l != H["liste_don"]] + ["Sauvagerie martiale", "Vigilant"]
+    return [n for n in noms if n != H["don"] or n == "Doué"]
+
+
+def opt_don(n, E):
+    base = n.split(" (")[0]
+    texte = m("t") + R.DONS[base]
+    if base == "Doué":
+        texte += "\n\n" + m("d") + "Vous les choisirez avec vos compétences."
+    elif base == "Initié à la magie":
+        texte += "\n\n" + m("d") + "Vous choisirez les sorts un peu plus loin."
+    return Option(n, "don d'origine", apercu=(n.upper(), texte))
+
+
+def opt_aptitude(n, E):
+    if E["classe"] == "Guerrier":
+        desc = R.STYLES[n]
+    elif E["classe"] == "Occultiste":
+        desc = R.MANIFESTATIONS[n]
+    else:
+        desc = R.ORDRES[E["classe"]][1][n]
+    return Option(n, "", apercu=(n.upper(), m("t") + desc))
+
+
+def noms_aptitude(E):
+    if E["classe"] == "Guerrier":
+        return list(R.STYLES)
+    if E["classe"] == "Occultiste":
+        return list(R.MANIFESTATIONS)
+    return list(R.ORDRES[E["classe"]][1])
+
+
+def cle_aptitude(E):
+    return {"Guerrier": "style", "Occultiste": "manifestation"}.get(E.get("classe"), "ordre")
+
+
+def titre_aptitude(E):
+    if E["classe"] == "Guerrier":
+        return "Style de combat"
+    if E["classe"] == "Occultiste":
+        return "Manifestation"
+    return R.ORDRES[E["classe"]][0]
+
+
+def etape_aptitude(E, et):
+    cle = cle_aptitude(E)
+    lancer = etape_liste(titre_aptitude, cle, noms_aptitude, opt_aptitude,
+                         lambda E: "Une aptitude de niveau 1 propre à votre classe.")
+    return lancer(E, et)
+
+
+def grille_alignement(choisi):
+    lignes = [m("d") + "            Loyal    Neutre   Chaotique"]
+    for ligne, nom_l in enumerate(("Bon", "Neutre", "Mauvais")):
+        cases = ""
+        for col in range(3):
+            if (ligne, col) == choisi:
+                cases += m("A") + "   ●     "
+            else:
+                cases += m("f") + "   ·     "
+        lignes.append(m("d") + "  %-9s" % nom_l + cases)
+    return lignes
+
+
+def opt_alignement(n, E):
+    nom, l, c, desc = next(a for a in R.ALIGNEMENTS if a[0] == n)
+    texte = "\n".join(grille_alignement((l, c))) + "\n\n" + m("t") + desc
+    return Option(n, "", apercu=(n.upper(), texte))
+
+
+# ------------------------------------------------------------------ étapes particulières
+
+def etape_details(E, et):
+    S = R.ESPECES[E["espece"]]
+    champs = []
+    taille = None
+    if S["taille"] == "M ou P":
+        taille = Champ("Taille", [("M", "Moyenne"), ("P", "Petite")], 0, apercu=lambda c: (
+            "TAILLE", m("t") + ("Moyenne : environ 1,20 m à 2,10 m." if c == "M" else
+                                "Petite : environ 0,60 m à 1,20 m.")))
+        taille.regler(E.get("taille") or "M")
+        champs.append(taille)
+    carac = None
+    if S["carac_sorts"]:
+        sorts = R.sorts_espece(E)
+        carac = Champ("Incantation", [(k, R.NOMS_CARAC[k]) for k in ("INT", "SAG", "CHA")], 0,
+                      apercu=lambda c: ("INCANTATION", m("t") + "Caractéristique utilisée pour "
+                                        "les sorts de votre espèce : %s.\n\n%s" % (
+                                            et_liste(sorts), kv("Votre modificateur",
+                                                                R.signe(R.mod(caracs(E)[c])),
+                                                                "A"))))
+        carac.regler(E.get("carac_espece") or carac_magie_defaut(E))
+        champs.append(carac)
+    ok = ui.formulaire(TITRE + " · DÉTAILS", champs, etape=et,
+                       intro=intro("Derniers détails de votre espèce : les valeurs proposées "
+                                   "conviennent très bien."))
+    if taille:
+        E["taille"] = taille.cle
+    if carac:
+        E["carac_espece"] = carac.cle
+    E["details_espece"] = E["espece"]
+    return SUIVANT if ok else RETOUR
+
+
+def etape_equipement(E, et):
+    C, H = R.CLASSES[E["classe"]], R.HISTORIQUES[E["historique"]]
+    lots = sorted(C["lots"])
+
+    def ap_classe(cle):
+        objets, po = C["lots"][cle]
+        lignes = [m("a") + "▸ " + m("t") + o for o in R.remplacer(objets, E)]
+        lignes.append(m("A") + "%d pièces d'or" % po)
+        return ("LOT %s DE CLASSE" % cle, "\n".join(lignes))
+
+    def ap_hist(cle):
+        if cle == "B":
+            return ("LOT B", m("A") + "50 pièces d'or")
+        lignes = [m("a") + "▸ " + m("t") + o for o in R.remplacer(H["lot"][0], E)]
+        lignes.append(m("A") + "%d pièces d'or" % H["lot"][1])
+        return ("LOT A D'HISTORIQUE", "\n".join(lignes))
+
+    champ_c = Champ("Lot de classe", [(k, "Lot %s" % k if C["lots"][k][0] else "%d po" % C[
+        "lots"][k][1]) for k in lots], 0, apercu=ap_classe)
+    champ_c.regler(E.get("lot_classe") or "A")
+    champ_h = Champ("Lot d'historique", [("A", "Lot A"), ("B", "50 po")], 0, apercu=ap_hist)
+    champ_h.regler(E.get("lot_historique") or "A")
+    champs = [champ_c, champ_h]
+    champ_i = None
+    if E["classe"] == "Barde":
+        connus = E.get("instruments") or []
+        ordre = connus + [i for i in R.INSTRUMENTS if i not in connus]
+        champ_i = Champ("Instrument", [(i, i) for i in ordre], 0, apercu=lambda c: (
+            c.upper(), m("t") + "L'instrument du lot A de classe."))
+        champ_i.regler(E.get("instrument") or ordre[0])
+        champs.append(champ_i)
+
+    def appliquer(_=None):
+        E["lot_classe"], E["lot_historique"] = champ_c.cle, champ_h.cle
+        if champ_i:
+            E["instrument"] = champ_i.cle
+
+    def bilan():
+        appliquer()
+        P = R.calculer(E)
+        lignes = [m("a") + "▸ " + m("t") + o for o in P["sac"]]
+        lignes.append(m("A") + "%d pièces d'or" % P["po"] + m("d") + "   ·   CA %d" % P["ca"])
+        return ("VOTRE ÉQUIPEMENT", "\n".join(lignes))
+
+    appliquer()
+    ok = ui.formulaire(TITRE + " · ÉQUIPEMENT", champs, etape=et, au_changement=appliquer,
+                       apercu_bouton=bilan,
+                       intro=intro("Les lots de départ ; l'or seul vous laisse tout acheter "
+                                   "plus tard."))
+    appliquer()
+    E["equipement_classe"] = E["classe"]
+    return SUIVANT if ok else RETOUR
+
+
+METHODES = [("standard", "Valeurs standard"), ("points", "Achat de points"),
+            ("des", "Lancer 4d6")]
+
+
+def preparer_caracs(E):
+    C = R.CLASSES[E["classe"]]
+    if not E.get("valeurs") or (E.get("methode", "standard") == "standard" and not E.get(
+            "perso") and E.get("valeurs_classe") != E["classe"]):
+        E["valeurs"] = dict(C["tableau"])
+        E.update(methode="standard", perso=False, valeurs_classe=E["classe"])
+    if E.get("bonus_hist") != E["historique"] or E.get("bonus") is None:
+        E["bonus"] = R.combinaison_conseillee(E["classe"], E["historique"], E["valeurs"])
+        E["bonus_hist"] = E["historique"]
+
+
+def ranger(classe, valeurs):
+    """Place des valeurs (de la plus haute à la plus basse) selon la classe."""
+    return dict(zip(R.priorite(classe), sorted(valeurs, reverse=True)))
+
+
+def etape_carac(E, et):
+    preparer_caracs(E)
+    C = R.CLASSES[E["classe"]]
+    H = R.HISTORIQUES[E["historique"]]
+    combis = R.combinaisons(E["historique"])
+    rangs = ["methode", "bonus"] + list(R.CARAC) + ["relancer", "continuer"]
+    pos = [len(rangs) - 1]
+    etat = {"premier": True, "message": None, "faux": None}
+
+    def visibles():
+        return [r for r in rangs if r != "relancer" or E["methode"] == "des"]
+
+    def jauge(total, role):
+        n = max(0, min(17, total - 3))
+        return m(role) + "━" * n + m("f") + "─" * (17 - n)
+
+    def rangee_carac(k, choisi):
+        W = ui.largeur_utile()
+        r, rd = ("S", "z") if choisi else ("t", "d")
+        base = E["valeurs"][k] if not etat["faux"] else etat["faux"][k]
+        bonus = combis[E["bonus"]].get(k, 0)
+        total = base + bonus
+        etoile = m("S" if choisi else "a") + "★" if k in C["principale"] else " "
+        fl = (m(r) + "◀", m(r) + "▶") if choisi else (" ", " ")
+        s = (m(r) + (" ▶ " if choisi else "   ") + etoile + m(r) + " " + k + "   " + fl[0]
+             + m(r) + "%2d" % base + fl[1] + "  " + m(rd) + "%-2s" % ("+%d" % bonus if bonus
+                                                                     else "")
+             + m(r) + "    %2d    " % total + m("S" if choisi else "a")
+             + "%-3s" % R.signe(R.mod(total)) + " ")
+        s += jauge(total, "S" if choisi else "a")
+        return s + m(r) + " " * max(0, W - ui.largeur(s))
+
+    def rangee_champ(label, valeur, choisi):
+        W = ui.largeur_utile()
+        r = "S" if choisi else "t"
+        fl = m("S" if choisi else "f")
+        droite = fl + "◀ " + m("S" if choisi else "a") + valeur + " " + fl + "▶ "
+        gauche = m(r) + (" ▶ " if choisi else "   ") + label
+        return gauche + m(r) + " " * max(1, W - ui.largeur(gauche) - ui.largeur(droite)) + droite
+
+    def apercu(rang):
+        if rang == "methode":
+            textes = {
+                "standard": "Les valeurs 15, 14, 13, 12, 10 et 8, déjà placées au mieux pour "
+                            "votre classe. Sur une caractéristique, ◀ ▶ échange les valeurs.",
+                "points": "27 points à dépenser ; chaque valeur va de 8 à 15 (13 coûte 5, 14 "
+                          "coûte 7, 15 coûte 9). Sur une caractéristique, ◀ ▶ retire ou "
+                          "ajoute un point.",
+                "des": "Six jets de 4d6 dont on garde les trois meilleurs dés, rangés pour "
+                       "votre classe. ◀ ▶ échange les valeurs."}
+            return ("MÉTHODE", m("t") + textes[E["methode"]])
+        if rang == "bonus":
+            return ("BONUS D'HISTORIQUE", m("t") + "Votre historique (%s) augmente %s : +2 et "
+                    "+1, ou +1 aux trois." % (E["historique"], et_liste(H["carac"])))
+        if rang == "relancer":
+            return ("RELANCER", m("t") + "Relance les six jets de 4d6 et range les résultats.")
+        if rang == "continuer":
+            v = R.caracs_finales(E)
+            texte = "   ".join(m("d") + k + " " + m("b") + "%d" % v[k] + m("a") + " %s" % R.signe(
+                R.mod(v[k])) for k in R.CARAC[:3])
+            texte += "\n" + "   ".join(m("d") + k + " " + m("b") + "%d" % v[k] + m("a") + " %s"
+                                       % R.signe(R.mod(v[k])) for k in R.CARAC[3:])
+            if E["methode"] == "points":
+                reste = 27 - R.cout_points(E["valeurs"])
+                texte += "\n\n" + m("a" if reste == 0 else "r") + "Points restants : %d" % reste
+            return ("RÉSULTAT", texte)
+        texte = m("t") + R.DESC_CARAC[rang]
+        if rang in C["principale"]:
+            texte += "\n" + m("a") + "★ " + m("b") + "Caractéristique principale du %s." % E[
+                "classe"].lower()
+        if E["methode"] == "des" and E.get("tirage"):
+            des = dict(E["tirage"]).get(E["valeurs"][rang])
+            if des:
+                garde = sorted(des, reverse=True)
+                texte += "\n\n" + m("d") + "Dés : " + m("b") + " ".join(str(x) for x in garde[:3]) \
+                    + m("x") + "  (" + str(garde[3]) + ")"
+        return (R.NOMS_CARAC[rang].upper(), texte)
+
+    def ecran(flash=False):
+        W = ui.largeur_utile()
+        haut = ui.entete(TITRE + " · CARACTÉRISTIQUES", et)
+        haut += ui.envelopper(intro("Vos six caractéristiques. Les valeurs proposées suivent les "
+                                    "conseils pour votre classe."), W) + [""]
+        corps = []
+        rang = visibles()[pos[0]] if pos[0] < len(visibles()) else "continuer"
+        corps.append(rangee_champ("Méthode", dict(METHODES)[E["methode"]], rang == "methode"))
+        corps.append(rangee_champ("Bonus " + E["historique"], R.texte_bonus(combis[E["bonus"]]),
+                                  rang == "bonus"))
+        corps.append(m("d") + "            base bonus total mod")
+        for k in R.CARAC:
+            corps.append(rangee_carac(k, rang == k))
+        if E["methode"] == "points":
+            reste = 27 - R.cout_points(E["valeurs"])
+            corps.append(m("d") + "           Points restants : " + m("A" if reste == 0 else "r")
+                         + "%d" % reste)
+        elif E["methode"] == "des":
+            corps.append(ui._rangee("Relancer les dés", "", rang == "relancer", flash))
         else:
-            valeurs = sorted((sum(sorted(random.randint(1, 6) for _ in range(4))[1:])
-                              for _ in range(6)), reverse=True)
-        car, libres = {}, list(CAR)
-        for v in valeurs:
-            k = pick("Ou placer le %d ?\nFOR force, DEX adresse,\nCON endurance, INT savoir,\nSAG instinct, CHA presence" % v, libres)
-            car[k] = v
-            libres.remove(k)
-    a, b, d = bonus_possibles
-    repartitions = [{x: 2, y: 1} for x in bonus_possibles for y in bonus_possibles if x != y]
-    repartitions.append({a: 1, b: 1, d: 1})
-    textes = [", ".join("%s +%d" % (k, v) for k, v in r.items()) for r in repartitions]
+            corps.append("")
+        if rang == "continuer":
+            corps.append(ui._rangee("Continuer", "", True, flash))
+        else:
+            corps.append(m("A") + "   Continuer ▶")
+        a = apercu(rang)
+        rows = ui.taille()[1]
+        hb = rows - len(haut) - len(corps) - 2
+        if hb >= 3:
+            corps += [""] + ui.boite(a[0], a[1], min(hb, len(ui.envelopper(a[1], W - 4)) + 2))
+        aide = etat["message"] or ui.pied(("↑↓", "ligne"), ("◀▶", "modifier"),
+                                          ("Entrée", "valider"), ("Échap", "retour"))
+        return ui._composer(haut, corps, aide)
+
+    def lancer_des():
+        tirages = [R.lancer_4d6() for _ in range(6)]
+        if ui.OPTIONS.get("effets"):
+            for i in range(9):
+                etat["faux"] = {k: random.randint(3, 18) for k in R.CARAC}
+                ui.peindre(ecran())
+                time.sleep(0.05)
+            etat["faux"] = None
+        valeurs = sorted((t for _, t in tirages), reverse=True)
+        E["valeurs"] = ranger(E["classe"], valeurs)
+        E["tirage"] = [(t, des) for des, t in tirages]
+        ui.vider()
+
+    def echanger(k, sens):
+        v = E["valeurs"][k]
+        autres = sorted(set(x for c, x in E["valeurs"].items() if c != k))
+        cible = [x for x in autres if (x > v if sens > 0 else x < v)]
+        if not cible:
+            return
+        valeur = cible[0] if sens > 0 else cible[-1]
+        autre = next(c for c in R.CARAC if c != k and E["valeurs"][c] == valeur)
+        E["valeurs"][k], E["valeurs"][autre] = valeur, v
+        E["perso"] = True
+
     while True:
-        i = ui.choisir("Bonus de l'historique %s :" % historique, textes, anime=False)
-        if valider(ui, "Ajouter " + textes[i] + " a vos caracteristiques."):
-            break
-    for k, v in repartitions[i].items():
-        car[k] += v
+        lignes = ecran()
+        if etat["premier"]:
+            ui.transition(lignes)
+            etat["premier"] = False
+        else:
+            ui.peindre(lignes)
+        etat["message"] = None
+        k = ui.touche()
+        liste = visibles()
+        pos[0] = min(pos[0], len(liste) - 1)
+        rang = liste[pos[0]]
+        if k in ui.HAUT:
+            pos[0] = (pos[0] - 1) % len(liste)
+        elif k in ui.BAS:
+            pos[0] = (pos[0] + 1) % len(liste)
+        elif k in ui.RETOUR:
+            return RETOUR
+        elif k in ui.GAUCHE or k in ui.DROITE or (k == "espace" and rang in ("methode", "bonus")):
+            sens = -1 if k in ui.GAUCHE else 1
+            if rang == "methode":
+                cles = [c for c, _ in METHODES]
+                E["methode"] = cles[(cles.index(E["methode"]) + sens) % len(cles)]
+                E["valeurs"] = dict(C["tableau"])
+                E["perso"] = E["methode"] != "standard"
+                E["valeurs_classe"] = E["classe"]
+                if E["methode"] == "des":
+                    lancer_des()
+            elif rang == "bonus":
+                E["bonus"] = (E["bonus"] + sens) % len(combis)
+            elif rang in R.CARAC:
+                if E["methode"] == "points":
+                    v = E["valeurs"][rang] + sens
+                    essai = dict(E["valeurs"])
+                    essai[rang] = v
+                    if 8 <= v <= 15 and R.cout_points(essai) <= 27:
+                        E["valeurs"][rang] = v
+                    elif v > 15:
+                        etat["message"] = m("d") + "15 est le maximum à l'achat."
+                    elif v >= 8:
+                        etat["message"] = m("r") + "Plus assez de points."
+                else:
+                    echanger(rang, sens)
+            elif rang == "relancer" and sens > 0:
+                lancer_des()
+            elif rang == "continuer" and sens > 0:
+                ui._eclair(ecran(True))
+                return SUIVANT
+        elif k == "entree":
+            if rang == "relancer":
+                lancer_des()
+            else:
+                pos[0] = len(visibles()) - 1
+                ui._eclair(ecran(True))
+                return SUIVANT
 
-    competences = list(comp_hist)
 
-    def apprendre(liste, combien, titre):
-        for i in range(combien):
-            reste = [x for x in liste if x not in competences]
-            if not reste:
-                return
-            competences.append(pick("%s (%d/%d)" % (titre, i + 1, combien), reste))
+def etape_nom(E, et):
+    def apercu(nom):
+        V = R.valides(E)
+        sous = (" (%s)" % V["heritage"]) if V.get("heritage") else ""
+        return ("VOTRE HÉROS", m("b") + nom + "\n" + m("t") + "%s %s%s · %s" % (
+            E["classe"], E["espece"], sous, E["historique"]) + "\n" + m("d") + E.get(
+            "alignement", ""))
+    nom = ui.saisir(TITRE + " · NOM", "Comment s'appelle votre héros ?", E.get("nom", ""),
+                    R.NOMS.get(E["espece"], ["Aldric"]), etape=et, apercu=apercu)
+    if nom is None:
+        return RETOUR
+    E["nom"] = "".join(c for c in nom if c.isprintable() and c != ui.M).strip()[:22] or "Aldric"
+    return SUIVANT
 
-    apprendre(c["comps"], c["nb"], "5/6  Competence de classe")
-    if espece == "Elfe":
-        apprendre(["Perspicacite", "Perception", "Survie"], 1, "Sens aiguises")
-    if espece == "Humain":
-        apprendre(list(COMPETENCES), 1, "Competence humaine")
-        details.append("Don humain : " + pick("Don d'origine supplementaire :", [
-            "Vigilant", "Agresseur sauvage", "Doue", "Initie a la magie (druide)"]))
-    style = None
-    if classe == "Guerrier":
-        style = pick("Style de combat :", [
-            "Archerie", "Defense", "Armes a deux mains", "Deux armes"])
-        details.append("Style : " + style)
-    if classe == "Clerc":
-        details.append("Ordre divin : " + pick("Ordre divin :", ["Protecteur", "Thaumaturge"]))
-    if classe == "Druide":
-        details.append("Ordre primitif : " + pick("Ordre primitif :", ["Mage", "Gardien"]))
 
-    def materiel(texte):
-        if "{instrument}" in texte:
-            texte = texte.replace("{instrument}", pick("Votre instrument :", INSTRUMENTS))
-        if "{jeu}" in texte:
-            texte = texte.replace("{jeu}", pick("Votre jeu :", JEUX))
-        if "{outil}" in texte:
-            texte = texte.replace("{outil}", pick("Votre outil ou instrument :",
-                                                  OUTILS + INSTRUMENTS))
-        return [x for x in texte.split(", ") if x]
+# ------------------------------------------------------------------ fiche
 
-    lots = list(c["equip"].items())
-    textes = ["%s : %s%d po" % (k, t.split(",")[0] + "... + " if t else "", po)
-              for k, (t, po) in lots]
+def texte_fiche(E, vie=None, sac=None, po=None):
+    """Fiche complète, en texte balisé pour ui.lire."""
+    E = R.valides(E)
+    P = R.calculer(E)
+    C = R.CLASSES[E["classe"]]
+    W = ui.largeur_utile() - 2
+    sac = P["sac"] if sac is None else sac
+    po = P["po"] if po is None else po
+    vie = P["pv"] if vie is None else vie
+    L = []
+
+    def titre(t):
+        L.extend(["", m("A") + t, m("f") + "─" * W])
+
+    sous = (" (%s)" % E["heritage"]) if E.get("heritage") else ""
+    L.append(m("b") + E.get("nom", "?").upper() + m("d") + "  ·  %s niveau 1" % E["classe"])
+    L.append(m("t") + "%s%s · %s · %s · Taille %s" % (
+        E["espece"], sous, E["historique"], E.get("alignement", "Neutre"), P["taille"]))
+    titre("COMBAT")
+    L.append(kv("Points de vie", "%d / %d" % (vie, P["pv"]), "b") + "     "
+             + kv("CA", "%d" % P["ca"], "b") + m("d") + " (%s)" % P["source_ca"])
+    L.append(kv("Initiative", R.signe(P["init"])) + "     " + kv("Vitesse", R.metres(P[
+        "vitesse"])) + "     " + kv("Maîtrise", "+%d" % R.MAITRISE))
+    L.append(kv("Dé de vie", "d%d" % C["de"]) + "     " + kv("Perception passive", "%d" % P[
+        "perception"]) + (("     " + kv("Vision", "%d m" % P["vision"])) if P["vision"] else ""))
+    titre("CARACTÉRISTIQUES")
+    L.append(m("d") + "            valeur  mod   sauvegarde")
+    for k in R.CARAC:
+        maitre = k in P["sauvegardes"]
+        js = P["mods"][k] + (R.MAITRISE if maitre else 0)
+        L.append(m("t") + "  %-12s" % R.NOMS_CARAC[k] + m("b") + "%3d" % P["car"][k]
+                 + m("a") + "   %-4s" % R.signe(P["mods"][k]) + "  "
+                 + (m("a") + "● " if maitre else m("f") + "○ ") + m("t") + R.signe(js))
+    titre("COMPÉTENCES")
+    for nom, k, _ in R.COMPETENCES:
+        if nom in P["expertise"]:
+            marque = m("A") + "◆ "
+        elif nom in P["comps"]:
+            marque = m("a") + "● "
+        else:
+            marque = m("f") + "○ "
+        role = "b" if nom in P["comps"] else "d"
+        L.append("  " + marque + m(role) + "%-16s" % nom + m("d") + "%-4s" % k + m(role)
+                 + R.signe(P["bonus_comp"][nom]))
+    L.append(m("d") + "  ● maîtrisée   ◆ expertise")
+    titre("ATTAQUES")
+    for nom, toucher, degats, type_, botte in P["attaques"]:
+        L.append(m("b") + "  " + nom + m("a") + "  " + R.signe(toucher) + m("d") + " pour toucher")
+        L.append(m("t") + "    " + degats + " " + type_ + ((m("d") + " · botte " + m("a") + botte)
+                                                         if botte else ""))
+    if P["magie"] or P["autres_sorts"]:
+        titre("SORTS")
+        mg = P["magie"]
+        if mg:
+            L.append(kv(R.NOMS_CARAC[mg["carac"]], "DD %d · attaque %s" % (
+                mg["dd"], R.signe(mg["attaque"])), "b") + m("d") + " · %d emplacement%s de niv. 1"
+                % (mg["emplacements"], "s" if mg["emplacements"] > 1 else ""))
+            if mg["tours"]:
+                L.append(kv("Tours de magie", ", ".join(mg["tours"])))
+            if mg["grimoire"]:
+                L.append(kv("Grimoire", ", ".join(mg["grimoire"])))
+            if mg["sorts"]:
+                L.append(kv("Sorts préparés", ", ".join(mg["sorts"])))
+        for titre_s, k, sorts in P["autres_sorts"]:
+            if sorts:
+                L.append(kv("%s (%s)" % (titre_s, k), ", ".join(sorts)))
+    titre("APTITUDES DE CLASSE")
+    L += [puce(n, d) for n, d in P["aptitudes"]]
+    titre("TRAITS D'ESPÈCE")
+    L += [puce(n, d) for n, d in P["traits"]]
+    titre("DONS")
+    for d in P["dons"]:
+        base = d.split(" (")[0]
+        L.append(puce(d, R.DONS.get(base) or R.STYLES.get(base, "")))
+    if E.get("bottes"):
+        titre("BOTTES D'ARME")
+        for a in E["bottes"]:
+            L.append(puce(a + " : " + R.ARMES[a]["botte"], R.BOTTES[R.ARMES[a]["botte"]]))
+    titre("MAÎTRISES")
+    L.append(kv("Armures", armures_txt(R.armures_maitrisees(E))))
+    L.append(kv("Armes", C["armes"] + (" et de guerre" if E.get("ordre") in (
+        "Protecteur", "Gardien") else "")))
+    L.append(kv("Outils", et_liste(P["outils"])))
+    L.append(kv("Langues", et_liste(P["langues"])))
+    titre("ÉQUIPEMENT")
+    L += [m("a") + "▸ " + m("t") + o for o in sac]
+    L.append(m("A") + "%d pièces d'or" % po)
+    L += ["", m("d") + "Règles : SRD 5.2.1, Wizards of the Coast LLC, licence CC BY 4.0."]
+    return "\n".join(L)
+
+
+def carte(E, compacte=False):
+    """Le résumé du héros affiché au récapitulatif."""
+    E = R.valides(E)
+    P = R.calculer(E)
+    sous = (" (%s)" % E["heritage"]) if E.get("heritage") else ""
+    lignes = [m("d") + "%s %s%s · %s · %s" % (E["classe"], E["espece"], sous, E["historique"],
+                                            E.get("alignement", "")), ""]
+    lignes.append(kv("PV", "%d" % P["pv"], "b") + "   " + kv("CA", "%d" % P["ca"], "b") + "   "
+                  + kv("Init", R.signe(P["init"]), "b") + "   "
+                  + kv("Vitesse", R.metres(P["vitesse"]), "b"))
+    lignes.append("")
+    for groupe in (R.CARAC[:3], R.CARAC[3:]):
+        lignes.append("   ".join(m("d") + k + " " + m("b") + "%2d" % P["car"][k] + " " + m("a")
+                                 + "%-3s" % R.signe(P["mods"][k]) for k in groupe))
+    if not compacte:
+        lignes += ["", kv("Compétences", ", ".join(P["comps"]))]
+        armes = [a[0] for a in P["attaques"] if a[0] != "Mains nues"]
+        if armes:
+            lignes.append(kv("Armes", ", ".join(armes)))
+    return ui.boite(E.get("nom", "?").upper(), "\n".join(lignes))
+
+
+# ------------------------------------------------------------------ assistant
+
+
+def toujours(E):
+    return True
+
+
+ETAPES = [
+    # nom, titre, active, complète, lancer
+    ("classe", "Classe", toujours, lambda E: E.get("classe") in R.CLASSES,
+     etape_liste("Classe", "classe", list(R.CLASSES), opt_classe,
+                 "Votre classe définit vos talents, votre façon de combattre et votre magie.")),
+    ("historique", "Historique", toujours, lambda E: E.get("historique") in R.HISTORIQUES,
+     etape_liste("Historique", "historique", list(R.HISTORIQUES), opt_historique,
+                 "Votre passé : il donne un bonus de caractéristiques, un don, deux "
+                 "compétences et de l'équipement.")),
+    ("espece", "Espèce", toujours, lambda E: E.get("espece") in R.ESPECES,
+     etape_liste("Espèce", "espece", list(R.ESPECES), opt_espece,
+                 "Votre peuple d'origine et ses traits.")),
+    ("heritage", "Héritage", lambda E: bool(R.ESPECES[E["espece"]]["sous"]),
+     lambda E: E.get("heritage") in R.ESPECES[E["espece"]]["sous"],
+     etape_liste(lambda E: R.ESPECES[E["espece"]]["titre_sous"], "heritage",
+                 lambda E: list(R.ESPECES[E["espece"]]["sous"]), opt_heritage,
+                 lambda E: "Ce que votre lignée vous a transmis.")),
+    ("details", "Détails", lambda E: R.ESPECES[E["espece"]]["taille"] == "M ou P"
+     or R.ESPECES[E["espece"]]["carac_sorts"], lambda E: E.get("details_espece") == E["espece"],
+     etape_details),
+    ("don", "Don d'origine", lambda E: E["espece"] == "Humain",
+     lambda E: E.get("don_humain") in dons_humain(E),
+     etape_liste("Don d'origine", "don_humain", dons_humain, opt_don,
+                 "Polyvalent : en tant qu'humain, vous choisissez un don d'origine en plus.")),
+    ("carac", "Caractéristiques", toujours,
+     lambda E: bool(E.get("valeurs")) and E.get("bonus_hist") == E["historique"] and (
+         E.get("methode") != "standard" or E.get("perso") or E.get("valeurs_classe") == E[
+             "classe"]), etape_carac),
+    ("competences", "Compétences", toujours, complet_groupes(groupes_competences),
+     etape_groupes(groupes_competences, "Compétences",
+                   "Celles de votre historique sont déjà acquises. Entrée coche ou décoche.")),
+    ("outils", "Outils et langues", toujours, complet_groupes(groupes_outils),
+     etape_groupes(groupes_outils, "Outils et langues",
+                   "Vous parlez déjà le Commun.")),
+    ("aptitude", "Aptitude", lambda E: E["classe"] in ("Guerrier", "Clerc", "Druide",
+                                                         "Occultiste"),
+     lambda E: E.get(cle_aptitude(E)) in noms_aptitude(E), etape_aptitude),
+    ("equipement", "Équipement", toujours, lambda E: E.get("equipement_classe") == E["classe"],
+     etape_equipement),
+    ("expertise", "Expertise", lambda E: E["classe"] == "Roublard",
+     complet_groupes(groupes_expertise),
+     etape_groupes(groupes_expertise, "Expertise",
+                   "Votre bonus de maîtrise est doublé dans deux de vos compétences.")),
+    ("bottes", "Bottes d'arme", lambda E: R.CLASSES[E["classe"]]["bottes"] > 0,
+     lambda E: E.get("bottes") is not None and complet_groupes(groupes_bottes)(E),
+     etape_groupes(groupes_bottes, "Bottes d'arme",
+                   lambda E: "Vous savez tirer le meilleur de %d armes : leur botte s'ajoute à "
+                             "vos attaques." % R.CLASSES[E["classe"]]["bottes"])),
+    ("sorts", "Sorts", lambda E: bool(R.CLASSES[E["classe"]]["sorts"]),
+     complet_groupes(groupes_sorts),
+     etape_groupes(groupes_sorts, "Sorts",
+                   lambda E: "Magie de %s, avec %s. Entrée coche ou décoche." % (
+                       E["classe"].lower(), R.NOMS_CARAC[R.CLASSES[E["classe"]]["sorts"]]))),
+    ("prepares", "Sorts préparés", lambda E: E["classe"] == "Magicien",
+     complet_groupes(groupes_prepares),
+     etape_groupes(groupes_prepares, "Sorts préparés",
+                   "Quatre sorts de votre grimoire, prêts à être lancés.")),
+    ("codex", "Codex des ombres", lambda E: E.get("manifestation") == "Pacte du grimoire"
+     and E["classe"] == "Occultiste", complet_groupes(groupes_codex),
+     etape_groupes(groupes_codex, "Codex des ombres",
+                   "Trois tours de magie et deux rituels, de n'importe quelle liste.")),
+    ("initie", "Initié à la magie", lambda E: bool(R.initiations(E)),
+     complet_groupes(groupes_initie),
+     etape_groupes(groupes_initie, "Initié à la magie",
+                   "Les sorts de votre don. Le sort de niveau 1 se lance une fois gratuitement "
+                   "par repos long.")),
+    ("alignement", "Alignement", toujours, lambda E: bool(E.get("alignement")),
+     etape_liste("Alignement", "alignement", [a[0] for a in R.ALIGNEMENTS], opt_alignement,
+                 "Les grandes lignes de la morale de votre héros.")),
+    ("nom", "Nom", toujours, lambda E: bool(E.get("nom")), etape_nom),
+    ("recap", "Récapitulatif", toujours, lambda E: False, None),
+]
+
+
+def resume_etape(nom, E):
+    """Valeur actuelle d'une étape, pour la liste « Modifier »."""
+    E = R.valides(E)
+    if nom in ("classe", "historique", "espece", "heritage", "alignement", "nom"):
+        return E.get({"espece": "espece"}.get(nom, nom), "")
+    if nom == "details":
+        return R.NOMS_CARAC.get(E.get("carac_espece"), "") or E.get("taille", "")
+    if nom == "don":
+        return E.get("don_humain", "")
+    if nom == "aptitude":
+        return E.get(cle_aptitude(E), "")
+    if nom == "carac":
+        v = R.caracs_finales(E)
+        return " ".join("%d" % v[k] for k in R.CARAC)
+    if nom == "equipement":
+        return "lots %s et %s" % (E.get("lot_classe", "A"), E.get("lot_historique", "A"))
+    if nom == "competences":
+        return "%d maîtrisées" % len(R.comps_maitrisees(E))
+    if nom == "outils":
+        n = 1 + len(E.get("langues", []))
+        return "%d langue%s" % (n, "s" if n > 1 else "")
+    if nom == "expertise":
+        return ", ".join(E.get("expertise", []))
+    if nom == "bottes":
+        return "%d armes" % len(E.get("bottes") or [])
+    if nom == "sorts":
+        if E["classe"] == "Magicien":
+            return "%d tours, %d au grimoire" % (len(E.get("tours", [])), len(E.get("grimoire", [])))
+        return "%d tours, %d sorts" % (len(E.get("tours", [])), len(E.get("sorts", [])))
+    if nom == "prepares":
+        return "%d préparés" % len(E.get("sorts", []))
+    if nom == "codex":
+        return "%d sorts" % (len(E.get("codex_tours", [])) + len(E.get("codex_rituels", [])))
+    if nom == "initie":
+        return ", ".join("%s (%s)" % (liste, E.get(cle + "_carac", "")) for cle, liste in
+                         R.initiations(E))
+    return ""
+
+
+def recapitulatif(E, et, info):
+    rows = ui.taille()[1]
+    lignes_carte = carte(E, compacte=rows < 27)
+    petit = rows < 24  # petit écran : la carte passe avant les aperçus
+    avertissement = ""
+    if info.get("remplace"):
+        avertissement = "\n" + m("r") + "Remplacera la partie de %s." % info["remplace"]
+    opts = [
+        Option("Commencer l'aventure", "emplacement %d" % info["emplacement"], apercu=(
+            "C'EST PARTI", m("t") + "Votre héros est enregistré et l'aventure commence."
+            + avertissement)),
+        Option("Fiche complète", "", apercu=("FICHE", m("t") + "Toutes les valeurs : "
+                                             "compétences, attaques, sorts, aptitudes...")),
+        Option("Modifier un choix", "", apercu=("MODIFIER", m("t") + "Revenez à une étape : vos "
+                                                "autres choix sont conservés.")),
+        Option("Abandonner", "", apercu=("ABANDONNER", m("t") + "Retour au menu principal ; ce "
+                                         "héros ne sera pas enregistré.")),
+    ]
+    if petit:
+        for o in opts:
+            o.apercu = None
+    defaut = 0
     while True:
-        i = ui.choisir("6/6  Equipement de classe", textes, anime=False)
-        t, or_lot = lots[i][1]
-        if valider(ui, "LOT %s\n\n%s%d po" % (lots[i][0], t + ", " if t else "", or_lot)):
-            break
-    texte_classe, po = lots[i][1]
-    sac = materiel(texte_classe)
+        i = ui.choisir(TITRE + " · RÉCAPITULATIF", opts, etape=et, defaut=defaut,
+                       intro="\n".join(lignes_carte))
+        if i is None:
+            return RETOUR
+        defaut = i
+        if i == 0:
+            return FINI
+        if i == 1:
+            ui.lire("FICHE · " + E.get("nom", "").upper(), texte_fiche(E))
+        elif i == 2:
+            actives = [e for e in ETAPES if e[2](E) and e[0] != "recap"]
+            choix = [Option(e[1], ui.couper(resume_etape(e[0], E), 24)) for e in actives]
+            j = ui.choisir(TITRE + " · MODIFIER", choix, etape=et,
+                           intro=intro("Choisissez l'étape à revoir."))
+            if j is not None:
+                return ("aller", actives[j][0])
+        else:
+            return ABANDON
+
+
+def etapes_actives(E):
+    if not all(E.get(c) for c in ("classe", "historique", "espece")):
+        return ETAPES[:3]
+    return [e for e in ETAPES if e[2](E)]
+
+
+def creer(info):
+    """Lance l'assistant. info = {"emplacement": n, "remplace": nom ou None}.
+    Renvoie les choix (dict) ou None si le joueur revient au menu."""
+    E = {}
+    courant, retouche = "classe", False
     while True:
-        lot = ui.choisir("Equipement d'historique", ["Lot A (objets)", "Lot B (50 po)"],
-                         anime=False)
-        texte = "%s, %d po" % (objets_hist, or_hist) if lot == 0 else "50 pieces d'or"
-        if valider(ui, "LOT %s\n\n%s" % ("AB"[lot], texte)):
-            break
-    if lot == 0:
-        sac += materiel(objets_hist)
-        po += or_hist
-    else:
-        po += 50
+        actives = etapes_actives(E)
+        noms = [e[0] for e in actives]
+        if courant not in noms:
+            courant = noms[-1]
+        k = noms.index(courant)
+        nom, _, _, _, lancer = actives[k]
+        if len(actives) > 3:
+            total = len(actives)
+        else:  # estimation tant que l'espèce n'est pas choisie
+            provisoire = dict(E, espece="Elfe")
+            provisoire.setdefault("classe", "Guerrier")
+            provisoire.setdefault("historique", "Acolyte")
+            total = len(etapes_actives(provisoire))
+        et = (k + 1, max(total, k + 1))
+        if nom == "recap":
+            r = recapitulatif(E, et, info)
+        else:
+            r = lancer(E, et)
+        if r == RETOUR:
+            if k == 0:
+                return None
+            courant = noms[k - 1]
+            continue
+        if r == FINI:
+            return E
+        if r == ABANDON:
+            return None
+        if isinstance(r, tuple):
+            courant, retouche = r[1], True
+            continue
+        actives = etapes_actives(E)
+        noms = [e[0] for e in actives]
+        k = noms.index(nom) if nom in noms else 0
+        suite = actives[k + 1:]
+        if retouche:
+            prochaine = next((e for e in suite if not e[3](E)), None)
+            courant = prochaine[0] if prochaine else "recap"
+            retouche = courant != "recap"
+        else:
+            courant = suite[0][0] if suite else "recap"
 
-    pv = c["de"] + mod(car["CON"]) + (1 if espece == "Nain" else 0)
-    incantation = mod(car[c["sorts"] or "INT"])
-    base = {
-        "force": mod(car["FOR"]) + (2 if "Athletisme" in competences else 0),
-        "ruse": mod(car["DEX"]) + (2 if {"Discretion", "Escamotage"} & set(competences) else 0),
-        "magie": incantation + (2 if c["sorts"] or "Arcanes" in competences else 0),
-    }
-    return {"nom": nom, "classe": classe, "espece": espece, "historique": historique,
-            "car": car, "competences": competences, "don": don, "vitesse": vitesse,
-            "traits": [c["traits"], traits_espece] + details, "base": base,
-            "pvmax": pv, "vie": pv, "ca": classe_armure(classe, car, sac, style),
-            "po": po, "sac": sac + ["Potion"], "recus": [], "scene": "debut"}
 
-
-def fiche(p):
-    """Texte de la fiche de personnage."""
-    lignes = ["%s, %s %s (%s)" % (p["nom"], p["classe"], p["espece"], p["historique"]),
-              "PV %d  CA %d  Vitesse %s m  Maitrise +2" % (p["pvmax"], p["ca"], p["vitesse"])]
-    lignes.append("  ".join("%s %d (%+d)" % (k, p["car"][k], mod(p["car"][k])) for k in CAR[:3]))
-    lignes.append("  ".join("%s %d (%+d)" % (k, p["car"][k], mod(p["car"][k])) for k in CAR[3:]))
-    lignes.append("Competences : " + ", ".join(p["competences"]))
-    lignes.append("Don : " + p["don"])
-    lignes.append("Traits : " + ", ".join(p["traits"]))
-    return "\n".join(lignes)
+def finaliser(E):
+    """La partie enregistrée : choix bruts + valeurs utiles au jeu."""
+    E = R.valides(normaliser(dict(E)))
+    P = R.calculer(E)
+    return {"version": 2, "nom": E["nom"], "classe": E["classe"], "espece": E["espece"],
+            "historique": E["historique"], "alignement": E.get("alignement"),
+            "pvmax": P["pv"], "vie": P["pv"], "ca": P["ca"], "po": P["po"],
+            "sac": list(P["sac"]), "car": P["car"], "competences": P["comps"],
+            "base": P["jeu"], "choix": E, "scene": "debut", "recus": []}
