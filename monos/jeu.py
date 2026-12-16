@@ -85,6 +85,8 @@ def sauver(n, p):
 def completer(p):
     """Ajoute aux anciennes sauvegardes les champs qui leur manquent."""
     ancien = ANCIENNES.get(p["classe"], ANCIENNES["Guerrier"])
+    if "base" in p and p.get("version") != 2:
+        p.setdefault("potion_offerte", True)  # la version précédente l'offrait déjà
     p.setdefault("base", {k: ancien[k] for k in ("force", "ruse", "magie")})
     p.setdefault("pvmax", ancien["vie"])
     p.setdefault("sac", [])
