@@ -1,0 +1,10 @@
+Atelier des vues à la première personne (pixel art) de La Tour de Cendre.
+
+Ces scripts tournent sur un ordinateur, pas sur l'iPhone : ils calculent les images
+(perspective, textures, lumière des torches) et les enregistrent toutes faites.
+
+  python3 construire_demo.py   ->  ../demo/vue_demo.py (démo autonome, images incluses)
+
+peintre.py     moteur de peinture (caméra, murs, galeries de roche, lumières, sprites)
+scenes_vue.py  les décors de la démo
+vue_ansi.py    conversion en caractères ▀ colorés (16 millions ou 256 couleurs)
