@@ -1,0 +1,57 @@
+# Aventures prévues, pas encore adaptées : niveau | titre | auteur | licence | résumé
+# Sources : One Page Dungeon Contest 2009 (CC BY-SA 2.5) et 2013 (CC BY-SA 3.0),
+# https://www.dungeoncontest.com/ ; créations originales sous CC BY-SA 4.0.
+3 | Le Tombeau de Dûrahn Chêne-Écu | Dyson Logos (One Page Dungeon Contest 2009, meilleure partie d'initiation) | CC BY-SA 2.5 | Le crâne d'un seigneur de guerre nain, une tombe pillée par des voleurs, et un mort qui ne repose pas.
+3 | Seuls les acrobates | Andrew et Heleen Durston (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Une poursuite sur les toits, gardes et foule aux trousses.
+3 | La Source maudite | S. J. Harris (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Un prêtre cruel asservit les hommes-lézards grâce à l'eau d'une source magique.
+4 | Les Secrets de la Vieille Ville | Simon Bull (One Page Dungeon Contest 2009, meilleur donjon) | CC BY-SA 2.5 | Sous la ville, des égouts oubliés où s'affrontent voleurs, gobelins et un ogre.
+4 | La Troisième Nuit | Roger SG Sorolla (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Trois nuits pour protéger un pénitent que des diables veulent tenter ou briser.
+4 | Le Repaire du Mage misanthrope | Sean Wills (One Page Dungeon Contest 2009, meilleur usage des tables) | CC BY-SA 2.5 | La fille d'un marchand, enlevée par des bandits, retenue dans une montagne.
+5 | La Crypte de l'Archimage fou | Adam Thornton (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Une crypte inondée, un temple de l'eau, un dieu-crapaud et un nécromancien.
+5 | Le Sanctuaire de l'Aube | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Le sanctuaire caché d'un ordre disparu, envahi par des monstres.
+5 | Un vigneron effroyable | Chgowiz (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Une momie dirige une fabrique de momies au fond d'une mine.
+6 | La Citadelle de la Main tranchée | Rob S (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Une citadelle naine tombée aux mains des orques, des myconides et d'un démon.
+6 | Les Profondeurs de Vareh'gra | Gary McCammon (One Page Dungeon Contest 2009, prix de l'humour) | CC BY-SA 2.5 | Un donjon absurde de pièges et de tours de passe-passe.
+6 | Le Temple mythique des Ténèbres | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Un labyrinthe bâti par les prêtres d'une déesse maléfique.
+7 | Le Repaire d'Ostanzibal Yent | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Un elfe noir a bâti un donjon piégé pour se divertir des sauveteurs.
+7 | Parmi les morts noyés | Daniel O'Donnell (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Plonger dans le temple englouti du Roi Mort pour en remonter le trésor.
+7 | L'Assaut du kraken | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Un navire marchand attaqué par des sahuagins et un kraken dressé.
+8 | La Cour du Roi sans hommes | Misha Favorov (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Un dieu mineur change les villageois en hommes-bêtes grâce à un vin maudit.
+8 | Le Sorcier des bois mijote quelque chose | Matthew W. Schmeer (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Gnomes, bandits et démons autour de l'antre d'un sorcier fou.
+8 | Le Sanctuaire des goules | Joshua Macy (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Le sanctuaire d'un dieu interdit, envahi par une cour de goules.
+9 | Les Parapets de Pierrefriable | Gus L. (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Une tranchée laissée par la guerre d'une liche et d'un sorcier, pleine de trésors et de morts.
+9 | La Maison de poupée du géant | Jens Thuresson (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Un géant pétrifie les voyageurs et les range dans sa maison de poupée.
+9 | Les Salles du Mage fou | Justin Alexander (One Page Dungeon Contest 2009, prix de la géométrie) | CC BY-SA 2.5 | Le sanctuaire d'un mage, où l'espace se replie sur lui-même.
+10 | Le Cri du Dieu-des-tombes | Heron Prior (One Page Dungeon Contest 2009, meilleur donjon « nouvelle école ») | CC BY-SA 2.5 | Libérer l'esprit d'un dieu en brisant un rituel et son gardien.
+10 | Le Tombeau de la Mariée impie | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Le tombeau d'une mariée tuée le jour de ses noces, hanté par sa colère.
+10 | La Citadelle des Diables de poussière | John M. Stater (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Un raid dans la citadelle du seigneur des tempêtes de sable.
+11 | Le Temple souillé de Valkauna | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Le temple d'une déesse naine, ouvert sur les Terres grises.
+11 | La Chantrerie de la Flamme-de-Terre | Chgowiz (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Des goules ont pris la chapelle d'un culte du feu ; un dragon vert rôde.
+11 | La Cité ensevelie de Zud Sida | redbeard (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Des grottes mènent à une cité engloutie d'où s'échappent des démons.
+12 | L'Arène du sang | bygrinstow (One Page Dungeon Contest 2013, prix du macabre) | CC BY-SA 3.0 | Une arène où le sang versé ressuscite un démon destructeur.
+12 | Le Temple de la Magie sauvage | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Un temple du chaos où la magie déraille et où règne un archimage.
+12 | La Tour infinie | James Edward Raggi IV (One Page Dungeon Contest 2009, prix de la rejouabilité) | CC BY-SA 2.5 | Une tour sans fin, étage après étage de tribus prisonnières.
+13 | La Vallée des Rois nécromants | Andrew Gale (One Page Dungeon Contest 2009, meilleur donjon « ancienne école ») | CC BY-SA 2.5 | Un roi nécromancien immortel se cache dans une vallée du désert.
+13 | La Moissonneuse d'âmes | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Une caverne où l'on change les âmes capturées en morts-vivants pour un seigneur démon.
+13 | La Dernière Leçon | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Six maîtres vampires enseignent encore dans une école en ruine.
+14 | Le Gardien des profondeurs | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Un puits de cent mètres, et une horreur qu'il vaut mieux éviter.
+14 | Les Cloches de la cité engloutie | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Sous le lac, une ville noyée sonne ses cloches pour appeler ses morts.
+14 | Le Chasseur d'étoiles | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Une étoile est tombée dans la forêt, et quelque chose l'a suivie.
+15 | La Chute du Néphilim | Ben McFarland (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Un sorcier creuse dans le squelette d'un géant tombé du ciel.
+15 | Le Temple englouti du dieu des mers | CC Chamberlin (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Une flèche de temple inondée, où un demi-dieu pourrissant est en gestation.
+15 | L'Orage de cendre | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Un orage qui ne finit pas, et le géant des tempêtes qui l'a déclenché.
+16 | La Salle des nains | One Page Dungeon Contest 2009 (auteur non indiqué) | CC BY-SA 2.5 | Un tombeau nain envahi par des kobolds, des géants du feu et un dragon rouge.
+16 | Le Labyrinthe de verre | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Un labyrinthe de miroirs où chaque reflet a sa propre volonté.
+16 | La Forge du géant du feu | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Au cœur du volcan, une forge qui fabrique des armes pour une guerre à venir.
+17 | Il s'est passé quelque chose au temple de Glourm | Ramsey Hong (One Page Dungeon Contest 2013, lauréat) | CC BY-SA 3.0 | Une secte sacrifie des innocents pour ouvrir une porte de cuivre à un balor.
+17 | Le Jardin de la liche | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Une liche cultive des fleurs qui poussent sur les âmes.
+17 | La Nef des morts | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Un navire fantôme vogue entre les mondes, et son capitaine cherche un équipage.
+18 | Le Tombeau du chant | J. Brian Murphy (One Page Dungeon Contest 2009) | CC BY-SA 2.5 | Une sorcière et ses amants cherchent l'immortalité au service d'un prince démon.
+18 | Le Cœur de la montagne | La Tour de Cendre (création originale) | CC BY-SA 4.0 | La montagne bat comme un cœur ; quelqu'un veut la réveiller.
+18 | Le Tribunal des diables | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Jugé en Enfer pour un pacte que vous n'avez pas signé.
+19 | Les Portes de l'Abîme | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Refermer une porte ouverte sur l'Abîme avant que la marée démoniaque ne déborde.
+19 | Le Dragon de cendre | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Le plus vieux dragon rouge du monde se réveille sous la tour.
+19 | La Couronne du Néant | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Une couronne qui efface ce qu'elle touche, et le roi qui veut la porter.
+20 | La Tour de Cendre : l'ascension | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Le premier volet du final : gravir la tour qui s'est rallumée.
+20 | La Tour de Cendre : le sommet | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Le deuxième volet : la gardienne de la flamme vous attend.
+20 | La Tour de Cendre : l'œuf | La Tour de Cendre (création originale) | CC BY-SA 4.0 | Le dernier volet : ce qui dort dans l'œuf décidera du sort du monde.

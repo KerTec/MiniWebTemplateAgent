@@ -1,0 +1,248 @@
+# La Grotte aux bernacles
+# Adaptation française libre pour « La Tour de Cendre » (2026), d'après
+# « The Barnacle Cave » de Sam Kisko, distingué au One Page Dungeon Contest 2009 (meilleure
+# aventure aquatique). Œuvre originale sous licence Creative Commons Paternité - Partage
+# dans les mêmes conditions 2.5 ; cette adaptation est publiée sous licence CC BY-SA 4.0
+# (https://creativecommons.org/licenses/by-sa/4.0/).
+# Monstres : SRD 5.2.1 de Wizards of the Coast LLC, CC BY 4.0, ajustés pour un héros seul.
+
+titre: La Grotte aux bernacles
+original: The Barnacle Cave
+auteur: Sam Kisko (One Page Dungeon Contest 2009, meilleure aventure aquatique)
+licence: CC BY-SA 2.5 → adaptation CC BY-SA 4.0
+lien: https://www.dungeoncontest.com/
+niveau: 2
+ordre: 2
+lieu: Grotte aux bernacles
+resume: Vous escortiez un coffre vers le temple d'Ulérish avec deux acolytes et leur familier sacré, le Houdouk. Ce matin, le coffre est pillé, l'acolyte Bingood et le Houdouk ont disparu. Des traces mènent à une grotte qui crache de la vapeur.
+debut: camp
+
+monstre Kobold à bernacles = Kobold | PV 7 | att Pique corallienne +4 1d6+2 perforants
+monstre Pêcheur des cavernes | CA 14 | PV 22 | px 200 | type monstruosité | att Pince +4 1d8+2 tranchants
+monstre Crabe énorme = Crabe géant | PV 20 | att Pince +4 1d8+2 contondants
+monstre Molluetuesk = Mimique | PV 22 | att Pseudopode collant +4 1d8+2 contondants | nb 1 | propre
+monstre Derkomai | CA 15 | PV 26 | px 450 | type dragon | att Morsure +4 1d8+2 perforants +1d4 acide | imm acide | sp Nuée de striges 5 DEX 12 2d6+2 perforants | propre
+
+objet Amulette sacrée d'Ulérish: L'amulette sacrée que transportait le coffre : elle doit rejoindre le temple d'Ulérish.
+objet Marteau de guerre +1: Un marteau de guerre marqué de runes : un trésor de dragon.
+objet Bouclier +1: Un bouclier poli comme un miroir, sorti des immondices d'une mimique.
+objet Perle noire: Une perle noire, offrande des kobolds au geyser. Elle vaut une fortune.
+
+== camp | Campement
+L'acolyte Avraréen se tord les mains. « Le coffre est éventré, l'amulette sacrée a disparu, et Bingood aussi ! Et le Houdouk ! » Le Houdouk, c'est leur familier : une petite créature glabre et aveugle, aux ailes atrophiées, qu'on dit bénie par leur dieu.
+
+Des traces de petits pieds palmés filent vers une colline d'où monte un panache de vapeur.
+* Suivre les traces -> entree
+* Interroger Avraréen sur le Houdouk -> houdouk_info
+
+== houdouk_info | Campement
+« Le Houdouk sent la sainteté. Il s'attache à qui porte l'amulette, et il la rendrait à… à quiconque le mérite, je suppose. Il est très solennel. » Elle renifle. « Et Bingood ne sait pas se battre. »
+* Suivre les traces -> entree
+
+== entree | Entrée de la grotte
+La vapeur s'échappe de la grotte par bouffées chaudes. Des ossements blanchis jonchent le seuil, et de longues traces de traînée s'enfoncent dans la brume. Au-dessus de l'entrée, quelque chose cliquette doucement.
+* Entrer en silence [Discrétion 12] -> salle_cristal / pecheur
+* Entrer d'un pas décidé -> pecheur
+* Lancer une pierre vers le plafond pour voir -> pecheur_vu
+
+== pecheur | Entrée de la grotte
+Un filament collant s'abat sur vous depuis la voûte : un pêcheur des cavernes, crabe aux longues pattes, vous hisse vers ses pinces !
+!combat Pêcheur des cavernes -> pecheur_vaincu | fuite -> camp
+
+== pecheur_vu | Entrée de la grotte
+!xp 15
+Le caillou heurte une carapace : un pêcheur des cavernes, tapi dans la vapeur, lâche son filament vers le bruit. Vous passez en rasant le mur pendant qu'il fouette le vide.
+* Continuer -> salle_cristal
+
+== pecheur_vaincu | Entrée de la grotte
+!xp 15
+Le pêcheur tombe de son perchoir dans un craquement de carapace.
+* Continuer -> salle_cristal
+
+== salle_cristal | Salle de cristal
+Une vaste caverne au sol de cristal blanc qui irradie de chaleur. Des champignons géants y poussent, et six tortues à vapeur broutent placidement. Elles ne vous prêtent aucune attention.
+* Traverser sans déranger les tortues -> cascade
+* Revenir à l'entrée -> camp
+
+== cascade | Cascade et tourbillon
+!si drapeau:kobolds_cascade -> cascade_calme
+Des champignons phosphorescents hauts comme des arbres, une cascade au sud, et au centre un tourbillon qui aspire l'eau vers les profondeurs. Une bande de kobolds couverts de bernacles se jette sur vous en criant : ils veulent vous pousser dans le tourbillon !
+* Les combattre au bord de l'eau -> kobolds_combat
+* Tenir bon et les repousser [Athlétisme 12] -> kobolds_combat / tourbillon
+
+== tourbillon | Cascade et tourbillon
+!degats 2d6 contondants
+Les kobolds vous poussent dans le tourbillon ! L'eau vous roule sur les rochers avant de vous recracher dans une crique plus bas. Vous remontez, trempé et furieux.
+* Retourner affronter les kobolds -> kobolds_combat
+
+== kobolds_combat | Cascade et tourbillon
+Deux kobolds bardés de coquillages vous font face ; les autres sifflent depuis les champignons.
+!combat Kobold à bernacles*2 -> kobolds_vaincus | fuite -> salle_cristal
+
+== kobolds_vaincus | Cascade et tourbillon
+!drapeau kobolds_cascade
+!xp 25
+Les autres kobolds détalent en couinant. La grotte se divise : un passage chaud et sucré au nord, un plateau embrumé à l'est, des bassins minéraux au sud.
+* Le passage chaud et sucré -> antre
+* Le plateau embrumé -> plateau
+* Les bassins minéraux -> bassins
+
+== cascade_calme | Cascade et tourbillon
+Le tourbillon gronde ; les kobolds se tiennent à distance.
+* Le passage chaud et sucré -> antre
+* Le plateau embrumé -> plateau
+* Les bassins minéraux -> bassins
+* Revenir vers la sortie -> salle_cristal
+
+== bassins | Bassins minéraux
+!si drapeau:bingood -> bassins_calmes
+Des bassins aux couleurs étranges s'étagent sur une pente : un jaune, un boueux, un bleu dont l'eau goutte… vers le haut. Au nord, derrière un rocher, des kobolds fouillent les recoins en ricanant. Quelqu'un gémit tout près.
+* Surprendre les kobolds [Discrétion 12] -> bingood_sauvee / kobolds_bassins
+* Les attaquer de front -> kobolds_bassins
+* Revenir -> cascade_calme
+
+== kobolds_bassins | Bassins minéraux
+!combat Kobold à bernacles*2 -> bingood_sauvee | fuite -> cascade_calme
+
+== bingood_sauvee | Bassins minéraux
+!drapeau bingood
+!xp 50
+Derrière le rocher, recroquevillée, l'acolyte Bingood ! « Ils ont pris l'amulette, et le Houdouk les a suivis… vers l'odeur sucrée. Il faut le retrouver ! » Elle vous suivra, une lanterne à la main.
+* Revenir -> cascade_calme
+
+== bassins_calmes | Bassins minéraux
+Les bassins colorés frissonnent. Dans le bassin boueux, une grenouille albinos grosse comme un chien vous observe.
+* Lâcher une pièce de fer dans le bassin jaune -> bassin_jaune
+* Revenir -> cascade_calme
+
+== bassin_jaune | Bassins minéraux
+La pièce ressort étincelante, comme neuve, et le restera pour toujours. Un joli tour, mais pas de quoi faire fortune.
+* Revenir -> bassins_calmes
+
+== plateau | Plateau embrumé
+!si drapeau:plateau -> plateau_calme
+Une immense salle noyée de vapeur. Au centre, un plateau de corail fossile ; des kobolds y entassent des coraux polis… sous la garde d'un crabe énorme qui claque des pinces.
+* Défier le crabe -> crabe_combat
+* Se faufiler jusqu'au trésor de corail [Discrétion 13] -> corail / crabe_combat
+* Revenir -> cascade_calme
+
+== crabe_combat | Plateau embrumé
+!combat Crabe énorme -> corail | fuite -> cascade_calme
+
+== corail | Plateau embrumé
+!drapeau plateau
+!or 120
+!xp 25
+Vous remplissez votre sac de coraux polis, qui vaudront de l'or chez un joaillier. Au fond de la salle, un geyser de boue gronde. Plus loin, une flaque luit doucement.
+* Approcher du geyser -> geyser
+* Examiner la flaque lumineuse -> mimique
+* Revenir -> cascade_calme
+
+== plateau_calme | Plateau embrumé
+Le plateau pillé, la vapeur, le geyser qui gronde.
+* Approcher du geyser -> geyser
+* Examiner la flaque lumineuse -> mimique
+* Revenir -> cascade_calme
+
+== geyser | Geyser
+!si drapeau:perles -> geyser_vide
+Un geyser de boue jaillit toutes les quatre minutes. Dans la paroi, des perles brillent : les offrandes des kobolds. Il faut deux minutes pour en déloger une.
+* Compter les jaillissements et creuser entre deux [Perception 12] -> perles / perles_brulure
+* Creuser vite, et tant pis -> perles_brulure
+
+== perles | Geyser
+!drapeau perles
+!objet Perle noire
+!or 100
+!xp 25
+Un, deux… vous creusez au rythme du geyser et reculez juste à temps, encore et encore. Sept perles, dont une noire et magnifique.
+* Revenir au plateau -> plateau_calme
+
+== perles_brulure | Geyser
+!drapeau perles
+!degats 3d6 feu | sauv DEX 12 moitié
+!objet Perle noire
+!or 60
+Le geyser vous surprend en pleine récolte et vous arrose de boue brûlante ! Vous repartez avec quelques perles, dont la noire.
+* Revenir au plateau -> plateau_calme
+
+== geyser_vide | Geyser
+La paroi est vide ; le geyser crache toujours.
+* Revenir au plateau -> plateau_calme
+
+== mimique | Flaque lumineuse
+!si drapeau:mimique -> mimique_vide
+Une flaque d'eau claire, faiblement lumineuse, où nagent de petits poissons d'argent. Trop jolie pour une grotte pareille.
+* Plonger la main pour attraper un poisson -> mimique_combat
+* L'observer longuement [Perception 13] -> mimique_vue / mimique_combat
+* Revenir -> plateau_calme
+
+== mimique_vue | Flaque lumineuse
+Les poissons ne bougent pas vraiment : ils sont peints sur une surface lisse qui respire, très lentement. Une mimique !
+* L'attaquer la première -> mimique_combat
+* La laisser tranquille -> plateau_calme
+
+== mimique_combat | Flaque lumineuse
+La flaque se soulève : Molluetuesk, la mimique, vous colle à elle et ouvre une gueule pleine de crocs !
+!combat Molluetuesk -> mimique_vaincue | fuite -> plateau_calme
+
+== mimique_vaincue | Flaque lumineuse
+!drapeau mimique
+!objet Bouclier +1
+!xp 50
+Dans les débris de la mimique : les os de son dernier repas et un bouclier poli comme un miroir.
+* Revenir -> plateau_calme
+
+== mimique_vide | Flaque lumineuse
+Une flaque morte et puante.
+* Revenir -> plateau_calme
+
+== antre | Antre sucré
+!si drapeau:derkomai -> antre_vide
+Une caverne chaude à l'odeur de miel pourri. Sur un lit de pièces, un dragon noir sans ailes lève la tête : Derkomai, aveugle, aux yeux laiteux. Entre ses crocs bourdonnent des dizaines de striges prisonnières. Devant lui, le Houdouk se prosterne en lui tendant l'amulette sacrée. Le dragon l'ignore.
+* Défier le dragon -> derkomai_combat
+* {drapeau:bingood} Laisser Bingood appeler le Houdouk pendant que vous détournez l'attention du dragon [Tromperie/Discrétion 13] -> amulette_volee / derkomai_combat
+* Vous glisser jusqu'au Houdouk, sans un bruit [Discrétion 15] -> amulette_volee / derkomai_combat
+* Reculer -> cascade_calme
+
+== derkomai_combat | Antre sucré
+Derkomai renifle, tourne vers vous sa gueule bourdonnante… et crache une nuée de striges !
+!combat Derkomai -> derkomai_vaincu | fuite -> cascade_calme
+
+== derkomai_vaincu | Antre sucré
+!drapeau derkomai
+!drapeau amulette
+!objet Amulette sacrée d'Ulérish
+!objet Marteau de guerre +1
+!or 90
+!xp 50
+Derkomai s'effondre sur son trésor. Le Houdouk se redresse, solennel, et vous tend l'amulette : vous êtes le vainqueur. Le trésor du dragon compte des centaines de pièces et un marteau de guerre gravé de runes.
+* Sortir de la grotte -> sortie
+
+== amulette_volee | Antre sucré
+!drapeau amulette
+!objet Amulette sacrée d'Ulérish
+!xp 50
+Le Houdouk tourne la tête vers vous, flaire la sainteté de votre intention, et vous suit sans bruit avec l'amulette. Le dragon aveugle renifle l'air, mais vous êtes déjà loin.
+* Sortir de la grotte -> sortie
+
+== antre_vide | Antre sucré
+Le cadavre de Derkomai pourrit sur un lit de pièces vides.
+* Sortir de la grotte -> sortie
+
+== sortie | Campement
+!si drapeau:amulette -> retour_amulette
+!fin fuite
+Vous ressortez sans l'amulette. Avraréen pleure en silence ; le temple d'Ulérish attendra.
+
+== retour_amulette | Campement
+!si drapeau:bingood -> fin_complete
+!fin victoire
+!or 50
+Avraréen serre l'amulette contre son cœur. Le Houdouk se blottit contre ses chevilles. « Et Bingood ? » Personne n'ose répondre. Le temple vous récompense, mais la joie a un goût amer.
+
+== fin_complete | Campement
+!fin victoire
+!or 100
+!xp 25
+Avraréen et Bingood tombent dans les bras l'une de l'autre, le Houdouk tournoie autour d'elles en battant de ses ailes inutiles. Au temple d'Ulérish, les prêtres vous bénissent et vous remettent une récompense généreuse.

@@ -16,7 +16,8 @@ FD = sys.stdin.fileno()
 M = "\x0e"  # marqueur de couleur : M suivi de la lettre du rôle
 PUCES = "▸•◆●■□-*"
 
-OPTIONS = {"couleur": "ambre", "fond": "noir", "effets": True, "vitesse": "normale"}
+OPTIONS = {"couleur": "ambre", "fond": "noir", "effets": True, "vitesse": "normale",
+           "difficulte": "solo"}
 THEMES = [  # clé, nom, couleur sur fond noir, couleur sur fond blanc
     ("ambre", "Ambre", (255, 175, 55), (175, 95, 0)),
     ("emeraude", "Émeraude", (95, 215, 135), (0, 128, 64)),

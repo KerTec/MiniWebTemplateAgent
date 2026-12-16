@@ -1,0 +1,251 @@
+# La Crypte mécanique
+# Adaptation française libre pour « La Tour de Cendre » (2026), d'après
+# « The Clockwork Crypt » de Gary S. Watkins, distingué au One Page Dungeon Contest 2009
+# (prix de l'élégance). Œuvre originale sous licence Creative Commons Paternité - Partage
+# dans les mêmes conditions 2.5 ; cette adaptation est publiée sous licence CC BY-SA 4.0
+# (https://creativecommons.org/licenses/by-sa/4.0/).
+# Monstres : SRD 5.2.1 de Wizards of the Coast LLC, CC BY 4.0, ajustés pour un héros seul.
+
+titre: La Crypte mécanique
+original: The Clockwork Crypt
+auteur: Gary S. Watkins (One Page Dungeon Contest 2009)
+licence: CC BY-SA 2.5 → adaptation CC BY-SA 4.0
+lien: https://www.dungeoncontest.com/
+niveau: 1
+ordre: 3
+lieu: Fontvive
+resume: La fontaine musicale de Fontvive crache une eau acide qui brûle les passants. Sous ses pavés dort la crypte d'un gnome inventeur, truffée de mécanismes et de pièges hydrauliques. Le conseil de la ville paie bien qui réparera la fontaine.
+debut: place
+
+monstre Méphite de vase | CA 11 | PV 8 | px 50 | type élémentaire | att Griffe gluante +3 1d4+1 acide | imm poison, acide | sp Crachat de vase 6 DEX 11 1d6 acide
+monstre Chapardeur des égouts | CA 12 | PV 12 | px 50 | type aberration | att Morsure +3 1d6+1 perforants
+
+objet Tome des engrenages: Les plans d'un génie des mécanismes. Un érudit ou un ingénieur le paierait une fortune.
+objet Marteau d'argent +1: Un marteau léger en argent, finement gravé d'engrenages : il frappe avec une précision magique.
+objet Bourse de gemmes: Quinze petites pierres fines, triées par couleur.
+
+== place | Place de la fontaine
+La fontaine musicale de Fontvive faisait la fierté de la ville. Depuis une semaine, elle joue faux et crache une eau verdâtre qui ronge la pierre et brûle la peau. Le bourgmestre vous montre la vasque fumante.
+
+« Elle a été bâtie par un gnome, Tictac Rouagefin, enterré dessous avec ses inventions. Réparez-la et vous aurez cinquante pièces d'or. »
+* Examiner la fontaine [Investigation 11] -> tuyau / fontaine_rien
+* Faire le tour de la place -> citerne
+
+== fontaine_rien | Place de la fontaine
+L'eau verte bouillonne. Un des tuyaux de cuivre est tordu de travers, comme si quelqu'un l'avait tourné.
+* Tourner le tuyau tordu -> tuyau
+* Faire le tour de la place -> citerne
+
+== tuyau | Place de la fontaine
+!xp 10
+Vous redressez le tuyau de cuivre. Un déclic, un chuintement : un pavé glisse sur le côté, révélant un escalier en colimaçon qui s'enfonce sous la fontaine.
+* Descendre l'escalier -> bassin
+* Faire le tour de la place -> citerne
+
+== citerne | Citerne
+!si drapeau:citerne -> citerne_vide
+Au nord de la place, une grille de fer donne sur une vieille citerne pleine à ras bord. Des tuyaux en partent vers la fontaine : c'est elle qui donne leur pression aux mécanismes du gnome.
+* Ouvrir la vanne de vidange [Athlétisme 12] -> citerne_videe / citerne_bloquee
+* Retourner à la fontaine -> place
+
+== citerne_bloquee | Citerne
+La vanne est grippée par la rouille. Elle a bougé d'un cheveu.
+* Insister [Athlétisme 12] -> citerne_videe / citerne_bloquee
+* Retourner à la fontaine -> place
+
+== citerne_videe | Citerne
+!drapeau citerne
+!xp 25
+La vanne cède et l'eau s'engouffre dans les égouts avec un rugissement. Sous la place, quelque part, des mécanismes s'arrêtent en soupirant : sans pression, les pièges du gnome ne fonctionneront plus.
+* Retourner à la fontaine -> place
+
+== citerne_vide | Citerne
+La citerne est vide ; il n'y reste qu'une boue verdâtre.
+* Retourner à la fontaine -> place
+
+== bassin | Bassin collecteur
+!si drapeau:mephites -> bassin_calme
+L'escalier débouche sur un bassin de pierre où l'eau de la ville s'accumule avant de remonter vers la fontaine. Des glyphes répandent une lueur lunaire. Dans l'eau verte, deux petites silhouettes gluantes s'ébrouent en ricanant : des méphites de vase ! Ce sont eux qui empoisonnent la fontaine.
+!combat Méphite de vase*2 -> bassin_victoire | fuite -> place
+
+== bassin_victoire | Bassin collecteur
+!drapeau mephites
+!xp 50
+Les méphites éclatent en flaques de boue. Peu à peu, l'eau du bassin s'éclaircit. Là-haut, la fontaine se remet à jouer juste : votre mission est accomplie.
+
+Une porte mène au sud ; le mur ouest sonne étrangement creux.
+* Prendre la porte sud -> atelier
+* Examiner le mur ouest [Investigation 12] -> mur_ouest / bassin_rien
+* Remonter toucher la récompense -> sortie
+
+== bassin_rien | Bassin collecteur
+Des pierres bien jointes… peut-être trop bien.
+* Prendre la porte sud -> atelier
+* Remonter toucher la récompense -> sortie
+
+== bassin_calme | Bassin collecteur
+L'eau du bassin est claire à présent. Une porte au sud, et le mur ouest.
+* Prendre la porte sud -> atelier
+* {drapeau:passage_ouest} Passer par la porte secrète de l'ouest -> escalier_gnome
+* {!drapeau:passage_ouest} Examiner le mur ouest [Investigation 12] -> mur_ouest / bassin_rien
+* Remonter toucher la récompense -> sortie
+
+== atelier | Atelier
+Un établi, des outils fins, des rouages par centaines. Au centre trône une enclume magique : elle chauffe le métal sur un mot, mais reste froide au toucher. Un glyphe à demi effacé luit sous son socle.
+* Emporter l'enclume -> glyphe
+* Repérer le glyphe avant de toucher quoi que ce soit [Arcanes 11] -> glyphe_vu / glyphe
+* Passer dans la réserve -> reserve
+* Revenir au bassin -> bassin_calme
+
+== glyphe | Atelier
+!degats 2d6 froid | sauv DEX 11 moitié
+!drapeau glyphe
+Dès que l'enclume bouge, le glyphe éclate en une gerbe de givre ! Vos doigts sont bleus de froid, et l'enclume pèse bien trop lourd pour l'emporter.
+* Passer dans la réserve -> reserve
+* Revenir au bassin -> bassin_calme
+
+== glyphe_vu | Atelier
+!drapeau glyphe
+!xp 15
+Un glyphe de givre, lié à l'enclume. Mieux vaut la laisser où elle est. Vous récupérez tout de même quelques outils fins, revendables.
+!or 10
+* Passer dans la réserve -> reserve
+* Revenir au bassin -> bassin_calme
+
+== reserve | Réserve
+!si drapeau:chapardeur -> reserve_vide
+Des étagères de pièces détachées, des bobines de fil de cuivre, des fioles d'huile. Rien ne bouge. Pourtant, quand vous vous retournez pour sortir, quelque chose se décroche du plafond…
+* Faire volte-face, arme levée [Perception 12] -> chapardeur_vu / chapardeur
+
+== chapardeur | Réserve
+Une créature visqueuse, tout en bouche et en tentacules, vous saute sur le dos et cherche à se glisser dans votre col !
+* Vous débattre pour le rejeter [sauv SAG 12] -> chapardeur_combat / chapardeur_controle
+
+== chapardeur_vu | Réserve
+Un chapardeur des égouts, tout en bouche et en tentacules, tombe à vos pieds au lieu de votre dos.
+!combat Chapardeur des égouts -> chapardeur_vaincu | fuite -> atelier
+
+== chapardeur_combat | Réserve
+Vous l'arrachez de votre dos et le jetez au sol. Il se redresse en sifflant.
+!combat Chapardeur des égouts -> chapardeur_vaincu | fuite -> atelier
+
+== chapardeur_controle | Réserve
+!degats 1d6 psychiques
+!drapeau chapardeur
+Une voix gluante envahit votre tête : « Dehors… la ville… » Vos jambes marchent toutes seules vers l'escalier. Au pied des marches, vous parvenez enfin à arracher la chose, qui file dans un égout en couinant.
+* Revenir dans l'atelier -> atelier
+
+== chapardeur_vaincu | Réserve
+!drapeau chapardeur
+!objet Potion de soins
+!xp 25
+La chose se ratatine. Derrière les étagères, une fiole de potion de soins a échappé aux rouages.
+* Revenir dans l'atelier -> atelier
+
+== reserve_vide | Réserve
+Des pièces détachées et des bobines de cuivre.
+* Revenir dans l'atelier -> atelier
+
+== mur_ouest | Porte secrète
+!drapeau passage_ouest
+!xp 15
+Une pierre s'enfonce sous vos doigts et le mur pivote. Une voix grinçante, venue d'un pavillon de cuivre, résonne aussitôt : « Ici repose Tictac Rouagefin. Que les voleurs passent leur chemin ! »
+* Continuer -> escalier_gnome
+
+== escalier_gnome | Escalier inversé
+!si drapeau:treuil -> fausse_crypte
+Derrière la porte, un escalier monte au lieu de descendre ; ses marches semblent posées à l'envers. Au bas, un gnome de bronze, les mains sur une manivelle, sourit de toutes ses dents. C'est un treuil.
+* {!drapeau:citerne} Bloquer la manivelle du gnome de bronze [Escamotage 12] -> treuil_bloque / escalier_rejete
+* {drapeau:citerne} Monter tranquillement (le mécanisme est à sec) -> treuil_bloque
+* Monter les marches sans y toucher -> escalier_rejete
+* Revenir au bassin -> bassin_calme
+
+== escalier_rejete | Escalier inversé
+!degats 1d6 contondants | sauv DEX 11 moitié
+!drapeau treuil
+Le gnome de bronze se met à tourner sa manivelle en ricanant. L'escalier se cabre et vous projette au sommet comme une crêpe ! Vous atterrissez dans une salle de marbre.
+* Vous relever -> fausse_crypte
+
+== treuil_bloque | Escalier inversé
+!drapeau treuil
+!xp 15
+La manivelle ne bouge plus. Vous montez l'escalier sans encombre jusqu'à une salle de marbre.
+* Continuer -> fausse_crypte
+
+== fausse_crypte | Fausse crypte
+!si drapeau:vraie_crypte -> crypte_finie
+Un cercueil de marbre repose sur un socle d'engrenages. Sur une table, un gros livre cadenassé ; dans un coin, un coffre ouvert déborde de bijoux. Les dalles du sol sont parfaitement lisses… toutes sauf une. Le mur du fond semble légèrement flou.
+* Ouvrir le livre cadenassé -> livre
+* Plonger les mains dans le coffre -> coffre
+* Examiner la dalle qui dépasse [Perception 11] -> dalle_vue / dalle
+* Toucher le mur flou -> mur_flou
+* Redescendre -> bassin_calme
+
+== livre | Fausse crypte
+Le cadenas saute. À l'intérieur, une seule page, d'une écriture ronde : « Raté ! »
+* Revenir -> fausse_crypte
+
+== coffre | Fausse crypte
+!or 2
+Du verre taillé et du laiton poli. Ça brille, mais ça ne vaut presque rien. Le gnome avait de l'humour.
+* Revenir -> fausse_crypte
+
+== dalle | Fausse crypte
+!si drapeau:citerne -> dalle_seche
+!degats 3d6 contondants | sauv DEX 12 moitié
+!drapeau dalle
+La dalle s'enfonce. Un bloc de granit tombe du plafond dans un fracas de tonnerre ! Il vous écrase à moitié avant que vous ne parveniez à vous dégager.
+* Revenir -> fausse_crypte
+
+== dalle_seche | Fausse crypte
+La dalle s'enfonce dans un soupir : sans la pression de la citerne, le piège ne fait que gémir. Au plafond, un bloc de granit tremble sans tomber.
+* Revenir -> fausse_crypte
+
+== dalle_vue | Fausse crypte
+!xp 10
+Une plaque de pression, et au-dessus, une fente dans le plafond. Un bloc de granit n'attend qu'un pied maladroit.
+* Revenir -> fausse_crypte
+
+== mur_flou | Vraie crypte
+!drapeau vraie_crypte
+!xp 25
+Votre main traverse le mur : une illusion ! Derrière se cache la vraie crypte. Un sarcophage de cuivre, et une table chargée : un épais tome de plans, une collection de boîtes à musique, un marteau d'argent finement gravé et une bourse lourde.
+* Prendre les trésors de la table -> tresor
+* Ouvrir le sarcophage -> sarcophage
+
+== tresor | Vraie crypte
+!objet Tome des engrenages
+!objet Marteau d'argent +1
+!objet Bourse de gemmes
+!or 75
+!drapeau tresor
+Le tome, le marteau, la bourse de gemmes, et quelques boîtes à musique qui valent bien une poignée de pièces. Tictac Rouagefin ne vous en voudra pas : c'est pour la science.
+* Ouvrir le sarcophage -> sarcophage
+* Laisser le gnome reposer et repartir -> crypte_finie
+
+== sarcophage | Vraie crypte
+!si drapeau:citerne -> sarcophage_sec
+!degats 1d6 contondants
+!drapeau trappe
+Le couvercle bouge à peine que le sol s'ouvre sous vos pieds ! Vous glissez dans un toboggan de cuivre et atterrissez dans la fausse crypte. Au-dessus de vous, le passage se referme avec un claquement satisfait. Heureusement, le mur flou vous laisse revenir.
+* Revenir -> crypte_finie
+
+== sarcophage_sec | Vraie crypte
+!xp 10
+Le sol grince et s'entrouvre d'un doigt avant de se bloquer : sans eau, le mécanisme est mort. Dans le sarcophage, un petit gnome desséché serre une clé à molette contre son cœur. Vous refermez doucement.
+* Revenir -> crypte_finie
+
+== crypte_finie | Vraie crypte
+La crypte de Tictac Rouagefin est silencieuse.
+* {!drapeau:tresor} Prendre les trésors de la table -> tresor
+* Redescendre et remonter à la surface -> sortie
+
+== sortie | Place de la fontaine
+!si drapeau:mephites -> fin_reparee
+!fin fuite
+Vous remontez à la surface. La fontaine crache toujours son eau verte : la ville attendra un autre héros.
+
+== fin_reparee | Place de la fontaine
+!or 50
+!fin victoire
+La fontaine de Fontvive joue de nouveau sa mélodie, limpide et juste. Le bourgmestre vous remet cinquante pièces d'or devant une foule ravie, et les enfants dansent autour de la vasque.

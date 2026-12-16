@@ -10,45 +10,26 @@ import random
 import sys
 import time
 
+import aventures as AV
+import carte
 import creation
+import heros as H
+import progression as PG
 import regles as R
 import ui
 from ui import Champ, Option, m
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-DONNEES = os.path.expanduser("~/monos/jdr")
+DONNEES = H.DONNEES
 TITRE = "LA TOUR DE CENDRE"
-ANCIENNES = {  # héros créés avec les toutes premières versions
-    "Guerrier": {"vie": 14, "force": 4, "ruse": 1, "magie": 0},
-    "Mage": {"vie": 9, "force": 0, "ruse": 2, "magie": 4},
-    "Voleur": {"vie": 11, "force": 1, "ruse": 4, "magie": 1},
-}
-OBJETS = {  # objets de l'histoire : (description, caractéristique du jeu, bonus)
-    "Potion": ("Une potion de soins : rend 6 PV.", "soin", 6),
-    "Epee courte": ("+1 en force.", "force", 1),
-    "Baton de frene": ("+1 en magie.", "magie", 1),
-    "Dague fine": ("+1 en ruse.", "ruse", 1),
-    "Croc de loup": ("Un trophée qui donne du cœur au ventre : +1 en force.", "force", 1),
-    "Amulette usee": ("Elle vibre doucement : +1 en magie.", "magie", 1),
-}
+OBJETS = H.ANCIENS_OBJETS
 PARTIE = {"n": None, "p": None}
 
 
 # ------------------------------------------------------------------ fichiers
 
-def lire(chemin, defaut):
-    try:
-        with open(chemin, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return defaut
-
-
-def ecrire(chemin, contenu):
-    os.makedirs(os.path.dirname(chemin), exist_ok=True)
-    with open(chemin + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(contenu, f, ensure_ascii=False)
-    os.replace(chemin + ".tmp", chemin)
+lire = H.lire
+ecrire = H.ecrire
 
 
 def charger_options():
@@ -62,38 +43,22 @@ def charger_options():
         ui.OPTIONS["vitesse"] = o["vitesse"]
     if isinstance(o.get("effets"), bool):
         ui.OPTIONS["effets"] = o["effets"]
+    if o.get("difficulte") in DIFFICULTES:
+        ui.OPTIONS["difficulte"] = o["difficulte"]
+    appliquer_difficulte()
     ui.reinitialiser()
 
 
-def emplacement(n):
-    return "%s/partie%d.json" % (DONNEES, n)
+DIFFICULTES = {"solo": 2.0, "heroique": 1.5, "srd": 1.0}
 
 
-def charger(n):
-    """La partie, None si l'emplacement est vide, False si le fichier est illisible."""
-    if not os.path.exists(emplacement(n)):
-        return None
-    p = lire(emplacement(n), False)
-    return p if isinstance(p, dict) and {"nom", "classe", "vie", "scene"} <= set(p) else False
+def appliquer_difficulte():
+    R.FACTEUR_PV = DIFFICULTES.get(ui.OPTIONS.get("difficulte", "solo"), 2.0)
 
 
-def sauver(n, p):
-    p["maj"] = time.strftime("%Y-%m-%d %H:%M")
-    ecrire(emplacement(n), p)
-
-
-def completer(p):
-    """Ajoute aux anciennes sauvegardes les champs qui leur manquent."""
-    ancien = ANCIENNES.get(p["classe"], ANCIENNES["Guerrier"])
-    if "base" in p and p.get("version") != 2:
-        p.setdefault("potion_offerte", True)  # la version précédente l'offrait déjà
-    p.setdefault("base", {k: ancien[k] for k in ("force", "ruse", "magie")})
-    p.setdefault("pvmax", ancien["vie"])
-    p.setdefault("sac", [])
-    p.setdefault("recus", [])
-    if not p.get("potion_offerte"):
-        p["sac"].append("Potion")
-        p["potion_offerte"] = True
+charger = H.charger
+sauver = H.sauver
+completer = H.completer
 
 
 def total(p, stat):
@@ -120,14 +85,6 @@ PETITE_TOUR = [
     "   ▐███▌   ",
     " ▂▄██▌▐██▄▂ ",
 ]
-CHIFFRES = {
-    "0": ["█▀█", "█ █", "▀▀▀"], "1": [" ▀█", "  █", "  ▀"], "2": ["▀▀█", "█▀▀", "▀▀▀"],
-    "3": ["▀▀█", " ▀█", "▀▀▀"], "4": ["█ █", "▀▀█", "  ▀"], "5": ["█▀▀", "▀▀█", "▀▀▀"],
-    "6": ["█▀▀", "█▀█", "▀▀▀"], "7": ["▀▀█", "  █", "  ▀"], "8": ["█▀█", "█▀█", "▀▀▀"],
-    "9": ["█▀█", "▀▀█", "▀▀▀"],
-}
-
-
 def toile(art, largeur, hauteur, particules, lueur):
     """Art de la tour centré, avec cendres et braises, en lignes balisées."""
     grille = [[(" ", "t")] * largeur for _ in range(hauteur)]
@@ -182,7 +139,7 @@ def animer(particules, largeur, hauteur, art):
 # ------------------------------------------------------------------ menu principal
 
 def parties():
-    return {n: charger(n) for n in (1, 2, 3)}
+    return H.parties()
 
 
 def ecran_menu(options, pos, particules, lueur, revele=None, flash=False):
@@ -282,9 +239,18 @@ def apercu_partie(n, p, histoire, nouvelle):
     if p is False:
         return ("EMPLACEMENT %d" % n, m("r") + "Ce fichier est illisible." + (
             m("t") + "\nUne nouvelle partie le remplacera." if nouvelle else ""))
-    lieu = histoire.get(p["scene"], {}).get("lieu", "?")
-    lignes = [m("b") + p["nom"] + m("d") + "  ·  %s %s" % (p["classe"], p.get("espece", "")),
-              kv("PV", "%d / %d" % (p["vie"], p.get("pvmax", p["vie"]))) + "    " + kv("Lieu", lieu)]
+    if H.moderne(p):
+        adv = AV.par_id(p["aventure"]["id"]) if p.get("aventure") else None
+        lieu = adv["titre"] if adv else "au refuge"
+        lignes = [m("b") + p["nom"] + m("d") + "  ·  %s %s niv %d" % (
+            p["classe"], p.get("espece", ""), H.niveau_de(p)),
+            kv("PV", "%d / %d" % (p["vie"], p.get("pvmax", p["vie"]))) + "    " + kv(
+                "XP", "%d" % p.get("xp", 0)), kv("Lieu", lieu)]
+    else:
+        lieu = histoire.get(p.get("scene"), {}).get("lieu", "?")
+        lignes = [m("b") + p["nom"] + m("d") + "  ·  %s %s" % (p["classe"], p.get("espece", "")),
+                  kv("PV", "%d / %d" % (p["vie"], p.get("pvmax", p["vie"]))) + "    " + kv(
+                      "Lieu", lieu)]
     maj = p.get("maj") or ""
     if len(maj) == 16:
         lignes.append(kv("Sauvegardée le", "%s/%s à %s" % (maj[8:10], maj[5:7], maj[11:])))
@@ -307,7 +273,8 @@ def choisir_emplacement(histoire, nouvelle):
         elif p is False:
             label, tag = "Emplacement %d" % n, "illisible"
         else:
-            label, tag = "Emplacement %d" % n, ui.couper("%s · %s" % (p["nom"], p["classe"]), 26)
+            label, tag = "Emplacement %d" % n, ui.couper("%s · niv %d" % (
+                p["nom"], H.niveau_de(p)), 26)
         opts.append(Option(label, tag, actif=nouvelle or bool(p),
                            apercu=apercu_partie(n, p, histoire, nouvelle)))
     libres = [i for i, n in enumerate((1, 2, 3)) if sauvees[n] is None]
@@ -331,8 +298,9 @@ def nouvelle_partie(histoire):
     if E is None:
         return
     p = creation.finaliser(E)
+    H.completer(p)
     sauver(n, p)
-    jouer(n, p, histoire)
+    lancer_hub(n, p, histoire)
 
 
 def continuer(histoire):
@@ -340,10 +308,32 @@ def continuer(histoire):
     if not choix:
         return
     n, p = choix
-    if not p or p["scene"] not in histoire:
+    if not p:
         ui.annonce("CONTINUER", m("r") + "Cette partie ne peut pas être reprise.")
         return
-    jouer(n, p, histoire)
+    H.completer(p)
+    if not H.moderne(p):
+        if p.get("scene") not in histoire:
+            ui.annonce("CONTINUER", m("r") + "Cette partie ne peut pas être reprise.")
+            return
+        jouer(n, p, histoire)
+        return
+    if p.get("aventure"):
+        adv = AV.par_id(p["aventure"]["id"])
+        if adv and AV.jouer(n, p, adv) == "menu":
+            return
+    lancer_hub(n, p, histoire)
+
+
+def lancer_hub(n, p, histoire):
+    def test(n2, p2):
+        p2.setdefault("scene", "debut")
+        if p2["scene"] not in histoire or "fin" in histoire[p2["scene"]]:
+            p2["scene"], p2["recus"] = "debut", []
+        jouer(n2, p2, histoire)
+        H.repos_long(p2)
+        sauver(n2, p2)
+    carte.hub(n, p, test)
 
 
 # ------------------------------------------------------------------ paramètres et aide
@@ -361,13 +351,22 @@ def parametres():
                                "tombe. Désactivez-les si iSH rame.")),
         Champ("Vitesse", ui.VITESSES, 1, apercu=lambda c: (
             "VITESSE", m("t") + "La vitesse des animations et du texte.")),
+        Champ("Difficulté", [("solo", "Solo"), ("heroique", "Héroïque"), ("srd", "SRD")], 0,
+              apercu=lambda c: ("DIFFICULTÉ", m("t") + {
+                  "solo": "Votre héros affronte seul des dangers prévus pour un groupe : ses "
+                          "points de vie sont doublés. Conseillé.",
+                  "heroique": "Points de vie multipliés par 1,5. Pour les joueurs aguerris.",
+                  "srd": "Les points de vie exacts du SRD. Très dangereux en solo."}[c])),
     ]
-    for c, cle in zip(champs, ("couleur", "fond", "effets", "vitesse")):
+    cles = ("couleur", "fond", "effets", "vitesse", "difficulte")
+    ui.OPTIONS.setdefault("difficulte", "solo")
+    for c, cle in zip(champs, cles):
         c.regler(ui.OPTIONS[cle])
 
     def changer(_):
-        for c, cle in zip(champs, ("couleur", "fond", "effets", "vitesse")):
+        for c, cle in zip(champs, cles):
             ui.OPTIONS[cle] = c.cle
+        appliquer_difficulte()
         ui.reinitialiser()
         ecrire(DONNEES + "/options.json", ui.OPTIONS)
 
@@ -394,9 +393,33 @@ AIDE = "\n".join([
     m("t") + "Sur les écrans à cases, Entrée coche ou décoche. Sur les réglages, ◀ ▶ "
              "change la valeur et Échap revient.",
     "",
+    m("A") + "CARTE DES AVENTURES",
+    m("t") + "Trois aventures par niveau, du niveau 1 au niveau 20. Une aventure reste "
+             "verrouillée (✕) tant qu'aucun de vos héros n'a le niveau demandé. Une fois "
+             "débloquée, elle se joue avec un héros de ce niveau : la carte vous propose "
+             "lequel.",
+    m("t") + "Chaque aventure terminée rapporte la moitié de l'expérience d'un niveau : "
+             "deux aventures font monter d'un niveau. Le héros se repose au refuge entre "
+             "deux aventures.",
+    m("t") + "L'échoppe du refuge vend potions, armes et armures, et rachète vos trésors "
+             "(gemmes, bijoux…) à leur valeur ; le reste à moitié prix.",
+    "",
     m("A") + "AVENTURE",
-    m("t") + "La partie est sauvegardée à chaque scène. Un jet de d20 décide des actions "
-             "risquées : 20 réussit toujours, 1 échoue toujours.",
+    m("t") + "La partie est sauvegardée à chaque scène. Les tests utilisent votre fiche : "
+             "compétences, caractéristiques, sauvegardes. Un 20 réussit toujours, un 1 "
+             "échoue toujours.",
+    "",
+    m("A") + "COMBAT",
+    m("t") + "À votre tour : une action (attaque, sort, aptitude, fuite). Les actions bonus "
+             "(Rage, Second souffle, potion…) se prennent avant l'action. Vos attaques "
+             "supplémentaires, votre attaque sournoise et vos bottes d'arme s'appliquent "
+             "toutes seules.",
+    m("t") + "À 0 PV, vous perdez connaissance : on vous ramène au refuge et l'aventure "
+             "échoue, mais votre héros survit.",
+    "",
+    m("A") + "MONTÉE DE NIVEAU",
+    m("t") + "Points de vie, dons, compétences, sorts : chaque choix montre sa description. "
+             "Un récapitulatif permet de revoir ses choix avant de valider.",
     "",
     m("A") + "RÈGLES",
     m("d") + "This work includes material from the System Reference Document 5.2.1 "
@@ -405,6 +428,11 @@ AIDE = "\n".join([
              "Commons Attribution 4.0 International License, available at "
              "https://creativecommons.org/licenses/by/4.0/legalcode.",
     m("d") + "Termes du SRD 5.2.1 français ; descriptions résumées librement.",
+    "",
+    m("A") + "AVENTURES",
+    m("d") + "Chaque aventure est une adaptation française libre d'une œuvre sous licence "
+             "Creative Commons : auteur, titre original et licence sont affichés dans son "
+             "aperçu, sur la carte, et en tête de son fichier dans le dossier aventures.",
 ])
 
 
@@ -422,6 +450,9 @@ def entete_scene(p, lieu):
     W = ui.largeur_utile()
     haut = [ui.bandeau(lieu.upper(), "PV %d / %d" % (p["vie"], p["pvmax"])), barre_vie(p)]
     gauche = m("b") + p["nom"] + m("d") + " · %s · CA %s" % (p["classe"], p.get("ca", "-"))
+    if H.moderne(p):
+        gauche = m("b") + p["nom"] + m("d") + " · %s niv %d · CA %s" % (
+            p["classe"], H.niveau_de(p), p.get("ca", "-"))
     droite = m("d") + "FOR %+d  RUS %+d  MAG %+d" % tuple(total(p, k) for k in (
         "force", "ruse", "magie"))
     if ui.largeur(gauche) + ui.largeur(droite) + 2 <= W:
@@ -468,112 +499,11 @@ def scene_choisir(p, lieu, texte, options):
             return pos
 
 
-def gros_nombre(n):
-    lignes = ["", "", ""]
-    for c in str(n):
-        for i in range(3):
-            lignes[i] += CHIFFRES[c][i] + " "
-    return [l.rstrip() for l in lignes]
-
-
-def lancer_de(stat, bonus, objectif, chanceux=False):
-    de = random.randint(1, 20)
-    relance = False
-    if de == 1 and chanceux:
-        de, relance = random.randint(1, 20), True
-    W = ui.largeur_utile()
-
-    def ecran(valeur, final, flash=False):
-        haut = ui.entete("JET DE " + stat.upper(), droite="objectif %d" % objectif)
-        role = "b"
-        if final:
-            role = "v" if reussi else "r"
-        chiffres = gros_nombre(valeur)
-        corps = ["", ""]
-        corps.append(m("f") + ui.centrer("╭" + "─" * 11 + "╮", W))
-        for l in chiffres:
-            corps.append(m("f") + ui.centrer("│" + m(role) + l.center(11) + m("f") + "│", W))
-        corps.append(m("f") + ui.centrer("╰" + "─" * 11 + "╯", W))
-        corps.append(m("d") + ui.centrer("d20", W))
-        corps.append("")
-        if final:
-            corps.append(m("t") + ui.centrer("%d %s %d = %d" % (de, "+" if bonus >= 0 else "−",
-                                                                abs(bonus), de + bonus), W))
-            corps.append("")
-            corps.append(m("H" if flash else role) + ui.centrer(verdict, W))
-            if relance:
-                corps += ["", m("d") + ui.centrer("Chance : votre 1 a été relancé.", W)]
-        return ui._composer(haut, corps, ui.pied(("Entrée", "continuer")) if final else "")
-
-    reussi = de == 20 or (de != 1 and de + bonus >= objectif)
-    verdict = ("RÉUSSITE CRITIQUE !" if de == 20 else "ÉCHEC CRITIQUE !" if de == 1
-               else "RÉUSSITE" if reussi else "ÉCHEC")
-    if ui.OPTIONS.get("effets"):
-        ui.transition(ecran(random.randint(1, 20), False))
-        for i in range(14):
-            ui.peindre(ecran(random.randint(1, 20), False))
-            ui.pause(0.03 + i * 0.012)
-        ui._eclair(ecran(de, True, flash=True))
-        ui.peindre(ecran(de, True))
-    else:
-        ui.transition(ecran(de, True))
-    ui.vider()
-    while ui.touche() not in ui.VALIDER + ui.DROITE + ui.RETOUR + ui.GAUCHE:
-        pass
-    return reussi
-
-
-def apercu_objet(nom):
-    base, n = R.nom_objet(nom)
-    if base in OBJETS:
-        return (base.upper(), m("t") + OBJETS[base][0])
-    arme = R.arme_de(base)
-    if arme:
-        a = R.ARMES[arme]
-        texte = kv("Dégâts", "%s %s" % (a["des"], a["type"])) + "\n" + kv(
-            "Propriétés", ", ".join(a["props"]) or "aucune") + "\n" + kv("Botte", a["botte"])
-        return (base.upper(), texte)
-    if base in R.ARMURES:
-        ca, cat, plafond, force = R.ARMURES[base]
-        txt = "Armure %s : CA %d%s." % (cat, ca, " + Dextérité" if plafond == 99 else (
-            " + Dextérité (max %d)" % plafond if plafond else ""))
-        return (base.upper(), m("t") + txt + ("\nForce %d conseillée." % force if force else ""))
-    if base == "Bouclier":
-        return ("BOUCLIER", m("t") + "+2 à la CA.")
-    return (base.upper(), m("t") + "Un objet de votre équipement.")
-
-
 def inventaire():
     n, p = PARTIE["n"], PARTIE["p"]
-    if not p:
-        return
-    defaut = 0
-    while True:
-        peut_boire = "Potion" in p["sac"] and 0 < p["vie"] < p["pvmax"]
-        opts = []
-        if "choix" in p:
-            opts.append(Option("Fiche du personnage", "", apercu=(
-                "FICHE", m("t") + "Toutes vos valeurs : caractéristiques, compétences, "
-                                  "attaques, sorts.")))
-        for o in p["sac"]:
-            tag = "boire" if o == "Potion" and peut_boire else ""
-            opts.append(Option(o, tag, apercu=lambda o=o: apercu_objet(o)))
-        opts.append(Option("Refermer le sac", ""))
-        i = ui.choisir("INVENTAIRE", opts, defaut=defaut,
-                       droite="PV %d / %d · %d po" % (p["vie"], p["pvmax"], p.get("po", 0)))
-        if i is None or i == len(opts) - 1:
-            return
-        defaut = i
-        label = opts[i].label
-        if label == "Fiche du personnage":
-            ui.lire("FICHE · " + p["nom"].upper(), creation.texte_fiche(
-                p["choix"], vie=p["vie"], sac=p["sac"], po=p.get("po", 0)))
-        elif label == "Potion" and peut_boire:
-            p["sac"].remove("Potion")
-            avant = p["vie"]
-            p["vie"] = min(p["pvmax"], p["vie"] + OBJETS["Potion"][2])
-            sauver(n, p)
-            ui.annonce("POTION", m("v") + "Vous récupérez %d PV." % (p["vie"] - avant))
+    if p:
+        AV.catalogue()  # charge les descriptions et valeurs des objets d'aventure
+        H.inventaire(n, p)
 
 
 def jouer(n, p, histoire):
@@ -598,7 +528,11 @@ def aventure(n, p, histoire):
         sauver(n, p)
         if "fin" in scene:
             scene_choisir(p, scene["lieu"], texte + "\n\n" + m("A") + "FIN : " + scene["fin"],
-                          [("Retour au menu principal", "")])
+                          [("Retour", "")])
+            if H.moderne(p):
+                p["scene"], p["recus"] = "debut", []
+                p["vie"] = max(1, p["vie"])
+                sauver(n, p)
             return
         possibles = scene["choix"]
         options = []
@@ -612,8 +546,8 @@ def aventure(n, p, histoire):
         c = possibles[i]
         if "jet" not in c:
             p["scene"] = c["vers"]
-        elif lancer_de(c["jet"], total(p, c["jet"]), c["difficulte"],
-                       p.get("espece") == "Halfelin"):
+        elif AV.jet("Jet de " + c["jet"], total(p, c["jet"]), c["difficulte"],
+                    chanceux=p.get("espece") == "Halfelin"):
             p["scene"] = c["vers"]
         else:
             p["vie"] = max(0, p["vie"] - c["degats"])

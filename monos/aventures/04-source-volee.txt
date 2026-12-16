@@ -1,0 +1,250 @@
+# La Source volée
+# Adaptation française libre pour « La Tour de Cendre » (2026), d'après
+# « A Stolen Spring » de L.S.F., lauréat du One Page Dungeon Contest 2013.
+# Œuvre originale sous licence CC BY-SA 3.0 ; cette adaptation est publiée sous licence
+# CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+# Monstres : SRD 5.2.1 de Wizards of the Coast LLC, CC BY 4.0, ajustés pour un héros seul.
+
+titre: La Source volée
+original: A Stolen Spring
+auteur: L.S.F. (One Page Dungeon Contest 2013, lauréat)
+licence: CC BY-SA 3.0 → adaptation CC BY-SA 4.0
+lien: https://www.dungeoncontest.com/
+niveau: 2
+ordre: 1
+lieu: Moulinbas
+resume: À Moulinbas, les gens tombent malades : la peau pèle, la mémoire s'efface, puis viennent les accès de rage. Le vieux mage Mazmul a ouvert quelque chose sous la source du village, et personne ne l'a revu. Quelqu'un doit descendre dans le puits.
+debut: place
+
+monstre Gobelin malade = Gobelin | PV 7 | att Pioche +3 1d6+1 perforants
+monstre Ortolan l'alchimiste | CA 12 | PV 30 | px 200 | type humanoïde | att Poing brûlé +4 1d8+2 contondants | sp Jet de mercure 5 CON 12 2d6 poison | propre
+
+objet Amulette de Mazmul: Une amulette d'argent gravée d'une balance : le sceau de son ancien propriétaire.
+objet Jarre explosive: Une jarre d'argile pleine d'un mélange alchimique instable. Ne pas secouer.
+objet Lampe éternelle: Une lampe qui brille sans huile, pour toujours.
+
+== place | Place de Moulinbas
+Le village sent la peur. Des volets clos, une odeur de fièvre. Le bourgmestre vous résume la situation : depuis une semaine, la maladie frappe ceux qui boivent l'eau du puits. Faiblesse, peau qui pèle, oublis… puis une rage sans raison. Les pires cas sont enchaînés dans une grange.
+
+« Le vieux Mazmul a fait des travaux sous la source. Une nuit, il y a eu un éclair dans le puits. Depuis, plus de Mazmul. »
+* Écouter les rumeurs de la taverne -> rumeurs
+* Visiter la grange des malades -> grange
+* Fouiller la maison de Mazmul -> maison
+* Descendre dans le puits -> puits
+
+== rumeurs | Taverne
+!drapeau rumeurs
+Pour une chope, les langues se délient. Mazmul avait engagé trois gobelins et un alchimiste, Ortolan ; aucun n'est revenu. L'ivrogne du village jure avoir vu « une lumière verte » monter du puits. Et les anciens parlent d'un sanctuaire oublié sous le village, bien plus vieux que les maisons.
+* Revenir sur la place -> place
+
+== grange | Grange des malades
+Une dizaine de villageois enchaînés gémissent dans la paille. Leur peau est grise et craquelée, leurs yeux vides. Une petite fille vous fixe : « Ma maman ne se souvient plus de mon nom. »
+* Examiner un malade [Médecine 12] -> diagnostic / grange_rien
+* Revenir sur la place -> place
+
+== diagnostic | Grange des malades
+!drapeau diagnostic
+!xp 15
+Les gencives bleuies, les tremblements : un empoisonnement au mercure, et pas n'importe lequel. Il y a de la magie là-dessous. Tant que la source sera empoisonnée, personne ne guérira.
+* Revenir sur la place -> place
+
+== grange_rien | Grange des malades
+Une fièvre étrange, que vous ne savez pas nommer.
+* Revenir sur la place -> place
+
+== maison | Maison de Mazmul
+!si drapeau:cave_ouverte -> cave_mazmul
+Une maison encombrée de livres et de bocaux. Sur le bureau, des plans de la vieille source, couverts de flèches et d'annotations : « porte scellée », « runes de garde », « balance ». À la cave, un mur de briques semble plus récent que les autres.
+* Étudier les plans [Investigation 11] -> plans / maison_rien
+* Examiner le mur de la cave -> cave_mazmul
+* Revenir sur la place -> place
+
+== plans | Maison de Mazmul
+!drapeau plans
+!xp 15
+Les plans montrent une porte enchantée sous la source, et une note nerveuse : « La rune est liée à la balance du sanctuaire. Ce qui est pris doit être rendu. Ne jamais forcer la porte ! » La dernière phrase est soulignée trois fois.
+* Examiner le mur de la cave -> cave_mazmul
+* Revenir sur la place -> place
+
+== maison_rien | Maison de Mazmul
+L'écriture de Mazmul est un gribouillis illisible.
+* Examiner le mur de la cave -> cave_mazmul
+* Revenir sur la place -> place
+
+== cave_mazmul | Cave de Mazmul
+!drapeau cave_ouverte
+Une porte secrète, mal camouflée derrière les briques neuves. Elle donne sur un escalier qui descend vers le bruit d'un ruisseau souterrain.
+* Descendre l'escalier -> escalier
+* Revenir sur la place -> place
+
+== puits | Vieux puits
+La corde du seau descend dans le noir. Tout au fond, une faible lueur verte palpite sur l'eau, comme un cœur malade.
+* Descendre le long de la corde [Athlétisme 10] -> escalier / chute_puits
+* Revenir sur la place -> place
+
+== chute_puits | Vieux puits
+!degats 1d6 contondants
+La corde vous file entre les doigts ! Vous tombez dans l'eau glacée et remontez sur une berge de pierre en crachant.
+* Continuer -> escalier
+
+== escalier | Vers les profondeurs
+Des marches fraîchement taillées descendent vers une caverne humide. Sur une saillie, une lampe brûle sans huile ni mèche, et une pioche est appuyée contre la paroi.
+!objet Lampe éternelle
+* Suivre le ruisseau vers l'est -> repos_mineurs
+* Descendre vers la lueur verte -> source
+* Remonter -> place
+
+== repos_mineurs | Abri des mineurs
+!repos
+Le camp des ouvriers de Mazmul : des outils, de la nourriture pourrie, des paillasses. Sur une caisse, des jarres d'argile soigneusement calées dans la paille, et un parchemin roulé.
+* Lire le parchemin -> parchemin
+* {!objet:Jarre explosive} Prendre une jarre d'argile -> jarre
+* Continuer vers une odeur de champignons -> champignons
+* Revenir à la caverne -> escalier
+
+== parchemin | Abri des mineurs
+!drapeau parchemin
+Une note de l'alchimiste : « Les jarres sont pour la porte, si la rune ne cède pas. Un seul choc et BOUM. Mazmul refuse. Il dit que la balance suffira. Vieux fou. »
+* Revenir -> repos_mineurs
+
+== jarre | Abri des mineurs
+!objet Jarre explosive
+Vous enveloppez une jarre dans un chiffon et la calez au fond de votre sac. Vous marchez désormais avec beaucoup de délicatesse.
+* Revenir -> repos_mineurs
+
+== champignons | Grotte aux champignons
+!si drapeau:gobelins -> champignons_calme
+Une grotte tapissée de champignons comestibles. Deux gobelins décharnés, la peau grise et pelée, se retournent lentement, pioche en main. Leurs yeux sont vides. Ils grognent et avancent.
+* Les apaiser [Médecine/Persuasion 13] -> gobelins_calmes / gobelins_combat
+* Combattre -> gobelins_combat
+* Reculer -> repos_mineurs
+
+== gobelins_combat | Grotte aux champignons
+!combat Gobelin malade*2 -> gobelins_vaincus | fuite -> repos_mineurs
+
+== gobelins_calmes | Grotte aux champignons
+!drapeau gobelins
+!xp 25
+Vous parlez doucement, gestes lents. Les gobelins baissent leurs pioches et s'assoient en tremblant. L'un d'eux pointe un doigt vers une galerie : « L'alchimiste… il est devenu méchant. Il garde la source. »
+* Revenir -> repos_mineurs
+* Suivre la galerie qu'il indique -> alchimiste
+
+== gobelins_vaincus | Grotte aux champignons
+!drapeau gobelins
+Les gobelins s'effondrent. Pauvres bougres : ils étaient malades bien avant de vous croiser. Une galerie part vers la lueur verte.
+* Suivre la galerie -> alchimiste
+* Revenir -> repos_mineurs
+
+== champignons_calme | Grotte aux champignons
+Les champignons, et le silence.
+* Suivre la galerie vers la lueur -> alchimiste
+* Revenir -> repos_mineurs
+
+== alchimiste | Galerie verte
+!si drapeau:ortolan -> source
+Dans la galerie, une silhouette titube à votre rencontre : un homme en tablier d'alchimiste, la peau argentée et craquelée, les yeux brillants de fièvre. Ortolan. Il ne vous reconnaît pas ; il ne reconnaît plus rien. Il plonge la main dans une poche pleine de mercure.
+* {drapeau:diagnostic} Lui crier que vous pouvez sauver le village [Persuasion 14] -> ortolan_lucide / ortolan_combat
+* Le combattre -> ortolan_combat
+* Fuir vers la caverne -> escalier
+
+== ortolan_combat | Galerie verte
+!combat Ortolan l'alchimiste -> ortolan_vaincu | fuite -> escalier
+
+== ortolan_lucide | Galerie verte
+!drapeau ortolan
+!drapeau indice_balance
+!xp 50
+Un éclair de lucidité traverse ses yeux. « Mazmul… la porte… la pierre de cinabre l'a écrasé. La rune empoisonne l'eau. La balance du sanctuaire… il faut lui rendre ce qu'on a pris. » Puis il s'effondre, inconscient mais vivant.
+* Continuer vers la source -> source
+
+== ortolan_vaincu | Galerie verte
+!drapeau ortolan
+!xp 25
+Ortolan s'effondre. Dans ses poches, des fioles de mercure et une note : « La balance ! Rendre ce qui a été pris ! »
+* Continuer vers la source -> source
+
+== source | La source
+!si drapeau:resolu -> source_pure
+Une grotte où jaillit la source du village. Au milieu, une dalle de cinabre rouge sang, haute comme deux hommes, s'est abattue sur un corps : Mazmul. Une rune verte luit à sa surface, et l'eau qui ruisselle dessus se teinte d'argent avant de filer vers le puits. Derrière, une porte de pierre ouverte mène à des marches plus anciennes.
+* {!drapeau:amulette} Prendre l'amulette d'argent de Mazmul -> amulette
+* {objet:Jarre explosive} Faire sauter la dalle avec la jarre [sauv DEX 13] -> explosion_ok / explosion_rate
+* Tenter de soulever la dalle [Athlétisme 20] -> dalle_bouge / dalle_lourde
+* Descendre les marches anciennes -> sanctuaire
+* Remonter vers la caverne -> escalier
+
+== amulette | La source
+!drapeau amulette
+!objet Amulette de Mazmul
+Vous dégagez la main du vieux mage. Une amulette d'argent gravée d'une petite balance pend à son poignet.
+* Revenir -> source
+
+== dalle_lourde | La source
+!degats 1d4 contondants
+La dalle ne bouge pas d'un cheveu. Elle doit peser plus d'une tonne. Votre dos s'en souviendra.
+* Revenir -> source
+
+== dalle_bouge | La source
+!drapeau resolu
+!xp 50
+Dans un effort surhumain, la dalle bascule dans un fracas qui fait trembler la grotte. La rune s'éteint, et l'eau redevient claire.
+* Regarder l'eau couler -> source_pure
+
+== explosion_ok | La source
+!perd Jarre explosive
+!drapeau resolu
+!drapeau explosion
+!xp 50
+Vous calez la jarre contre la dalle et plongez à couvert. BOUM ! Le cinabre vole en éclats, la rune se brise dans un cri aigu. Quand la poussière retombe, l'eau coule claire. Le corps de Mazmul, lui, n'a pas survécu à l'opération.
+* Regarder l'eau couler -> source_pure
+
+== explosion_rate | La source
+!perd Jarre explosive
+!degats 3d6 feu
+!drapeau resolu
+!drapeau explosion
+!xp 25
+La jarre explose une seconde trop tôt ! Le souffle vous projette contre la paroi, mais la dalle est en miettes et la rune s'est tue. L'eau coule claire.
+* Vous relever -> source_pure
+
+== sanctuaire | Sanctuaire oublié
+!si drapeau:resolu -> sanctuaire_calme
+Un sanctuaire bien plus vieux que le village. Trois statues voilées entourent un autel où repose une balance d'or. L'un de ses plateaux penche, vide ; l'autre porte une petite empreinte ronde, comme celle d'un médaillon.
+* {objet:Amulette de Mazmul} Poser l'amulette de Mazmul sur le plateau vide -> balance
+* Étudier les statues [Religion/Histoire 12] -> statues_vues / statues_muettes
+* Remonter à la source -> source
+
+== statues_vues | Sanctuaire oublié
+!drapeau indice_balance
+Les statues représentent les gardiens de la source. Une inscription sous leurs pieds : « Qui prend à la source doit rendre ce qu'il porte. » Mazmul a pris quelque chose… et c'est lui qui portait le sceau de la balance.
+* Revenir -> sanctuaire
+
+== statues_muettes | Sanctuaire oublié
+Les statues gardent leurs secrets.
+* Revenir -> sanctuaire
+
+== balance | Sanctuaire oublié
+!perd Amulette de Mazmul
+!drapeau resolu
+!xp 75
+Vous posez l'amulette. Les plateaux oscillent… puis s'équilibrent parfaitement. Un soupir parcourt le sanctuaire. Là-haut, dans la grotte de la source, la rune verte s'éteint et la dalle de cinabre se fendille en poussière rouge.
+* Remonter voir la source -> source_pure
+
+== sanctuaire_calme | Sanctuaire oublié
+Les statues veillent sur l'autel en silence.
+* Remonter à la source -> source_pure
+
+== source_pure | La source
+!or 20
+L'eau jaillit, claire et froide. Quelques pièces d'argent brillent au fond du bassin, offrandes d'un autre temps.
+* Remonter au village -> retour
+
+== retour | Place de Moulinbas
+!si drapeau:explosion -> fin_boum
+!fin victoire
+!or 80
+Au village, il ne faut que quelques jours d'eau claire pour que les malades reprennent des couleurs. La petite fille de la grange vous court après : « Maman se souvient de mon nom ! » Le bourgmestre vous remet une bourse bien garnie.
+
+== fin_boum | Place de Moulinbas
+!fin victoire
+!or 60
+L'explosion a fait trembler tout Moulinbas, mais l'eau est redevenue claire et les malades guérissent peu à peu. Le bourgmestre vous paie en grommelant : il faudra reconstruire le puits.

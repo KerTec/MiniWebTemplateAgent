@@ -1,0 +1,252 @@
+# Le Tertre de Gilliard Loup-de-Clan
+# Adaptation française libre pour « La Tour de Cendre » (2026), d'après
+# « The Burial Mound of Gilliard Wolfclan » de Josh Burnett, lauréat du One Page Dungeon
+# Contest 2013. Œuvre originale sous licence CC BY-SA 3.0 ; cette adaptation est publiée
+# sous licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+# Monstres : SRD 5.2.1 de Wizards of the Coast LLC, CC BY 4.0, ajustés pour un héros seul.
+
+titre: Le Tertre de Gilliard Loup-de-Clan
+original: The Burial Mound of Gilliard Wolfclan
+auteur: Josh Burnett (One Page Dungeon Contest 2013, lauréat)
+licence: CC BY-SA 3.0 → adaptation CC BY-SA 4.0
+lien: https://www.dungeoncontest.com/
+niveau: 1
+ordre: 2
+lieu: Tertre de Gilliard
+resume: Le vieux Tooley jure que des bruits montent du tertre où l'on a enterré Gilliard, chef barbare devenu fou après avoir pactisé avec de mauvais esprits. On dit aussi qu'une épée magique dort avec lui. Des gobelins, un elfe pillard et un totem de loup vous attendent sous la colline.
+debut: village
+
+monstre Scarabée de feu | CA 13 | PV 6 | px 25 | type bête | att Morsure +3 1d6 feu
+monstre Gobelin à lance = Gobelin | PV 5 | att Lance +4 1d6+2 perforants
+monstre Skazic l'elfe | CA 14 | PV 14 | px 100 | type humanoïde | att Épée longue +4 1d8+1 tranchants | propre
+monstre Blehk le sorcier | CA 12 | PV 10 | px 50 | type fée | att Projectile magique +5 1d4+1 force dist | propre
+monstre Hogor = Chef gobelin | PV 15 | att Hache +4 1d6+2 tranchants | propre
+monstre Mille-pattes = Mille-pattes géant | PV 5 | att Morsure +3 1d4+1 perforants
+monstre Loup du totem = Loup sanguinaire | PV 15 | att Morsure +4 1d8+2 perforants
+monstre Gilliard la goule = Goule | PV 20 | att Épée à deux mains +4 2d6+1 tranchants | att Griffe +4 1d4+2 tranchants paralysé CON 10 | nb 1 | propre
+
+
+objet Épée de Gilliard +1: Une épée à deux mains enchantée, encore tachée du sang de son dernier porteur.
+objet Dague d'argent: Une dague d'argent ciselée : elle mord la chair des lycanthropes.
+
+== village | Village de Tooley
+Le vieux Tooley vous agrippe la manche. « Gilliard Loup-de-Clan… il parlait aux mauvais esprits. Son clan l'a tué et l'a enterré sous le tertre, avec ses fidèles. Depuis trois nuits, ça cogne là-dessous. Et on raconte qu'il a emporté une épée magique dans la tombe. »
+
+Le tertre se dresse à une heure de marche, coiffé d'un chêne noir et tordu.
+* Partir vers le tertre -> chene
+* Interroger Tooley sur les pillards de la région -> tooley
+
+== tooley | Village de Tooley
+« Des pillards ? Un groupe est passé au printemps. On les a chassés… sauf un elfe, qu'on n'a jamais retrouvé. » Il frissonne. « Un elfe qui sourit trop. »
+* Partir vers le tertre -> chene
+
+== chene | Chêne tordu
+!si drapeau:scarabees -> chene_calme
+Au sommet du tertre, un chêne noirci se tord comme une main crispée. À son pied, un petit sanctuaire de pierre est éventré. Une lueur orange palpite entre les pierres… puis trois points lumineux se mettent à grouiller.
+!combat Scarabée de feu*2 -> chene_victoire | fuite -> village
+
+== chene_victoire | Chêne tordu
+!drapeau scarabees
+!xp 15
+Les scarabées de feu grésillent et s'éteignent. Leurs glandes brillent encore faiblement.
+
+Derrière le sanctuaire, un puits de pierre brute s'enfonce dans la colline.
+* Descendre dans le puits -> etagere
+* Retourner au village -> village
+
+== chene_calme | Chêne tordu
+Le chêne noir, le sanctuaire éventré, et le puits de pierre qui s'enfonce dans le tertre.
+* Descendre dans le puits -> etagere
+* Retourner au village -> village
+
+== etagere | Cave aux jarres
+!si drapeau:porte_jarres -> etagere_ouverte
+Le puits débouche dans une cave basse. Une étagère croule sous des jarres d'argile. Un courant d'air froid passe entre les jarres et le mur, et un couloir part vers l'est.
+* Examiner l'étagère [Investigation 11] -> porte_jarres / etagere_rien
+* Prendre le couloir de l'est -> couloir_est
+* Remonter par le puits -> chene_calme
+
+== etagere_rien | Cave aux jarres
+Des jarres de grain moisi, rien d'autre. Pourtant, ce courant d'air…
+* Déplacer toutes les jarres une par une -> porte_jarres
+* Prendre le couloir de l'est -> couloir_est
+
+== porte_jarres | Cave aux jarres
+!drapeau porte_jarres
+!xp 15
+Derrière l'étagère, une porte basse ! Elle s'ouvre sur un boyau qui descend vers des rires gras et une odeur de bière aigre.
+* Descendre vers les rires -> camp
+* Prendre plutôt le couloir de l'est -> couloir_est
+
+== etagere_ouverte | Cave aux jarres
+L'étagère est écartée de la porte secrète.
+* Descendre vers le camp des gobelins -> camp
+* Prendre le couloir de l'est -> couloir_est
+* Remonter par le puits -> chene_calme
+
+== couloir_est | Couloir de l'est
+!si drapeau:fosse -> totem
+Un couloir de terre battue. À mi-chemin, le sol sonne creux.
+* Sonder le sol avant d'avancer [Perception 12] -> fosse_vue / fosse_chute
+* Avancer sans s'arrêter -> fosse_chute
+* Revenir à la cave -> etagere
+
+== fosse_vue | Couloir de l'est
+!drapeau fosse
+!xp 10
+Une trappe recouverte de terre. Vous longez le mur, un pied après l'autre.
+* Continuer -> totem
+
+== fosse_chute | Couloir de l'est
+!degats 1d6 contondants | sauv DEX 11 moitié
+!drapeau fosse
+Le sol cède ! Vous tombez trois mètres plus bas. Il vous faut un bon moment pour remonter.
+* Continuer -> totem
+
+== totem | Sanctuaire du loup
+!si drapeau:totem_fini -> totem_calme
+Une niche taillée dans la roche abrite un totem de bois : une louve aux yeux d'ambre. Des offrandes séchées jonchent le sol, et l'on jurerait que les yeux vous suivent.
+* Déposer une offrande et la saluer avec respect [Religion/Nature 11] -> totem_ravi / totem_fache
+* {classe:Druide|Rôdeur|Barbare} Hurler à la manière des loups -> totem_ravi
+* Arracher les offrandes et passer -> totem_fache
+* Continuer sans s'arrêter -> fissure
+
+== totem_ravi | Sanctuaire du loup
+!drapeau totem_fini
+!drapeau avertissement
+!xp 25
+Une voix rauque résonne dans votre tête. « Gilliard a trahi les esprits du clan. Ne laisse pas ses griffes te toucher : elles figent le sang. Et méfie-toi de l'elfe qui commande aux gobelins : leur vrai chef, Hogor, rêve de vengeance. »
+* Continuer -> fissure
+
+== totem_fache | Sanctuaire du loup
+!drapeau totem_fini
+Les yeux d'ambre s'embrasent. Un grondement monte du fond du couloir, et un loup énorme surgit de l'ombre, babines retroussées !
+!combat Loup du totem -> totem_loup_vaincu | fuite -> etagere
+
+== totem_loup_vaincu | Sanctuaire du loup
+!xp 25
+Le loup s'effondre et se dissout en brume grise. Le totem n'est plus qu'un morceau de bois.
+* Continuer -> fissure
+
+== totem_calme | Sanctuaire du loup
+La louve de bois veille, silencieuse.
+* Continuer -> fissure
+* Revenir vers la cave -> etagere
+
+== fissure | Fissure
+!si drapeau:mille_pattes -> porte_ronde
+Le couloir longe une large fissure dans la roche. Un cliquetis de pattes innombrables monte de l'ombre…
+!combat Mille-pattes*2 -> fissure_ok | fuite -> totem_calme
+
+== fissure_ok | Fissure
+!drapeau mille_pattes
+!xp 15
+Les deux mille-pattes géants se tordent une dernière fois. Plus loin, le couloir s'arrête devant une porte ronde.
+* Continuer -> porte_ronde
+
+== porte_ronde | Porte ronde
+!si drapeau:porte_ronde -> tombeau
+Deux gobelins morts gisent devant une porte de pierre ronde, gravée de loups qui se dévorent la queue. Leurs visages sont gonflés, violacés. Une poussière verdâtre colle aux reliefs de la porte.
+* Ouvrir la porte en retenant votre souffle [sauv CON 12] -> spores_evitees / spores
+* La faire rouler de loin, avec une lance de gobelin -> spores_evitees
+* Revenir en arrière -> totem_calme
+
+== spores | Porte ronde
+!degats 3d4 poison | sauv CON 12 moitié
+!drapeau porte_ronde
+La porte roule et un nuage de spores vous enveloppe. Vous toussez à vous en arracher les poumons.
+* Entrer -> tombeau
+
+== spores_evitees | Porte ronde
+!drapeau porte_ronde
+!xp 15
+Un nuage de spores jaillit et retombe lentement sur les corps des gobelins. Vous attendez qu'il se dépose avant d'entrer.
+* Entrer -> tombeau
+
+== camp | Camp des gobelins
+!si drapeau:camp_fini -> camp_calme
+Une salle enfumée. Six gobelins boivent de la bière volée en se disputant. Sur une caisse, un elfe au sourire trop large les commande : Skazic, le pillard disparu. À ses côtés, un gobelin couvert de grigris agite un os : Blehk, le sorcier. Dans un coin, un gros gobelin enchaîné rumine, deux haches à ses pieds.
+* {drapeau:avertissement} Libérer discrètement le gobelin enchaîné [Discrétion 12] -> hogor / camp_alerte
+* Interpeller le gros gobelin enchaîné [Persuasion 12] -> hogor / camp_alerte
+* Attaquer Skazic et son sorcier -> camp_combat
+* Reculer sans être vu -> etagere_ouverte
+
+== camp_alerte | Camp des gobelins
+Skazic vous repère. « Tiens, un héros ! » L'elfe dégaine ; un gobelin à lance le suit, les autres préfèrent regarder en buvant.
+!combat Skazic l'elfe, Gobelin à lance -> camp_victoire | fuite -> etagere_ouverte
+
+== hogor | Camp des gobelins
+!drapeau hogor
+!xp 25
+Le gros gobelin s'appelle Hogor : c'était le chef, avant que l'elfe le mette aux fers. « Toi libérer Hogor, Hogor aider toi ! » Il récupère ses haches et rugit. La moitié des gobelins se range de son côté ; Skazic et Blehk se retrouvent seuls.
+* Affronter Skazic et Blehk avec Hogor -> camp_combat_allie
+
+== camp_combat_allie | Camp des gobelins
+Les gobelins se battent entre eux dans un vacarme de marmites renversées. Hogor se jette sur le sorcier Blehk ; Skazic, lui, vous fait face, l'épée haute.
+!combat Skazic l'elfe -> camp_victoire_allie | fuite -> etagere_ouverte
+
+== camp_combat | Camp des gobelins
+Les gobelins s'éparpillent en hurlant ; seuls Skazic et Blehk tiennent bon.
+!combat Skazic l'elfe, Blehk le sorcier -> camp_victoire | fuite -> etagere_ouverte
+
+== camp_victoire_allie | Camp des gobelins
+!drapeau camp_fini
+!drapeau skazic
+!or 60
+!xp 50
+Skazic tombe, et le sorcier avec lui. Hogor pose un pied sur l'elfe et brandit ses haches. « Hogor chef ! Hogor pas attaquer village. Promis ! » Il vous offre le coffre de Skazic, plein de pièces volées.
+* Prendre la trappe qui descend -> trappe_camp
+
+== camp_victoire | Camp des gobelins
+!drapeau camp_fini
+!drapeau skazic
+!or 60
+!xp 50
+Skazic et son sorcier ne menaceront plus personne. Dans un petit coffre : l'argent volé au village, et le plan d'une attaque contre la ferme de Tooley.
+* Prendre la trappe qui descend -> trappe_camp
+
+== camp_calme | Camp des gobelins
+Des tonneaux vides et des braises froides.
+* Prendre la trappe qui descend -> trappe_camp
+* Remonter vers la cave -> etagere_ouverte
+
+== trappe_camp | Trappe
+Une trappe s'ouvre sur un tunnel humide, qui rejoint le couloir de l'est près d'une porte ronde.
+* Suivre le tunnel -> porte_ronde
+* Remonter au camp -> camp_calme
+
+== tombeau | Tombeau de Gilliard
+!si drapeau:gilliard -> tombeau_vide
+Une salle ronde sous la colline. Sur une dalle de pierre repose un colosse desséché, une épée à deux mains sur la poitrine. Autour, les os de ses fidèles, trop vieux pour se relever. Quand vous entrez, Gilliard ouvre des yeux de braise. Ses ongles sont devenus des griffes.
+
+« Enfin… de la chair fraîche. Et la sortie. »
+!combat Gilliard la goule -> gilliard_vaincu | fuite -> porte_ronde
+
+== gilliard_vaincu | Tombeau de Gilliard
+!drapeau gilliard
+!objet Épée de Gilliard +1
+!xp 50
+Gilliard s'effondre pour de bon, et les os de ses fidèles avec lui. Son épée luit d'un éclat froid : c'est elle, l'arme magique des légendes. Sous la dalle, une cavité creuse attend.
+* Fouiller sous la dalle -> cavite
+
+== cavite | Tombeau de Gilliard
+!or 100
+!objet Dague d'argent
+Dans la cavité : une bourse de cent pièces d'or et une dague d'argent ciselée.
+* Remonter vers la surface -> sortie
+
+== tombeau_vide | Tombeau de Gilliard
+La dalle vide et des os épars. Gilliard ne se relèvera plus.
+* Remonter vers la surface -> sortie
+
+== sortie | Retour au village
+!si drapeau:skazic -> fin_complete
+!fin victoire
+Vous rentrez au village au petit matin. Les bruits sous le tertre ont cessé, et Tooley vous offre la meilleure bière de sa cave.
+
+Mais cette nuit-là, des torches rôdent à la lisière du bois : quelqu'un, sous la colline, prépare encore un mauvais coup.
+
+== fin_complete | Retour au village
+!fin victoire
+!xp 25
+Vous rentrez au village au petit matin. Gilliard repose enfin, et l'elfe Skazic ne pillera plus personne. Tooley vous serre dans ses bras à vous briser les côtes, puis sort sa meilleure bière.

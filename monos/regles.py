@@ -11,6 +11,7 @@ import random
 import unicodedata
 
 MAITRISE = 2  # bonus de maîtrise au niveau 1
+FACTEUR_PV = 2.0  # mode solo : multiplicateur des points de vie du héros
 CARAC = ["FOR", "DEX", "CON", "INT", "SAG", "CHA"]
 NOMS_CARAC = {"FOR": "Force", "DEX": "Dextérité", "CON": "Constitution",
               "INT": "Intelligence", "SAG": "Sagesse", "CHA": "Charisme"}
@@ -864,8 +865,16 @@ def nom_objet(objet):
     return objet, 1
 
 
-def arme_de(objet):
+def bonus_magique(objet):
+    """« Épée longue +1 » → (« Épée longue », 1)."""
     nom = nom_objet(objet)[0]
+    if len(nom) > 3 and nom[-3:-1] == " +" and nom[-1].isdigit():
+        return nom[:-3], int(nom[-1])
+    return nom, 0
+
+
+def arme_de(objet):
+    nom = bonus_magique(objet)[0]
     if "(bâton de combat)" in nom:
         return "Bâton de combat"
     return nom if nom in ARMES else None
@@ -946,22 +955,32 @@ def armures_maitrisees(E):
     return m
 
 
-def classe_armure(E, car, sac, dons):
-    dex, con, sag = mod(car["DEX"]), mod(car["CON"]), mod(car["SAG"])
-    noms = [nom_objet(o)[0] for o in sac]
-    bouclier = "Bouclier" in noms and "bouclier" in armures_maitrisees(E)
-    armures = [ARMURES[n] for n in noms if n in ARMURES]
+PROTECTIONS = {"Anneau de protection": 1, "Cape de protection": 1}
+
+
+def classe_armure(E, car, sac, dons, styles=None, draconique=False):
+    dex, con, sag, cha = mod(car["DEX"]), mod(car["CON"]), mod(car["SAG"]), mod(car["CHA"])
+    styles = styles if styles is not None else ([E["style"]] if E.get("style") else [])
+    noms = [bonus_magique(o) for o in sac]
+    boucliers = [b for n, b in noms if n == "Bouclier"]
+    bouclier = bool(boucliers) and "bouclier" in armures_maitrisees(E)
+    b_bouclier = (2 + max(boucliers)) if bouclier else 0
+    armures = [(ARMURES[n], b) for n, b in noms if n in ARMURES]
     options = []
-    for base, cat, plafond, _ in armures:
+    for (base, cat, plafond, _), b in armures:
         if cat in armures_maitrisees(E):
-            ca = base + min(dex, plafond) + (2 if bouclier else 0)
-            options.append((ca + (1 if E.get("style") == "Défense" else 0), "armure"))
-    options.append((10 + dex + (2 if bouclier else 0), "sans armure"))
+            ca = base + b + min(dex, plafond) + b_bouclier
+            options.append((ca + (1 if "Défense" in styles else 0), "armure"))
+    options.append((10 + dex + b_bouclier, "sans armure"))
     if E["classe"] == "Barbare":
-        options.append((10 + dex + con + (2 if bouclier else 0), "Défense sans armure"))
+        options.append((10 + dex + con + b_bouclier, "Défense sans armure"))
     if E["classe"] == "Moine" and not bouclier:
         options.append((10 + dex + sag, "Défense sans armure"))
-    return max(options)
+    if draconique:
+        options.append((10 + dex + cha + b_bouclier, "Résistance draconique"))
+    ca, source = max(options)
+    ca += sum(PROTECTIONS.get(n, 0) for n, _ in noms)
+    return ca, source
 
 
 def comps_maitrisees(E):
@@ -1084,16 +1103,17 @@ def caracs_finales(E):
     return {k: E["valeurs"][k] + combi.get(k, 0) for k in CARAC}
 
 
-def attaques(E, car, sac):
+def attaques(E, car, sac, pm=MAITRISE, styles=None, pacte=False):
     out = []
-    styles = E.get("style")
-    fr, dx = mod(car["FOR"]), mod(car["DEX"])
+    styles = styles if styles is not None else ([E["style"]] if E.get("style") else [])
+    fr, dx, ch = mod(car["FOR"]), mod(car["DEX"]), mod(car["CHA"])
     vues = set()
     for o in sac:
         nom = arme_de(o)
-        if not nom or nom in vues:
+        magie = bonus_magique(o)[1]
+        if not nom or (nom, magie) in vues:
             continue
-        vues.add(nom)
+        vues.add((nom, magie))
         a = ARMES[nom]
         if a["genre"] == "dist":
             m = dx
@@ -1102,63 +1122,164 @@ def attaques(E, car, sac):
             m = max(fr, dx)
         else:
             m = fr
-        toucher = m + (MAITRISE if maitrise_arme(E, nom) else 0)
-        if styles == "Archerie" and a["genre"] == "dist":
+        if pacte and a["genre"] == "cac":
+            m = max(m, ch)
+        m += magie
+        toucher = m + (pm if (maitrise_arme(E, nom) or pacte) else 0)
+        if "Archerie" in styles and a["genre"] == "dist":
             toucher += 2
         degats = a["des"] + ("" if a["des"] == "1" else ("%+d" % m if m else ""))
         poly = [p for p in a["props"] if p.startswith("Polyvalente")]
         if poly:
             degats += " (%s%s à 2 mains)" % (poly[0][13:-1], "%+d" % m if m else "")
         botte = a["botte"] if a["botte"] and nom in E.get("bottes", []) else None
-        out.append((nom, toucher, degats, a["type"], botte))
+        etiquette = nom + (" +%d" % magie if magie else "")
+        out.append((etiquette, toucher, degats, a["type"], botte))
     mains = max(fr, dx) if E["classe"] == "Moine" else fr
     des = "1d6%+d" % mains if E["classe"] == "Moine" else "%d" % max(1, 1 + fr)
-    out.append(("Mains nues", mains + MAITRISE, des, "contondants", None))
+    out.append(("Mains nues", mains + pm, des, "contondants", None))
     return out
 
 
-def calculer(E):
-    """Toutes les valeurs de la fiche à partir des choix de l'assistant."""
+def cumuler(prog):
+    """Regroupe les choix faits aux montées de niveau."""
+    acc = {"asi": {}, "pv": [], "comps": [], "expertise": [], "tours": [], "sorts": [],
+           "manifestations": [], "styles": [], "dons": [], "arcanum": [], "grimoire": []}
+    for p in prog or []:
+        acc["pv"].append(int(p.get("pv", 0)))
+        for k, v in (p.get("asi") or {}).items():
+            acc["asi"][k] = acc["asi"].get(k, 0) + int(v)
+        for cle in ("comps", "expertise", "tours", "sorts", "manifestations", "styles", "dons",
+                    "arcanum", "grimoire"):
+            acc[cle] += list(p.get(cle, []))
+    return acc
+
+
+def caracs_niveau(E, niveau, acc):
+    car = caracs_finales(E)
+    for k, v in acc["asi"].items():
+        if k in car:
+            car[k] += v
+    if niveau >= 20 and E["classe"] == "Barbare":
+        car["FOR"], car["CON"] = min(25, car["FOR"] + 4), min(25, car["CON"] + 4)
+    if niveau >= 20 and E["classe"] == "Moine":
+        car["DEX"], car["SAG"] = min(25, car["DEX"] + 4), min(25, car["SAG"] + 4)
+    return car
+
+
+def resistances(E, niveau):
+    E = valides(E)
+    out = []
+    if E["espece"] == "Nain":
+        out.append("poison")
+    sous = ESPECES[E["espece"]]["sous"].get(E.get("heritage") or "")
+    if E["espece"] == "Drakéide" and sous:
+        out.append(sous[0])
+    if E["espece"] == "Tieffelin" and E.get("heritage") in RESISTANCES_TIEFFELIN:
+        out.append(RESISTANCES_TIEFFELIN[E["heritage"]].replace("nécrotiques", "nécrotiques"))
+    if E["classe"] == "Ensorceleur" and niveau >= 6:
+        out.append("feu")
+    if E["classe"] == "Occultiste" and niveau >= 10:
+        out.append("feu")
+    if E["classe"] == "Druide" and niveau >= 10:
+        out.append("poison")
+    return [r for i, r in enumerate(out) if r not in out[:i]]
+
+
+def calculer(E, niveau=1, prog=None, sac=None, po=None):
+    """Toutes les valeurs de la fiche, au niveau donné, à partir des choix du héros."""
+    import progression as PG
     E = valides(E)
     C = CLASSES[E["classe"]]
     S = ESPECES[E["espece"]]
-    car = caracs_finales(E)
+    classe = E["classe"]
+    niveau = max(1, min(20, int(niveau or 1)))
+    acc = cumuler(prog)
+    pm = PG.maitrise(niveau)
+    car = caracs_niveau(E, niveau, acc)
+    sac0, po0 = inventaire(E)
+    sac = sac0 if sac is None else sac
+    noms_sac = [nom_objet(o)[0] for o in sac]
+    if "Gantelets de puissance d'ogre" in noms_sac:
+        car["FOR"] = max(car["FOR"], 19)
+    if "Amulette de santé" in noms_sac:
+        car["CON"] = max(car["CON"], 19)
     mods = {k: mod(v) for k, v in car.items()}
-    sac, po = inventaire(E)
-    liste_dons = dons(E)
-    ca, source_ca = classe_armure(E, car, sac, liste_dons)
-    comps = comps_maitrisees(E)
-    expertise = [c for c in E.get("expertise", []) if c in comps]
+    po = po0 if po is None else po
+    liste_dons = dons(E) + [d for d in acc["dons"] if d not in dons(E)]
+    sous_classe = PG.SOUS_CLASSES[classe][0] if niveau >= 3 else None
+    styles = ([E["style"]] if E.get("style") else []) + acc["styles"]
+    manifs = ([E["manifestation"]] if E.get("manifestation") else []) + acc["manifestations"]
+    draconique = classe == "Ensorceleur" and niveau >= 3
+    ca, source_ca = classe_armure(E, car, sac, liste_dons, styles, draconique)
+    if classe == "Occultiste" and "Armure d'ombres" in manifs and source_ca == "sans armure":
+        ca, source_ca = max(ca, 13 + mods["DEX"]), "Armure d'ombres"
+    comps = comps_maitrisees(E) + [c for c in acc["comps"] if c not in comps_maitrisees(E)]
+    expertise = [c for c in E.get("expertise", []) + acc["expertise"] if c in comps]
     bonus_comp = {}
     for nom, k, _ in COMPETENCES:
         b = mods[k]
         if nom in comps:
-            b += MAITRISE * (2 if nom in expertise else 1)
+            b += pm * (2 if nom in expertise else 1)
+        elif classe == "Barde" and niveau >= 2:
+            b += pm // 2
         bonus_comp[nom] = b
-    pv = max(1, C["de"] + mods["CON"] + (1 if E["espece"] == "Nain" else 0))
-    init = mods["DEX"] + (MAITRISE if "Vigilant" in liste_dons else 0)
+    de_vie = C["de"]
+    par_niveau = mods["CON"] + (1 if E["espece"] == "Nain" else 0)
+    pv = de_vie + par_niveau
+    for d in acc["pv"][:niveau - 1]:
+        pv += max(1, d + par_niveau)
+    if draconique:
+        pv += niveau
+    pv = max(niveau, int(round(pv * FACTEUR_PV)))
+    sauvegardes = list(C["sauvegardes"])
+    if classe == "Moine" and niveau >= 14:
+        sauvegardes = list(CARAC)
+    if classe == "Roublard" and niveau >= 15:
+        sauvegardes += [k for k in ("SAG", "CHA") if k not in sauvegardes]
+    aura = max(1, mods["CHA"]) if classe == "Paladin" and niveau >= 6 else 0
+    bonus_sauv = {k: mods[k] + (pm if k in sauvegardes else 0) + aura for k in CARAC}
+    init = mods["DEX"] + (pm if "Vigilant" in liste_dons else 0)
     langues = ["Commun"] + list(E.get("langues", []))
-    if E["classe"] == "Roublard":
+    if classe == "Roublard":
         langues += ["Argot des voleurs"] + list(E.get("langue_roublard", []))
-    if E["classe"] == "Druide":
+    if classe == "Druide":
         langues.append("Druidique")
     magie = None
     if C["sorts"]:
         k = C["sorts"]
-        magie = dict(carac=k, dd=8 + MAITRISE + mods[k], attaque=MAITRISE + mods[k],
-                     emplacements=C["emplacements"], tours=list(E.get("tours", [])),
-                     sorts=list(E.get("sorts", [])), grimoire=list(E.get("grimoire", [])))
-        if E["classe"] == "Rôdeur":
-            magie["sorts"] = ["marque du chasseur"] + magie["sorts"]
-        if E["classe"] == "Druide":
-            magie["sorts"] = magie["sorts"] + ["communication avec les animaux"]
+        toujours = []
+        if classe == "Rôdeur":
+            toujours.append("marque du chasseur")
+        if classe == "Druide":
+            toujours.append("communication avec les animaux")
+        if classe == "Paladin" and niveau >= 2:
+            toujours.append("châtiment divin")
+        if classe == "Paladin" and niveau >= 5:
+            toujours.append("appel de destrier")
+        if classe == "Barde" and niveau >= 20:
+            toujours += ["mot de pouvoir guérisseur", "mot de pouvoir mortel"]
+        for n, liste in sorted(PG.SOUS_CLASSES[classe][3].items()):
+            if niveau >= n:
+                toujours += liste
+        sorts = list(E.get("sorts", [])) + acc["sorts"]
+        grimoire = list(E.get("grimoire", [])) + acc["grimoire"]
+        if classe == "Magicien":
+            sorts += [s for s in acc["grimoire"] if s not in sorts]
+        magie = dict(carac=k, dd=8 + pm + mods[k], attaque=pm + mods[k],
+                     emplacements=PG.emplacements(classe, niveau),
+                     tours=list(E.get("tours", [])) + acc["tours"],
+                     sorts=[s for i, s in enumerate(sorts) if s not in sorts[:i]],
+                     toujours=[s for i, s in enumerate(toujours) if s not in toujours[:i]],
+                     grimoire=[s for i, s in enumerate(grimoire) if s not in grimoire[:i]],
+                     arcanum=list(acc["arcanum"]))
     autres = []  # (titre, carac, [sorts])
     if sorts_espece(E):
         autres.append(("Espèce", E.get("carac_espece") or "CHA", sorts_espece(E)))
     for cle, liste in initiations(E):
         autres.append(("Initié à la magie (%s)" % liste, E.get(cle + "_carac", "INT"),
                        E.get(cle + "_tours", []) + E.get(cle + "_sort", [])))
-    if E.get("manifestation") == "Pacte du grimoire":
+    if "Pacte du grimoire" in manifs:
         autres.append(("Codex des ombres", "CHA",
                        E.get("codex_tours", []) + E.get("codex_rituels", [])))
     traits = list(S["traits"])
@@ -1166,22 +1287,51 @@ def calculer(E):
         traits.append((E["heritage"], S["sous"][E["heritage"]][1]))
     aptitudes = [a[:2] for a in C["aptitudes"]]
     if E.get("ordre"):
-        aptitudes.append((E["ordre"], ORDRES[E["classe"]][1][E["ordre"]]))
-    if E.get("manifestation"):
-        aptitudes.append((E["manifestation"], MANIFESTATIONS[E["manifestation"]]))
+        aptitudes.append((E["ordre"], ORDRES[classe][1][E["ordre"]]))
+    for mf in manifs:
+        desc = MANIFESTATIONS.get(mf) or dict((n, d) for n, _, _, d in
+                                              PG.MANIFESTATIONS_TOUTES).get(mf, "")
+        aptitudes.append((mf, desc))
+    for n in range(2, niveau + 1):
+        for nom, desc in PG.APTITUDES.get(classe, {}).get(n, []):
+            aptitudes.append((nom, desc))
+        if n >= 3:
+            for nom, desc in PG.SOUS_CLASSES[classe][2].get(n, []):
+                aptitudes.append((nom, desc))
+    for st in styles[1:] if classe == "Guerrier" else styles:
+        aptitudes.append(("Style : " + st, STYLES.get(st, "")))
     if C["sorts"]:
-        k = C["sorts"]
-        base_magie = mods[k] + 2
+        base_magie = mods[C["sorts"]] + pm
     else:
-        base_magie = mods["INT"] + (2 if "Arcanes" in comps else 0)
+        base_magie = mods["INT"] + (pm if "Arcanes" in comps else 0)
+    combat = dict(
+        attaques=PG.attaques_par_action(classe, niveau), rage=PG.RAGES[niveau - 1]
+        if classe == "Barbare" else 0, degats_rage=PG.degats_rage(niveau),
+        sournoise=PG.sournoise(niveau) if classe == "Roublard" else 0,
+        arts=PG.arts_martiaux(niveau) if classe == "Moine" else 0,
+        credo=niveau if classe == "Moine" and niveau >= 2 else 0,
+        souffle=PG.seconds_souffles(niveau) if classe == "Guerrier" else 0,
+        fougue=PG.fougues(niveau) if classe == "Guerrier" else 0,
+        inflexible=PG.inflexibles(niveau) if classe == "Guerrier" else 0,
+        critique=(18 if niveau >= 15 else 19) if classe == "Guerrier" and niveau >= 3 else 20,
+        imposition=5 * niveau if classe == "Paladin" else 0,
+        conduits=PG.conduits(classe, niveau), formes=PG.formes_sauvages(niveau)
+        if classe == "Druide" else 0, ennemi=PG.ennemi_jure(niveau) if classe == "Rôdeur"
+        else 0, tour_mult=PG.multiplicateur_tour(niveau), sorcellerie=2
+        if classe == "Ensorceleur" else 0, init_avantage=(classe == "Barbare" and niveau >= 7)
+        or (classe == "Guerrier" and niveau >= 3))
     return dict(
-        car=car, mods=mods, sac=sac, po=po, dons=liste_dons, ca=ca, source_ca=source_ca,
-        comps=comps, expertise=expertise, bonus_comp=bonus_comp, pv=pv, init=init,
-        vitesse=vitesse(E, car, sac), taille=E.get("taille") or S["taille"],
+        niveau=niveau, maitrise=pm, sous_classe=sous_classe, styles=styles,
+        manifestations=manifs, car=car, mods=mods, sac=sac, po=po, dons=liste_dons, ca=ca,
+        source_ca=source_ca, comps=comps, expertise=expertise, bonus_comp=bonus_comp, pv=pv,
+        init=init, vitesse=vitesse(E, car, sac), taille=E.get("taille") or S["taille"],
         vision=36 if E.get("heritage") == "Drow" else S["vision"],
-        perception=10 + bonus_comp["Perception"], sauvegardes=C["sauvegardes"],
-        langues=langues, outils=outils_maitrises(E), magie=magie, autres_sorts=autres,
-        traits=traits, aptitudes=aptitudes, attaques=attaques(E, car, sac),
-        jeu={"force": mods["FOR"] + (2 if "Athlétisme" in comps else 0),
-             "ruse": mods["DEX"] + (2 if "Discrétion" in comps or "Escamotage" in comps else 0),
+        perception=10 + bonus_comp["Perception"], sauvegardes=sauvegardes,
+        bonus_sauv=bonus_sauv, langues=langues, outils=outils_maitrises(E), magie=magie,
+        autres_sorts=autres, traits=traits, aptitudes=aptitudes,
+        attaques=attaques(E, car, sac, pm, styles, "Pacte de la lame" in manifs),
+        resist=resistances(E, niveau), combat=combat, de_vie=de_vie,
+        jeu={"force": mods["FOR"] + (pm if "Athlétisme" in comps else 0),
+             "ruse": mods["DEX"] + (pm if "Discrétion" in comps or "Escamotage" in comps
+                                    else 0),
              "magie": base_magie})

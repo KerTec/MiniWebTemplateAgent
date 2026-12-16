@@ -1,0 +1,321 @@
+# La Grotte chantante
+# Adaptation française libre pour « La Tour de Cendre » (2026), d'après
+# « The Singing Cave » de Mark J Allen, One Page Dungeon Contest 2009.
+# Œuvre originale sous licence Creative Commons Paternité - Partage dans les mêmes
+# conditions 2.5 ; cette adaptation est publiée sous licence CC BY-SA 4.0
+# (https://creativecommons.org/licenses/by-sa/4.0/).
+# Monstres : SRD 5.2.1 de Wizards of the Coast LLC, CC BY 4.0, ajustés pour un héros seul.
+
+titre: La Grotte chantante
+original: The Singing Cave
+auteur: Mark J Allen (One Page Dungeon Contest 2009)
+licence: CC BY-SA 2.5 → adaptation CC BY-SA 4.0
+lien: https://www.dungeoncontest.com/
+niveau: 2
+ordre: 3
+lieu: Grotte chantante
+resume: Des hommes-lézards brigands pillent les routes depuis une grotte à flanc de colline. Les villageois vous paient pour les en déloger. Personne ne vous a parlé du chant qui monte, la nuit, du fond de la grotte…
+debut: entree
+
+monstre Abeille tueuse = Guêpe géante | PV 9 | att Dard +3 1d4+2 perforants +1d4 poison | f
+monstre Rat géant affamé = Rat géant | PV 6 | att Morsure +3 1d4+1 perforants
+monstre Veuve noire géante = Araignée géante | PV 18
+monstre Charognard rampant | CA 13 | PV 26 | px 200 | type monstruosité | att Tentacules +4 1d4+2 poison paralysé CON 11 | att Morsure +4 1d6+2 perforants
+monstre Homme-lézard brigand = Homme-lézard | PV 12 | att Trident +3 1d6+1 perforants | nb 1
+monstre Harpie chanteuse = Harpie | PV 17 | att Griffes +3 2d4+1 tranchants | sp Chant captivant 5 SAG 11 2d4 psychiques | f
+
+monstre Crapaud des mares = Crapaud géant | PV 22 | att Morsure +3 1d6+1 perforants +1d4 poison
+
+objet Anneau de marche sur l'eau: Il vous permet de marcher sur l'eau comme sur la terre ferme.
+objet Boule de cristal (100 po): Une boule de cristal trouble. Elle ne montre plus rien, mais un devin la paierait cher.
+objet Baguette de paralysie (75 po): Une baguette d'os gravée. Ses charges sont épuisées, mais un mage la rachèterait.
+objet Rubis (50 po): Un rubis brut, rouge sombre.
+objet Bijoux des harpies (120 po): Bagues, broches et colliers arrachés aux voyageurs.
+objet Corde d'escalade: Une corde qui grimpe et s'attache toute seule sur ordre.
+objet Gantelets de puissance d'ogre: Ces gantelets portent votre Force à 19.
+
+== entree | Entrée de la grotte
+Sous un rideau de lianes mortes, une ouverture basse. À l'intérieur, des lettres rouges sur la roche : « PRENEZ GARDE AU CHANT MAUDIT », au-dessus d'un crâne barré d'une croix noire. L'air est humide, le sol couvert de vase.
+* Entrer -> gouffre
+* {!drapeau:mille_pattes} Faire le tour de la colline -> trou_plafond
+
+== trou_plafond | Flanc de colline
+Un petit trou dans la roche laisse filtrer un bruit de pattes innombrables. En jetant un œil, vous voyez un nid de mille-pattes géants contre une paroi.
+* Lancer une torche dans le trou pour les déloger -> nid_brule
+* Revenir à l'entrée -> entree
+
+== nid_brule | Flanc de colline
+!drapeau mille_pattes
+!xp 15
+La torche tombe en plein nid. Un grouillement furieux, puis plus rien : les mille-pattes ont fui par une fissure. Un passage de moins à craindre.
+* Revenir à l'entrée -> entree
+
+== gouffre | Gouffre aux abeilles
+!si drapeau:planche -> carrefour
+Un gouffre de quinze mètres, franchi par une planche étroite. Sur la paroi d'en face, une ruche énorme bourdonne. Au fond du gouffre, quelque chose brille dans une flaque.
+* Traverser la planche lentement, sans bruit [Discrétion 11] -> planche_ok / abeilles
+* Traverser en courant [Acrobaties 12] -> planche_ok / abeilles
+* {objet:Corde d'escalade} Descendre au fond du gouffre avec la corde -> fond_gouffre
+
+== abeilles | Gouffre aux abeilles
+La ruche se réveille ! Deux abeilles tueuses grosses comme des chats fondent sur vous, au milieu de la planche.
+!combat Abeille tueuse*2 -> abeilles_vaincues | fuite -> entree
+
+== abeilles_vaincues | Gouffre aux abeilles
+!drapeau planche
+!xp 25
+Les abeilles tombent dans le vide. Vous finissez de traverser, le cœur battant, et cassez un rayon de miel au passage.
+* Continuer -> carrefour
+
+== planche_ok | Gouffre aux abeilles
+!drapeau planche
+!xp 15
+La planche grince, la ruche bourdonne… et vous voilà de l'autre côté.
+* Continuer -> carrefour
+
+== fond_gouffre | Fond du gouffre
+!drapeau anneau
+!objet Anneau de marche sur l'eau
+!xp 25
+Au fond du gouffre, dans une flaque, un anneau d'argent froid au toucher et une vieille boussole rouillée. L'anneau rend l'eau dure comme la pierre sous vos pieds.
+* Remonter -> carrefour
+
+== carrefour | Carrefour des galeries
+Les galeries partent dans toutes les directions. Une source jaillit d'un rocher sculpté. Une odeur de fumier vient de l'ouest, une puanteur de cadavre du nord. Au loin, un son mélodieux, à peine audible, semble venir des profondeurs.
+* Boire à la source sculptée -> source_bizarre
+* L'odeur de fumier, à l'ouest -> rats
+* Un passage tapissé de toiles -> toiles
+* La puanteur de cadavre, au nord -> eboulis
+* Un éboulis cache une porte de pierre -> tunnel
+* {!drapeau:anneau} Revenir au gouffre et chercher ce qui brille -> gouffre_bas
+* Sortir de la grotte -> sortie
+
+== gouffre_bas | Gouffre aux abeilles
+L'éclat brille tout au fond du gouffre, quinze mètres plus bas.
+* Descendre en escalade [Athlétisme 13] -> fond_gouffre / chute
+* Revenir -> carrefour
+
+== chute | Gouffre aux abeilles
+!degats 2d6 contondants
+La paroi s'effrite sous vos doigts ! Vous dégringolez jusqu'au fond, le souffle coupé.
+* Fouiller la flaque -> fond_gouffre
+
+== source_bizarre | Source sculptée
+!degats 1d4 psychiques
+Vous buvez une gorgée. Aussitôt, des tentacules roses jaillissent des murs et vous enlacent ! Vous vous débattez en hurlant… et ils disparaissent. Une hallucination. Vous avez mal au crâne, et l'eau a un goût de violette.
+* Revenir au carrefour -> carrefour
+
+== rats | Nid de rats
+!si drapeau:rats -> rats_vide
+Une salle couverte de fumier, où grouillent des rats géants. L'odeur vous retourne l'estomac.
+* Combattre les rats -> rats_combat
+* Reculer -> carrefour
+
+== rats_combat | Nid de rats
+!combat Rat géant affamé*3 -> rats_vaincus | fuite -> carrefour
+
+== rats_vaincus | Nid de rats
+!drapeau rats
+!xp 25
+Les rats s'enfuient ou meurent. En fouillant le fumier en retenant votre souffle, vous trouvez une boule de cristal trouble.
+* Fouiller le fumier [sauv CON 11] -> boule / nausee
+
+== boule | Nid de rats
+!objet Boule de cristal
+Vous dégagez la boule de cristal sans rendre votre déjeuner. Un exploit.
+* Revenir au carrefour -> carrefour
+
+== nausee | Nid de rats
+!degats 1d4 poison
+!objet Boule de cristal
+Vous vomissez tripes et boyaux… mais la boule de cristal est à vous.
+* Revenir au carrefour -> carrefour
+
+== rats_vide | Nid de rats
+Du fumier, et des rats morts.
+* Revenir au carrefour -> carrefour
+
+== toiles | Salle des toiles
+!si drapeau:araignee -> os
+Des toiles épaisses tapissent la galerie du sol au plafond. Plus loin, un éclat d'os.
+* Brûler les toiles avec une torche -> araignee
+* Se faufiler entre les fils sans en toucher un [Acrobaties 12] -> os / araignee
+
+== araignee | Repaire de l'araignée
+Les fils vibrent. Une veuve noire géante descend du plafond, ses huit yeux braqués sur vous.
+!combat Veuve noire géante -> araignee_vaincue | fuite -> carrefour
+
+== araignee_vaincue | Repaire de l'araignée
+!drapeau araignee
+!or 85
+!objet Baguette de paralysie
+!xp 25
+Dans le nid de l'araignée, parmi des ossements, une bourse de quatre-vingt-cinq pièces d'or et une baguette d'os gravée.
+* Continuer vers la salle des os -> os
+
+== os | Salle des os
+!si drapeau:corde -> os_vide
+Le sol est jonché d'ossements qui craquent sous vos pas. Dans un recoin, une corde soigneusement enroulée, presque neuve.
+!drapeau corde
+!objet Corde d'escalade
+* Revenir au carrefour -> carrefour
+
+== os_vide | Salle des os
+Des os, partout.
+* Revenir au carrefour -> carrefour
+
+== eboulis | Éboulis
+!si drapeau:charognard -> eboulis_vide
+Derrière un éboulis, un charognard rampant, long ver aux tentacules luisants, dévore le cadavre d'un homme-lézard. Le chant mélodieux est plus net ici.
+* L'attaquer pendant qu'il mange [Discrétion 12] -> charognard_surpris / charognard_combat
+* Le contourner en silence [Discrétion 14] -> lac / charognard_combat
+* Reculer -> carrefour
+
+== charognard_surpris | Éboulis
+Vous frappez avant qu'il ne relève la tête !
+!combat Charognard rampant -> charognard_vaincu | fuite -> carrefour
+
+== charognard_combat | Éboulis
+Le charognard se retourne et fouette l'air de ses tentacules paralysants.
+!combat Charognard rampant -> charognard_vaincu | fuite -> carrefour
+
+== charognard_vaincu | Éboulis
+!drapeau charognard
+!or 250
+!objet Rubis ×2
+!xp 50
+Sur le cadavre de l'homme-lézard, une bourse de deux cent cinquante pièces d'or, et deux rubis tombés dans les pierres.
+* Continuer vers le nord -> lac
+
+== eboulis_vide | Éboulis
+Des restes de charognard et d'homme-lézard.
+* Continuer vers le nord -> lac
+* Revenir au carrefour -> carrefour
+
+== tunnel | Tunnel caché
+!si drapeau:crapaud -> lac
+Derrière l'éboulis, une porte de pierre secrète, usée par les passages. Les hommes-lézards l'utilisent. Avant elle, une mare où somnole un crapaud géant.
+* Passer sans réveiller le crapaud [Discrétion 11] -> lac / crapaud
+* Combattre le crapaud -> crapaud
+
+== crapaud | Tunnel caché
+!combat Crapaud des mares -> crapaud_vaincu | fuite -> carrefour
+
+== crapaud_vaincu | Tunnel caché
+!drapeau crapaud
+!xp 15
+Le crapaud s'effondre dans sa mare. La porte secrète est à vous.
+* Passer la porte -> lac
+
+== lac | Caverne inondée
+!si drapeau:lezards -> lac_calme
+Une caverne à moitié inondée, où se dressent trois huttes de boue. Des hommes-lézards brigands montent la garde, tridents en main. Le chant se fait plus fort, venu d'au-delà de l'eau.
+* Les attaquer -> lezards_combat
+* Les intimider : leurs maîtres chanteuses ne les protégeront pas [Intimidation 13] -> lezards_fuite / lezards_combat
+* Reculer -> carrefour
+
+== lezards_combat | Caverne inondée
+Deux hommes-lézards vous chargent dans l'eau jusqu'aux genoux.
+!combat Homme-lézard brigand*2 -> lezards_vaincus | fuite -> carrefour
+
+== lezards_vaincus | Caverne inondée
+!drapeau lezards
+!xp 50
+Les brigands sont vaincus. Leur butin doit être quelque part : un sac lesté de pierres repose au fond de l'eau.
+* Plonger chercher le sac [Athlétisme 11] -> butin / plongee_ratee
+* {objet:Anneau de marche sur l'eau} Marcher sur l'eau jusqu'au sac et le remonter -> butin
+* Suivre le chant le long d'une corniche -> corniche
+
+== lezards_fuite | Caverne inondée
+!drapeau lezards
+!xp 50
+Les hommes-lézards échangent des sifflements inquiets… puis s'enfuient par la porte secrète. Leur butin est resté au fond de l'eau.
+* Plonger chercher le sac [Athlétisme 11] -> butin / plongee_ratee
+* Suivre le chant le long d'une corniche -> corniche
+
+== plongee_ratee | Caverne inondée
+!degats 1d6 contondants
+L'eau est plus froide et plus profonde que prévu ; vous remontez à bout de souffle, sans le sac.
+* Réessayer [Athlétisme 11] -> butin / plongee_ratee
+* Suivre le chant le long d'une corniche -> corniche
+
+== butin | Caverne inondée
+!si drapeau:butin -> lac_calme
+!drapeau butin
+!or 400
+!objet Rubis ×3
+!xp 15
+Dans le sac : quatre cents pièces d'or et trois rubis. Les pillages de toute une saison.
+* Suivre le chant le long d'une corniche -> corniche
+
+== lac_calme | Caverne inondée
+Les huttes de boue sont vides.
+* {!drapeau:butin} Plonger chercher le sac [Athlétisme 11] -> butin / plongee_ratee
+* Suivre le chant le long d'une corniche -> corniche
+* Revenir au carrefour -> carrefour
+
+== corniche | Corniche
+Une corniche large de deux pieds longe l'eau noire. Le chant devient limpide, beau à pleurer. Il vous appelle. Vos pieds avancent tout seuls vers le bord…
+* Résister au chant [sauv SAG 12] -> autel / chute_eau
+* Vous boucher les oreilles avec de la cire ou du tissu -> autel
+
+== chute_eau | Corniche
+!degats 1d6 contondants
+Vous marchez dans le vide et tombez dans l'eau glacée ! Le choc brise l'enchantement. Vous regagnez la corniche, ruisselant.
+* Continuer, les oreilles bouchées -> autel
+
+== autel | Autel des harpies
+Un bloc de pierre taché de sang séché. Des chaînes scellées aux murs. Le tribut des hommes-lézards : quelques pièces dans une bourse vide de sens. Au-delà, dans une grotte inondée, deux harpies chantent sur un nid d'os. Elles se taisent en vous voyant.
+* Les affronter -> harpies
+* Lancer un défi pour les attirer une à une [Tromperie 13] -> harpie_seule / harpies
+
+== harpies | Antre des harpies
+Les harpies s'envolent en hurlant et plongent sur vous, griffes en avant !
+!combat Harpie chanteuse*2 -> harpies_vaincues | fuite -> corniche
+
+== harpie_seule | Antre des harpies
+Votre défi pique l'orgueil de l'une d'elles, qui plonge seule pour vous prouver sa supériorité. L'autre reste perchée, curieuse.
+!combat Harpie chanteuse -> harpies_vaincues | fuite -> corniche
+
+== harpies_vaincues | Antre des harpies
+!drapeau harpies
+!xp 75
+Le chant s'est tu pour de bon. Dans le nid, une boîte de fer et, accrochés à un os, des gantelets cloutés.
+* Ouvrir la boîte de fer [Escamotage 12] -> coffre_ok / coffre_poison
+* Prendre les gantelets -> gantelets
+
+== coffre_poison | Antre des harpies
+!degats 2d4 poison
+!or 200
+!objet Bijoux des harpies
+!xp 15
+Une aiguille empoisonnée vous pique le pouce. Le poison vous brûle, mais la boîte contient deux mille pièces d'argent (deux cents pièces d'or) et des bijoux.
+* Prendre les gantelets -> gantelets
+
+== coffre_ok | Antre des harpies
+!or 200
+!objet Bijoux des harpies
+!xp 25
+Vous désarmez l'aiguille empoisonnée du couvercle. Deux mille pièces d'argent (deux cents pièces d'or), et des bijoux.
+* Prendre les gantelets -> gantelets
+
+== gantelets | Antre des harpies
+!objet Gantelets de puissance d'ogre
+Des gantelets cloutés, lourds et chauds. Dès que vous les enfilez, une force d'ogre parcourt vos bras.
+* Sortir de la grotte -> sortie
+
+== sortie | Village
+!si drapeau:harpies -> fin_harpies
+!si drapeau:lezards -> fin_lezards
+!fin fuite
+Vous ressortez de la grotte. Les brigands courent toujours, et le chant résonnera encore cette nuit.
+
+== fin_lezards | Village
+!fin victoire
+!or 40
+Les hommes-lézards sont partis, et les routes redeviennent sûres… le jour. La nuit, le chant monte encore de la colline : quelque chose y règne toujours.
+
+== fin_harpies | Village
+!fin victoire
+!or 80
+Vous révélez au village le secret de la grotte : les brigands obéissaient à deux harpies. Désormais, le chant s'est tu. Les villageois vous paient, et un barde s'empresse de composer une chanson sur vous… une chanson nettement moins envoûtante.

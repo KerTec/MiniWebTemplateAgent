@@ -1,0 +1,410 @@
+"""Carte des aventures : choix de l'aventure, verrous par niveau, choix du héros."""
+import aventures as AV
+import heros as H
+import regles as R
+import progression as PG
+import ui
+from ui import Option, m
+
+TAG_LARGEUR = 12
+
+
+def niveau_max(sauvees):
+    return max([H.niveau_de(p) for p in sauvees.values() if p and H.moderne(p)] or [0])
+
+
+def qui_peut(sauvees, niveau):
+    """Héros modernes assez forts pour une aventure : [(n, p)]."""
+    return [(k, p) for k, p in sorted(sauvees.items())
+            if p and H.moderne(p) and H.niveau_de(p) >= niveau]
+
+
+def apercu_aventure(adv, p, sauvees):
+    me = adv["meta"]
+    lignes = [m("d") + "%s · %s" % (me.get("auteur", "?"), me.get("licence", "?"))]
+    if me.get("original"):
+        lignes.append(m("d") + "Titre original : " + me["original"])
+    statut = []
+    rec = p.get("faites", {}).get(adv["id"])
+    if rec and rec.get("fois"):
+        statut.append("terminée %d fois" % rec["fois"])
+    lignes.append(m("a") + "Niveau %d · %d XP" % (adv["niveau"], adv["xp"]) + (
+        m("v") + " · " + ", ".join(statut) if statut else ""))
+    if H.niveau_de(p) < adv["niveau"]:
+        autres = qui_peut(sauvees, adv["niveau"])
+        if autres:
+            lignes.append(m("A") + "Jouable avec " + ", ".join(
+                "%s (niv %d)" % (q["nom"], H.niveau_de(q)) for _, q in autres))
+        else:
+            lignes.append(m("r") + "Verrouillée : un de vos héros doit atteindre le niveau %d."
+                          % adv["niveau"])
+    lignes += ["", m("t") + me.get("resume", "")]
+    return (adv["titre"].upper(), "\n".join(lignes))
+
+
+def ecran(titre, droite, haut_extra, rangs, pos, debut, message, flash=False):
+    W = ui.largeur_utile()
+    cols, rows = ui.taille()
+    haut = [ui.bandeau(titre, droite)] + haut_extra
+    item = rangs[pos]
+    besoin = 0
+    if item.get("apercu"):
+        besoin = min(9, len(ui.envelopper(item["apercu"][1], W - 4)))
+    dispo = rows - len(haut) - 1
+    hb = besoin + 2 if besoin and dispo - (besoin + 3) >= 6 else 0
+    hl = min(len(rangs), dispo - (hb + 1 if hb else 0))
+    d = ui._debut(len(rangs), hl, pos, debut)
+    barres = ui._barre_defilement(len(rangs), hl, d)
+    corps = []
+    for i in range(d, d + hl):
+        r = rangs[i]
+        if r["genre"] == "section":
+            t = " " + r["label"] + " "
+            corps.append(m("f") + "──" + m("a") + t + m("f") + "─" * max(0, W - 4 - ui.largeur(
+                t)) + " " + barres[i - d])
+        else:
+            corps.append(ui._rangee(r["label"], r.get("tag", ""), i == pos, flash,
+                                    r.get("inactif"), marque=r.get("marque"), fin=barres[i - d]))
+    if hb:
+        corps += [""] + ui.boite(item["apercu"][0], item["apercu"][1], hb)
+    aide = message or ui.pied(("↑↓", "parcourir"), ("→", "choisir"), ("i", "sac"))
+    return ui._composer(haut, corps, aide), d
+
+
+def liste(titre, droite, haut_extra, rangs, defaut, n, p):
+    """Renvoie l'index choisi, ou None (retour)."""
+    choix = [i for i, r in enumerate(rangs) if r["genre"] != "section"]
+    pos = defaut if defaut in choix else choix[0]
+    debut, premier, message = 0, True, None
+    while True:
+        lignes, debut = ecran(titre, droite, haut_extra, rangs, pos, debut, message)
+        if premier:
+            ui.transition(lignes)
+            premier = False
+        else:
+            ui.peindre(lignes)
+        message = None
+        k = ui.touche()
+        if k in ui.HAUT or k in ui.BAS:
+            sens = -1 if k in ui.HAUT else 1
+            j = choix.index(pos)
+            pos = choix[(j + sens) % len(choix)]
+        elif k in ("i", "I"):
+            H.inventaire(n, p)
+            premier = True
+        elif k in ui.VALIDER or k in ui.DROITE:
+            r = rangs[pos]
+            if r.get("refus"):
+                message = m("r") + r["refus"]
+                continue
+            ui._eclair(ecran(titre, droite, haut_extra, rangs, pos, debut, None, True)[0])
+            return pos
+        elif k in ui.GAUCHE or k in ui.RETOUR:
+            return None
+
+
+def construire(n, p, sauvees, histoire_test):
+    rangs, actions = [], []
+    maxi = niveau_max(sauvees)
+    niv = H.niveau_de(p)
+    if p.get("aventure"):
+        adv = AV.par_id(p["aventure"]["id"])
+        if adv:
+            rangs.append(dict(genre="item", label="Reprendre : " + adv["titre"],
+                              tag="en cours", marque=("▶", "A"),
+                              apercu=("REPRENDRE", m("t") + "Vous en étiez à : " + m("b") + (
+                                  adv["scenes"].get(p["aventure"]["scene"], {}).get("lieu")
+                                  or adv["lieu"]) + "\n\n" + m("d") + "Finissez ou abandonnez "
+                                  "cette aventure avant d'en commencer une autre.")))
+            actions.append(("reprendre", adv))
+            rangs.append(dict(genre="item", label="Abandonner l'aventure en cours", tag="",
+                              marque=("✕", "r"), apercu=("ABANDONNER", m(
+                                  "t") + "Vous rentrez au refuge. L'expérience déjà gagnée "
+                                         "dans l'aventure est conservée.")))
+            actions.append(("abandonner", adv))
+        else:
+            p["aventure"] = None
+    if H.moderne(p) and PG.niveau_pour(p.get("xp", 0)) > niv:
+        rangs.append(dict(genre="item", label="Monter au niveau %d !" % (niv + 1), tag="",
+                          marque=("✦", "A"), apercu=("MONTÉE DE NIVEAU", m(
+                              "t") + "Votre expérience vous permet de progresser.")))
+        actions.append(("monter", None))
+    en_cours = bool(p.get("aventure"))
+    prevues = AV.a_venir()
+    jouables = AV.catalogue()
+    niveaux = sorted(set([a["niveau"] for a in jouables] + [x[0] for x in prevues]))
+    for nv in niveaux:
+        rangs.append(dict(genre="section", label="NIVEAU %d" % nv))
+        actions.append(None)
+        for adv in [a for a in jouables if a["niveau"] == nv]:
+            fait = p.get("faites", {}).get(adv["id"], {}).get("fois")
+            debloque = maxi >= nv
+            if not H.moderne(p):
+                marque, tag, refus = ("·", "x"), "", "Ce héros vient d'une ancienne " \
+                                                    "version : il ne joue que l'histoire test."
+            elif not debloque:
+                marque, tag, refus = ("✕", "x"), "niv %d requis" % nv, \
+                    "Verrouillée : atteignez le niveau %d avec un de vos héros." % nv
+            elif en_cours:
+                marque, tag, refus = ("✓", "v") if fait else ("○", "a"), "%d XP" % adv["xp"], \
+                    "Terminez ou abandonnez d'abord l'aventure en cours."
+            else:
+                marque = ("✓", "v") if fait else ("○", "a")
+                tag, refus = "%d XP" % adv["xp"], None
+                if niv < nv:
+                    tag = "autre héros"
+            rangs.append(dict(genre="item", label=adv["titre"], tag=tag, marque=marque,
+                              inactif=not debloque, refus=refus,
+                              apercu=apercu_aventure(adv, p, sauvees)))
+            actions.append(("jouer", adv))
+        for nv2, titre, auteur, licence, resume in prevues:
+            if nv2 != nv:
+                continue
+            rangs.append(dict(genre="item", label=titre, tag="à venir", marque=("…", "f"),
+                              inactif=True, refus="Cette aventure est en cours d'adaptation.",
+                              apercu=(titre.upper(), m("d") + "%s · %s" % (auteur, licence)
+                                      + "\n" + m("a") + "Niveau %d · en cours d'adaptation"
+                                      % nv2 + "\n\n" + m("t") + resume)))
+            actions.append(None)
+    rangs.append(dict(genre="section", label="REFUGE"))
+    actions.append(None)
+    rangs.append(dict(genre="item", label="Échoppe du refuge", tag="%d po" % p.get("po", 0),
+                      marque=("▸", "a"), apercu=("ÉCHOPPE", m("t") + "Potions, armes et "
+                                                 "armures contre votre or ; rachat de vos "
+                                                 "trésors d'aventure.")))
+    actions.append(("echoppe", None))
+    rangs.append(dict(genre="item", label="Fiche et sac", tag="i", marque=("▸", "a"),
+                      apercu=("FICHE ET SAC", m("t") + "Votre équipement et votre fiche "
+                                                       "complète.")))
+    actions.append(("sac", None))
+    if histoire_test:
+        rangs.append(dict(genre="item", label="Histoire test", tag="", marque=("▸", "a"),
+                          apercu=("HISTOIRE TEST", m("t") + "La petite histoire d'essai du "
+                                                            "début, inchangée.")))
+        actions.append(("test", None))
+    rangs.append(dict(genre="item", label="Menu principal", tag="", marque=("◂", "a"),
+                      apercu=("MENU PRINCIPAL", m("t") + "Votre héros est sauvegardé.")))
+    actions.append(("menu", None))
+    return rangs, actions
+
+
+MARCHANDISES = [("Potion de soins", 50), ("Potion de soins supérieurs", 150),
+                ("Potion de soins majeurs", 450), ("Potion de soins suprêmes", 1350)]
+PRIX_ARMES = {"Bâton de combat": 1, "Dague": 2, "Gourdin": 1, "Hachette": 5, "Javeline": 1,
+              "Lance": 1, "Marteau léger": 2, "Masse d'armes": 5, "Massue": 1, "Serpe": 1,
+              "Arbalète légère": 25, "Arc court": 25, "Fronde": 1, "Cimeterre": 25,
+              "Coutille": 20, "Épée à deux mains": 50, "Épée courte": 10, "Épée longue": 15,
+              "Fléau d'armes": 10, "Hache à deux mains": 30, "Hache d'armes": 10,
+              "Hallebarde": 20, "Maillet d'armes": 10, "Marteau de guerre": 15,
+              "Morgenstern": 15, "Pic de guerre": 5, "Pique": 5, "Rapière": 25, "Trident": 5,
+              "Arbalète lourde": 50, "Arc long": 50}
+PRIX_ARMURES = {"Armure de cuir": 10, "Armure de cuir clouté": 45, "Chemise de mailles": 50,
+                "Cotte de mailles": 75, "Bouclier": 10}
+MUNITIONS = {"Arc court": "Flèche ×20", "Arc long": "Flèche ×20",
+             "Arbalète légère": "Carreau ×20", "Arbalète lourde": "Carreau ×20",
+             "Fronde": "Bille de fronde ×20"}
+
+
+def acheter(n, p, nom, prix):
+    if p.get("po", 0) < prix:
+        ui.annonce("ÉCHOPPE", m("r") + "Il vous manque %d pièces d'or." % (prix - p.get(
+            "po", 0)), droite="%d po" % p.get("po", 0))
+        return False
+    p["po"] -= prix
+    H.ajouter_objet(p, nom)
+    if nom in MUNITIONS and not any(R.nom_objet(o)[0] == R.nom_objet(MUNITIONS[nom])[0]
+                                    for o in p["sac"]):
+        H.ajouter_objet(p, MUNITIONS[nom])
+    H.rafraichir(p)
+    H.sauver(n, p)
+    return True
+
+
+def prix_vente(objet):
+    """Prix de rachat d'un objet du sac (0 : l'échoppe n'en veut pas)."""
+    base = R.nom_objet(objet)[0]
+    if base in H.VALEURS:  # gemmes, bijoux, curiosités : à leur valeur
+        return H.VALEURS[base]
+    for nom, prix in MARCHANDISES:
+        if nom == base:
+            return prix // 2
+    nom, bonus = R.bonus_magique(base)
+    if bonus and (nom in PRIX_ARMES or nom in PRIX_ARMURES):
+        return {1: 250, 2: 1000}.get(bonus, 4000)
+    return (PRIX_ARMES.get(base) or PRIX_ARMURES.get(base) or 0) // 2
+
+
+def vendre(n, p):
+    defaut = 0
+    while True:
+        P = H.fiche(p)
+        objets = [o for o in p["sac"] if prix_vente(o)]
+        if not objets:
+            ui.annonce("VENDRE", m("t") + "Vous n'avez rien que l'échoppe veuille racheter.",
+                       droite="%d po" % p.get("po", 0))
+            return
+        opts = []
+        for o in objets:
+            titre, texte = H.apercu_objet(o)
+            base = R.nom_objet(o)[0]
+            essai = dict(p, sac=list(p["sac"]))
+            H.retirer_objet(essai, base)
+            Q = H.fiche(essai)
+            if Q["ca"] != P["ca"]:
+                texte += "\n" + m("r") + "Vous la portez : votre CA passerait de %d à %d." % (
+                    P["ca"], Q["ca"])
+            elif set(a[0] for a in Q["attaques"]) != set(a[0] for a in P["attaques"]):
+                texte += "\n" + m("d") + "Vous n'auriez plus cette arme en main."
+            opts.append(Option(o, "+%d po" % prix_vente(o), apercu=(titre, texte)))
+        opts.append(Option("Retour"))
+        i = ui.choisir("VENDRE", opts, defaut=min(defaut, len(opts) - 1),
+                       droite="%d po · CA %d" % (p.get("po", 0), P["ca"]),
+                       intro=m("d") + "Trésors à leur valeur ; équipement et potions à "
+                       "moitié prix.")
+        if i is None or i == len(opts) - 1:
+            return
+        defaut = i
+        base = R.nom_objet(objets[i])[0]
+        prix = prix_vente(objets[i])
+        if H.retirer_objet(p, base):
+            p["po"] = p.get("po", 0) + prix
+            H.rafraichir(p)
+            H.sauver(n, p)
+
+
+def rayon(n, p, titre, articles):
+    defaut = 0
+    while True:
+        opts = []
+        P = H.fiche(p)
+        for nom, prix in articles:
+            deja = sum(R.nom_objet(o)[1] for o in p["sac"] if R.nom_objet(o)[0] == nom)
+            if nom in R.ARMES:
+                a = R.ARMES[nom]
+                maitrise = R.maitrise_arme(R.valides(p["choix"]), nom)
+                texte = m("t") + "%s %s · %s" % (a["des"], a["type"], ", ".join(a["props"])
+                                                 or "aucune propriété")
+                texte += "\n" + (m("v") + "Vous la maîtrisez." if maitrise else m(
+                    "r") + "Vous ne la maîtrisez pas.")
+            elif nom in R.ARMURES or nom == "Bouclier":
+                texte = H.apercu_objet(nom)[1]
+                cats = R.armures_maitrisees(R.valides(p["choix"]))
+                cat = "bouclier" if nom == "Bouclier" else R.ARMURES[nom][1]
+                texte += "\n" + (m("v") + "Vous la maîtrisez." if cat in cats else m(
+                    "r") + "Vous ne la maîtrisez pas : inutile pour vous.")
+            else:
+                texte = m("t") + "Rend %s PV." % H.soin_objet(nom)
+            if deja:
+                texte += "\n" + m("d") + "Vous en avez %d." % deja
+            opts.append(Option(nom, "%d po" % prix, apercu=(nom.upper(), texte)))
+        opts.append(Option("Retour"))
+        i = ui.choisir(titre, opts, defaut=defaut, droite="%d po · CA %d" % (
+            p.get("po", 0), P["ca"]))
+        if i is None or i == len(opts) - 1:
+            return
+        defaut = i
+        acheter(n, p, *articles[i])
+
+
+def echoppe(n, p):
+    while True:
+        opts = [Option("Potions de soins", apercu=("POTIONS", m("t") + "Pour ne pas finir "
+                                                   "au fond d'un donjon.")),
+                Option("Armes", apercu=("ARMES", m("t") + "Toutes les armes courantes et de "
+                                        "guerre du SRD.")),
+                Option("Armures et boucliers", apercu=("ARMURES", m("t") + "Votre CA se met "
+                                                       "à jour dès l'achat.")),
+                Option("Vendre", "%d objets" % len([o for o in p["sac"] if prix_vente(o)]),
+                       apercu=("VENDRE", m("t") + "Gemmes, bijoux et curiosités rapportés "
+                               "d'aventure, à leur valeur. Armes, armures et potions à "
+                               "moitié prix.")),
+                Option("Quitter l'échoppe")]
+        i = ui.choisir("ÉCHOPPE DU REFUGE", opts, droite="%d po" % p.get("po", 0),
+                       intro=m("d") + "« Des remèdes pour la route ? Une lame neuve ? »")
+        if i is None or i == 4:
+            return
+        if i == 3:
+            vendre(n, p)
+        elif i == 0:
+            rayon(n, p, "POTIONS", MARCHANDISES)
+        elif i == 1:
+            rayon(n, p, "ARMES", sorted(PRIX_ARMES.items(), key=lambda x: (x[1], x[0])))
+        else:
+            rayon(n, p, "ARMURES", sorted(PRIX_ARMURES.items(), key=lambda x: x[1]))
+
+
+def choisir_heros(adv, sauvees):
+    candidats = qui_peut(sauvees, adv["niveau"])
+    if len(candidats) == 1:
+        return candidats[0]
+    opts = [Option(q["nom"], "%s niv %d" % (q["classe"], H.niveau_de(q)), apercu=(
+        q["nom"].upper(), m("t") + "PV %d / %d · %d XP" % (q["vie"], q["pvmax"],
+                                                         q.get("xp", 0))))
+            for _, q in candidats]
+    i = ui.choisir("QUEL HÉROS ?", opts, intro=m("d") + "« %s » demande le niveau %d." % (
+        adv["titre"], adv["niveau"]))
+    return None if i is None else candidats[i]
+
+
+def hub(n, p, histoire_test=None):
+    """Boucle de la carte ; renvoie quand le joueur revient au menu principal."""
+    import montee
+    defaut = 0
+    while True:
+        sauvees = H.parties()
+        sauvees[n] = p
+        if H.moderne(p) and not p.get("aventure") and p["vie"] < p["pvmax"]:
+            H.repos_long(p)
+            H.sauver(n, p)
+        rangs, actions = construire(n, p, sauvees, histoire_test)
+        if defaut >= len(rangs) or rangs[defaut]["genre"] == "section":
+            defaut = next((i for i, a in enumerate(actions) if a and a[0] in (
+                "reprendre", "monter")), None)
+            if defaut is None:
+                defaut = next((i for i, a in enumerate(actions) if a and a[0] == "jouer" and
+                               not rangs[i].get("refus") and not p.get("faites", {}).get(
+                                   a[1]["id"])), next(i for i, a in enumerate(actions) if a))
+        niv = H.niveau_de(p)
+        haut = [H.barre_xp(p)]
+        if H.moderne(p):
+            suite = PG.seuil(niv + 1) if niv < PG.NIVEAU_MAX else None
+            haut.append(m("d") + "XP " + m("t") + "%d%s" % (p.get("xp", 0), " / %d" % suite
+                                                         if suite else "") + m("d")
+                        + " · PV " + m("t") + "%d/%d" % (p["vie"], p["pvmax"]) + m("d")
+                        + " · " + m("t") + "%d po" % p.get("po", 0))
+        haut.append("")
+        i = liste("CARTE DES AVENTURES", ui.couper(H.titre_heros(p), 30), haut, rangs, defaut,
+                  n, p)
+        if i is None:
+            return
+        defaut = i
+        genre, val = actions[i]
+        if genre == "menu":
+            return
+        if genre == "sac":
+            H.inventaire(n, p)
+        elif genre == "echoppe":
+            echoppe(n, p)
+        elif genre == "test":
+            histoire_test(n, p)
+        elif genre == "monter":
+            montee.monter(n, p)
+        elif genre == "abandonner":
+            AV.terminer(n, p, val, "fuite", m("t") + "Vous rebroussez chemin et rentrez au "
+                                                     "refuge.", "Refuge")
+        elif genre in ("reprendre", "jouer"):
+            adv = val
+            if genre == "jouer":
+                if H.niveau_de(p) < adv["niveau"]:
+                    choix = choisir_heros(adv, sauvees)
+                    if not choix:
+                        continue
+                    n, p = choix
+                    if p.get("aventure"):
+                        ui.annonce("AVENTURE EN COURS", m("t") + "%s est déjà en route : "
+                                   "terminez d'abord son aventure." % p["nom"])
+                        continue
+                p["aventure"] = AV.nouvel_etat(adv)
+                H.sauver(n, p)
+            if AV.jouer(n, p, adv) == "menu":
+                return

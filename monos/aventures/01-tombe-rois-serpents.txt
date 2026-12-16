@@ -1,0 +1,941 @@
+# La Tombe des Rois-Serpents
+# Adaptation française libre pour « La Tour de Cendre » (2026), d'après
+# « Tomb of the Serpent Kings » (v4) de Skerples, https://coinsandscrolls.blogspot.com
+# Œuvre originale sous licence CC BY-NC-SA 4.0 ; cette adaptation est publiée sous
+# la même licence (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+# Monstres : SRD 5.2.1 de Wizards of the Coast LLC, CC BY 4.0, ajustés pour un héros seul.
+
+titre: La Tombe des Rois-Serpents
+original: Tomb of the Serpent Kings (v4)
+auteur: Skerples
+licence: CC BY-NC-SA 4.0
+lien: https://coinsandscrolls.blogspot.com/2018/10/osr-tomb-of-serpent-kings-v4.html
+niveau: 1
+ordre: 1
+lieu: Tombe des Rois-Serpents
+resume: Un glissement de terrain a ouvert la tombe d'un peuple disparu : les hommes-serpents. Leurs rois y dorment avec leur trésor, leurs pièges et leurs gardiens. Le donjon d'initiation le plus aimé de la communauté : observez, réfléchissez, et ne vous battez que si vous y êtes forcé.
+debut: entree
+
+monstre Squelette paré = Squelette | CA 13 | PV 9 | px 50 | att Griffes +4 1d6+1 tranchants
+monstre Fragment de momie | CA 10 | PV 6 | px 25 | type mort-vivant | att Griffe rampante +3 1d4+1 contondants | imm poison
+monstre Sparamuntar = Squelette | PV 14 | px 100 | att Grande hache +4 1d8+2 tranchants | propre
+monstre Franbinzar | CA 8 | PV 20 | px 100 | type mort-vivant | att Étreinte visqueuse +3 1d6+1 acide | imm contondants, poison | vul feu | propre
+monstre Gardien cobra de pierre | CA 15 | PV 26 | px 200 | type créature artificielle | att Double lame +4 1d8+2 tranchants | imm poison, psychiques | sp Bond écrasant 5 DEX 12 2d6 contondants
+monstre Gelée d'os | CA 8 | PV 14 | px 50 | type vase | att Écrasement +3 1d6 contondants | imm perforants, tranchants | f
+monstre Gobelin fongique = Gobelin | PV 5 | px 25 | att Fourche +3 1d4+1 perforants
+monstre Roi gobelin = Chef gobelin | CA 14 | PV 14 | px 100 | att Louche couronnée +4 1d6+2 contondants | nb 1
+monstre Basilic enchaîné = Basilic | PV 40
+
+objet Anneau-croc d'argent: Un anneau maudit des hommes-serpents : porté, il change votre ongle en croc venimeux. Un collectionneur le paierait bien.
+objet Anneau de vue: Votre œil devient de verre, mais voit toujours. Étrange, et précieux.
+objet Œuf de pierre: Enduit de sang frais, cet œuf magique chauffe comme une bouillotte pendant huit heures.
+objet Serpent de pierre: Un petit serpent sculpté qui s'emboîte dans une porte du tombeau.
+objet Clé du basilic: Une lourde clé de fer, autrefois au collier du basilic.
+objet Couronne des Rois-Serpents: La couronne magique des anciens rois. Un humain qui la porte risque d'y perdre la raison : mieux vaut la vendre.
+
+== entree | Couloir d'entrée
+Le glissement de terrain a ouvert une porte dans la colline. Derrière, un long couloir taillé à la hâte, où pendent des racines. Il fait plus froid qu'au-dehors et l'air sent la poussière.
+
+De chaque côté s'ouvrent de petites salles funéraires. Au fond, une grande porte de pierre est barrée par une lourde barre posée sur deux chevilles de fer.
+* Visiter les tombes des gardes -> gardes
+* Visiter la tombe du lettré -> lettre
+* Visiter la tombe du sorcier -> sorcier
+* S'approcher de la grande porte barrée -> porte
+* {drapeau:porte_ouverte} Entrer dans la salle au-delà de la porte -> roi
+* Quitter la tombe -> sortie_entree
+
+== gardes | Tombes des gardes
+!si drapeau:gardes -> gardes_vides
+Deux petites salles identiques. Dans chacune, un cercueil de bois contient une statue d'argile creuse : un guerrier homme-serpent, figé dans une pose fière. À l'intérieur, quelque chose cliquette quand on secoue le cercueil.
+* Ouvrir les statues à la main -> gardes_gaz
+* Les briser de loin, d'un jet de pierre -> gardes_loin
+* Revenir dans le couloir -> entree
+
+== gardes_gaz | Tombes des gardes
+!degats 1d4 poison | sauv CON 11 moitié
+!or 2
+!drapeau gardes
+La statue se fend et crache un nuage verdâtre en plein visage. Vous reculez en toussant. Dans les débris : deux amulettes d'or et des squelettes de serpents desséchés.
+
+Ici, tout ce qu'on peut ouvrir de loin devrait s'ouvrir de loin.
+* Revenir dans le couloir -> entree
+
+== gardes_loin | Tombes des gardes
+!or 2
+!xp 10
+!drapeau gardes
+Votre pierre fait éclater la statue. Un nuage verdâtre s'en échappe et retombe lentement, loin de vous. Vous brisez la seconde de la même façon, puis récupérez deux petites amulettes d'or dans les débris.
+* Revenir dans le couloir -> entree
+
+== gardes_vides | Tombes des gardes
+Il ne reste que des éclats d'argile et une odeur âcre.
+* Revenir dans le couloir -> entree
+
+== lettre | Tombe du lettré
+!si drapeau:lettre -> lettre_vide
+Des serpents bondissants sont peints aux murs. Dans un cercueil couvert de motifs abstraits, la statue d'un lettré maigre au sourire rusé serre des rouleaux tombés en poussière.
+* Ouvrir la statue à la main -> lettre_gaz
+* La briser de loin -> lettre_loin
+* Revenir dans le couloir -> entree
+
+== lettre_gaz | Tombe du lettré
+!degats 1d4 poison | sauv CON 11 moitié
+!or 1
+!drapeau lettre
+Un nuage verdâtre jaillit de la statue. Les yeux en larmes, vous ramassez une petite amulette d'or au milieu des éclats.
+* Revenir dans le couloir -> entree
+
+== lettre_loin | Tombe du lettré
+!or 1
+!xp 5
+!drapeau lettre
+La statue éclate et son gaz se dissipe sans vous atteindre. Une petite amulette d'or brille dans les éclats.
+* Revenir dans le couloir -> entree
+
+== lettre_vide | Tombe du lettré
+Les rouleaux ne sont plus que poussière.
+* Revenir dans le couloir -> entree
+
+== sorcier | Tombe du sorcier
+!si drapeau:sorcier -> sorcier_vide
+Des scènes sinistres sont peintes sur le cercueil. La statue d'un sorcier en robe y repose, un anneau d'argent passé au doigt d'argile.
+* Ouvrir la statue à la main -> sorcier_gaz
+* La briser de loin -> sorcier_loin
+* Revenir dans le couloir -> entree
+
+== sorcier_gaz | Tombe du sorcier
+!degats 1d4 poison | sauv CON 11 moitié
+!or 1
+!objet Anneau-croc d'argent
+!drapeau sorcier
+Le gaz vous brûle la gorge, mais vous récupérez l'anneau d'argent et une amulette d'or. L'anneau est tiède, presque vivant : mieux vaut ne pas le passer au doigt.
+* Revenir dans le couloir -> entree
+
+== sorcier_loin | Tombe du sorcier
+!or 1
+!xp 5
+!objet Anneau-croc d'argent
+!drapeau sorcier
+La statue éclate de loin, son gaz se perd dans le couloir. Vous ramassez l'anneau d'argent et une amulette. L'anneau est tiède, presque vivant : mieux vaut ne pas le passer au doigt.
+* Revenir dans le couloir -> entree
+
+== sorcier_vide | Tombe du sorcier
+Il ne reste que des éclats d'argile peinte.
+* Revenir dans le couloir -> entree
+
+== porte | Grande porte barrée
+!si drapeau:porte_ouverte -> porte_ouverte
+Une barre de pierre longue comme un homme repose sur deux chevilles de fer. Il faudrait être trois pour la soulever, ou très fort. Au plafond, juste au-dessus de vous, une fente sombre court d'un mur à l'autre.
+* Examiner les chevilles et le plafond [Perception 11] -> marteau_vu / porte_rien
+* Soulever la barre de toutes vos forces [Athlétisme 12] -> marteau / barre_lourde
+* Revenir dans le couloir -> entree
+
+== porte_rien | Grande porte barrée
+Rien d'évident : la fente est trop haute pour qu'on y voie quoi que ce soit.
+* Soulever la barre [Athlétisme 12] -> marteau / barre_lourde
+* Revenir dans le couloir -> entree
+
+== barre_lourde | Grande porte barrée
+La barre se soulève à peine, puis retombe dans un bruit sourd. Vous avez vu les chevilles monter d'un doigt avant de redescendre.
+* Réessayer [Athlétisme 12] -> marteau / barre_lourde
+* Examiner les chevilles de plus près [Perception 10] -> marteau_vu / barre_lourde
+* Revenir dans le couloir -> entree
+
+== marteau_vu | Grande porte barrée
+Quand la barre se soulève, les chevilles montent avec elle : elles retiennent quelque chose. Dans la fente du plafond, vous devinez la tête d'un énorme marteau de pierre, prêt à balayer le couloir à hauteur de dos.
+* Caler les chevilles avec des pierres, puis soulever la barre [Athlétisme 10] -> porte_sure / barre_lourde
+* Déclencher le piège de loin, avec une corde -> marteau_vide
+* {sort:main du mage} Soulever la barre à distance avec main du mage -> marteau_vide
+* Revenir dans le couloir -> entree
+
+== marteau | Couloir d'entrée
+!degats 2d6 contondants | sauv DEX 12 annule
+!drapeau porte_ouverte
+La barre glisse enfin… et un grondement éclate au-dessus de vous. Un marteau de pierre géant jaillit du plafond et balaie le couloir. Le choc fait voler la grande porte en éclats, puis le marteau remonte lentement dans sa fente.
+* Entrer dans la salle au-delà de la porte -> roi
+* Revenir dans le couloir -> entree
+
+== marteau_vide | Couloir d'entrée
+!drapeau porte_ouverte
+!xp 25
+De loin, vous tirez la barre. Le marteau de pierre jaillit du plafond et fend l'air là où vous auriez dû vous tenir. La grande porte vole en éclats ; le marteau remonte lentement, prêt à resservir.
+* Entrer dans la salle au-delà de la porte -> roi
+* Revenir dans le couloir -> entree
+
+== porte_sure | Couloir d'entrée
+!drapeau porte_ouverte
+!drapeau marteau_bloque
+!xp 25
+Les chevilles calées, vous soulevez la barre sans que rien ne bouge au plafond. La porte s'ouvre en grinçant.
+* Entrer dans la salle au-delà de la porte -> roi
+* Revenir dans le couloir -> entree
+
+== porte_ouverte | Grande porte
+Le passage est libre.
+* Entrer dans la salle au-delà de la porte -> roi
+* Revenir dans le couloir -> entree
+
+== roi | Tombe du faux roi
+!si drapeau:roi_vaincu -> roi_calme
+Une longue salle qui sent l'os et le moisi. Trois cercueils peints s'alignent contre le mur nord ; celui du milieu, plus grand, est couvert de dorures. À l'est, un filet d'eau suinte vers une petite salle.
+* Ouvrir le grand cercueil doré -> roi_reveil
+* Suivre le filet d'eau vers l'est -> temple
+* Revenir vers l'entrée -> entree
+
+== roi_reveil | Tombe du faux roi
+Le couvercle glisse : un squelette couvert de bijoux se redresse d'un bond. Derrière vous, les deux autres cercueils craquent. Ses épouses se réveillent aussi !
+* {!drapeau:marteau_bloque} Les attirer dans le couloir, sous le marteau [Acrobaties 12] -> broyes / roi_combat
+* Leur tenir tête -> roi_combat
+
+== roi_combat | Tombe du faux roi
+Les deux épouses s'effondrent en poussière avant d'avoir fait un pas : trop vieilles. Mais le roi, lui, tient bon et lève ses griffes couvertes de bagues.
+!combat Squelette paré -> roi_victoire | fuite -> entree
+
+== broyes | Couloir d'entrée
+!drapeau roi_vaincu
+!or 15
+!xp 50
+Vous filez dans le couloir, les squelettes sur les talons, et tirez la barre au dernier moment. Le marteau de pierre fauche les trois morts-vivants dans un fracas d'os. Parmi les débris brillent quelques bijoux.
+* Retourner dans la salle du faux roi -> roi
+
+== roi_victoire | Tombe du faux roi
+!drapeau roi_vaincu
+!or 15
+Le squelette n'est plus qu'un tas d'os. Ses bijoux de pacotille valent tout de même quelques pièces. Ce roi-là n'était qu'un leurre : le vrai tombeau est ailleurs.
+* Suivre le filet d'eau vers l'est -> temple
+* Revenir vers l'entrée -> entree
+
+== roi_calme | Tombe du faux roi
+Des os brisés jonchent le sol entre les cercueils ouverts.
+* Suivre le filet d'eau vers l'est -> temple
+* Revenir vers l'entrée -> entree
+
+== temple | Faux temple
+!si drapeau:passage -> temple_ouvert
+Une statue géante emplit la salle : un dieu-serpent hideux, mi-crapaud, mi-bougie fondue. L'eau qui ruisselle le long du mur a creusé le sol à ses pieds.
+* Examiner le sol rongé sous la statue [Investigation 10] -> passage / temple_rien
+* Revenir dans la salle du faux roi -> roi
+
+== temple_rien | Faux temple
+Rien qu'une flaque et des dalles fissurées… mais l'eau disparaît quelque part sous la statue.
+* Gratter longuement la boue sous la statue -> passage
+* Revenir dans la salle du faux roi -> roi
+
+== temple_ouvert | Faux temple
+Sous la statue hideuse, le passage secret descend dans le noir.
+* Descendre par le passage secret -> passage
+* Revenir dans la salle du faux roi -> roi
+
+== passage | Passage secret
+!drapeau passage
+!xp 25
+Sous la statue, l'eau s'est frayé un chemin entre les dalles disjointes. Un passage étroit et glissant descend dans le noir, vers une maçonnerie bien plus soignée.
+
+Vous quittez la fausse tombe. La vraie commence ici.
+* Descendre -> statues
+* Remonter au faux temple -> temple
+
+== statues | Salle des statues
+Six statues colossales d'hommes-serpents en armure bordent un large couloir. L'une n'est pas tout à fait alignée avec le mur. Au bout s'ouvre une salle octogonale aux nombreuses portes.
+* {!drapeau:garde_secrete} Pousser la statue mal alignée [Athlétisme 11] -> salle_garde / statue_lourde
+* Avancer jusqu'à la salle octogonale -> atrium
+* Remonter par le passage secret -> passage
+
+== statue_lourde | Salle des statues
+La statue ne bouge pas d'un pouce. Pourtant, des traces dans la poussière montrent qu'elle a déjà pivoté.
+* Réessayer en faisant levier [Athlétisme 11] -> salle_garde / statue_lourde
+* Avancer jusqu'à la salle octogonale -> atrium
+
+== salle_garde | Salle de garde secrète
+!drapeau garde_secrete
+!objet Coutille
+!or 5
+!xp 15
+Derrière la statue, un couloir mène à une salle de garde oubliée. Le mobilier a pourri, mais deux coutilles à crochet sont encore en état, et une icône d'argent au visage renfrogné brille dans la poussière.
+* Retourner dans la salle des statues -> statues
+
+== atrium | Atrium des tombes
+Une salle octogonale entourée de statues tenant armes et outils. Au centre, un bassin d'eau huileuse sent la réglisse. Des portes de pierre mènent aux tombes des seigneurs-serpents ; une porte de bois et une porte sculptée complètent le cercle.
+* La tombe de Xisor le Vert -> xisor
+* La tombe de Sparamuntar -> sparamuntar
+* La tombe de Franbinzar -> franbinzar
+* La porte de bois -> pretres
+* La tombe inachevée -> inachevee
+* La salle des guerriers d'argile -> argile
+* La porte sculptée -> escalier
+* Sonder le bassin huileux -> bassin
+* Revenir à la salle des statues -> statues
+
+== bassin | Bassin huileux
+!si drapeau:bassin -> bassin_vide
+Vous approchez du bord. Deux mains momifiées, détachées de leurs corps, jaillissent de l'eau et rampent vers vous en griffant la pierre !
+!combat Fragment de momie*2 -> bassin_fouille | fuite -> atrium
+
+== bassin_fouille | Bassin huileux
+!drapeau bassin
+!or 45
+!objet Anneau de vue
+!xp 25
+Les mains immobiles, vous draguez le fond avec une perche : une chaîne d'or, un anneau étrange, quelques bijoux… et une tête momifiée qui marmonne des insanités.
+
+Mieux vaut ne pas boire cette eau, ni s'en laver les plaies.
+* Revenir dans l'atrium -> atrium
+
+== bassin_vide | Bassin huileux
+L'eau huileuse ne cache plus rien, sinon une tête momifiée qui marmonne au fond.
+* Revenir dans l'atrium -> atrium
+
+== xisor | Tombe de Xisor le Vert
+!si drapeau:xisor -> xisor_vide
+La porte de pierre pivote. À la lueur de votre torche, au bout du couloir, un disque de métal pâle brille au-dessus d'un cercueil.
+* Avancer en sondant chaque dalle [Perception 12] -> xisor_plaque / xisor_eclair
+* Marcher droit vers le cercueil -> xisor_eclair
+* Revenir dans l'atrium -> atrium
+
+== xisor_eclair | Tombe de Xisor le Vert
+!degats 3d6 foudre | sauv DEX 12 moitié
+!drapeau xisor
+!or 10
+Une dalle s'enfonce sous votre pied : le disque crépite et un éclair aveuglant traverse le couloir ! Le disque, terni, ne servira plus ; vous le décrochez, il vaut bien dix pièces. Le cercueil de Xisor est vide.
+* Revenir dans l'atrium -> atrium
+
+== xisor_plaque | Tombe de Xisor le Vert
+!drapeau xisor
+!or 10
+!xp 25
+Une dalle légèrement surélevée : une plaque de pression. Vous l'enjambez et décrochez le disque d'électrum sans rien déclencher. Le cercueil de Xisor est vide.
+* Revenir dans l'atrium -> atrium
+
+== xisor_vide | Tombe de Xisor le Vert
+Le couloir est sûr, le cercueil vide.
+* Revenir dans l'atrium -> atrium
+
+== sparamuntar | Tombe de Sparamuntar
+!si drapeau:spara -> spara_vide
+Le passage est bouché par un éboulement. Derrière les gravats, quelque chose cogne, lentement, obstinément : toc… toc… toc.
+* Dégager les gravats -> spara_combat
+* Laisser cette tombe tranquille -> atrium
+
+== spara_combat | Tombe de Sparamuntar
+Au premier trou dans les gravats, une hache rouillée s'abat ! Sparamuntar, squelette d'homme-serpent, s'extirpe des pierres.
+!combat Sparamuntar -> spara_victoire | fuite -> atrium
+
+== spara_victoire | Tombe de Sparamuntar
+!drapeau spara
+!or 12
+!xp 25
+Sparamuntar s'effondre. Des bagues sont restées prises dans ses os, et ses objets funéraires d'argile valent un peu d'or. Mieux vaudrait brûler ces os avant de partir.
+* Revenir dans l'atrium -> atrium
+
+== spara_vide | Tombe de Sparamuntar
+Des os noircis et des éclats d'argile.
+* Revenir dans l'atrium -> atrium
+
+== franbinzar | Tombe de Franbinzar
+!si drapeau:franbinzar -> fran_vide
+Un cercueil de pierre fermé. L'air autour sent le vinaigre et la chair pourrie.
+* Ouvrir le cercueil -> fran_combat
+* Revenir dans l'atrium -> atrium
+
+== fran_combat | Tombe de Franbinzar
+Le roi Franbinzar se dresse : une momie gonflée et suintante qui s'avance en traînant des lambeaux gluants. Les coups de masse s'y enfoncent sans effet ; le feu, lui, le fait reculer.
+!combat Franbinzar -> fran_victoire | fuite -> atrium
+
+== fran_victoire | Tombe de Franbinzar
+!drapeau franbinzar
+!or 2
+!xp 25
+La masse gluante s'affaisse enfin. Au fond du cercueil, deux pièces d'or collées dans la résine.
+* Revenir dans l'atrium -> atrium
+
+== fran_vide | Tombe de Franbinzar
+Une flaque séchée et puante.
+* Revenir dans l'atrium -> atrium
+
+== pretres | Chambre des prêtres
+Trois lits pourris, des étagères effondrées, une icône d'argent sertie d'émeraudes. Sur un pupitre, des rouleaux couverts d'une écriture sinueuse : les délires de momies emmurées.
+* {!drapeau:icone} Prendre l'icône -> pretres_icone
+* {!drapeau:nom_baltoplat} Déchiffrer les rouleaux [Histoire/Arcanes 12] -> pretres_nom / pretres_echec
+* Revenir dans l'atrium -> atrium
+
+== pretres_icone | Chambre des prêtres
+!drapeau icone
+!or 20
+L'icône du dieu-serpent est lourde d'argent. Elle vaut une petite fortune pour un antiquaire.
+* Revenir -> pretres
+
+== pretres_nom | Chambre des prêtres
+!drapeau nom_baltoplat
+!xp 25
+Un rouleau parle d'une créature « liée sous le dôme » et la nomme, trois fois, comme une incantation : Baltoplat. Un vrai nom donne du pouvoir sur qui le porte.
+* Revenir -> pretres
+
+== pretres_echec | Chambre des prêtres
+L'écriture sinueuse vous échappe. Peut-être en reprenant plus calmement…
+* Revenir -> pretres
+
+== inachevee | Tombe inachevée
+!repos
+Une tombe jamais terminée : des outils de taille rouillés et un sol propre. L'endroit est calme ; c'est un bon abri pour souffler.
+* Revenir dans l'atrium -> atrium
+
+== argile | Salle des guerriers d'argile
+Dix-huit guerriers d'argile creux, épées rouillées au poing, se tiennent en trois rangs immobiles.
+* {!drapeau:trappe} Inspecter les statues une à une [Investigation 11] -> trappe / argile_rien
+* {drapeau:trappe} Descendre par la trappe secrète -> basilic
+* Revenir dans l'atrium -> atrium
+
+== argile_rien | Salle des guerriers d'argile
+Rien de suspect… sauf la statue du coin sud, qui sonne creux d'une drôle de façon quand on frappe le sol devant elle.
+* Déplacer la statue du coin sud -> trappe
+* Revenir dans l'atrium -> atrium
+
+== trappe | Salle des guerriers d'argile
+!drapeau trappe
+!xp 15
+Sous la statue du coin sud, une trappe ! Un passage secret descend en pente raide. Une odeur de reptile et de pierre froide remonte, avec un lointain cliquetis de chaîne.
+* Descendre par la trappe -> basilic
+* Revenir dans l'atrium -> atrium
+
+== escalier | Escalier sculpté
+La porte sculptée s'ouvre sur un escalier qui plonge dans le noir. Un vent froid monte des profondeurs.
+* Descendre en tâtant chaque marche [Perception 12] -> marche_vue / marche_piege
+* Descendre sans s'attarder -> marche_piege
+* Revenir dans l'atrium -> atrium
+
+== marche_vue | Escalier sculpté
+!xp 10
+La troisième marche porte de fines éraflures et bouge sous la pression : un piège. Vous l'enjambez et poursuivez la descente.
+* Continuer -> arene
+
+== marche_piege | Escalier sculpté
+!degats 1d6 perforants | sauv DEX 11 moitié
+Une marche bascule et l'escalier devient une rampe lisse ! Vous glissez jusqu'en bas, droit sur une rangée de pointes.
+* Continuer -> arene
+
+== arene | Arène du gardien
+!si drapeau:gardien -> arene_vide
+Une immense salle octogonale tapissée de boucliers pris à des tribus oubliées. Au centre, une statue de cobra en armure tourne la tête vers vous avec un grincement de pierre : le gardien s'anime ! Derrière lui, la salle donne sur un gouffre noir.
+* Affronter le gardien -> arene_combat
+* L'attirer au bord du gouffre et l'y pousser [Athlétisme 14] -> gardien_chute / arene_combat
+* Remonter l'escalier en courant (il ne peut pas le gravir) -> atrium
+
+== arene_combat | Arène du gardien
+Le gardien arrache un bouclier du mur et fond sur vous.
+!combat Gardien cobra de pierre -> gardien_vaincu | fuite -> atrium
+
+== gardien_vaincu | Arène du gardien
+!drapeau gardien
+!objet Bouclier
+!or 2
+!xp 50
+Le gardien s'écroule en morceaux de pierre. Quelques boucliers aux murs sont encore solides ; vous en prenez un, et grattez les fils d'argent des autres.
+* Avancer vers le gouffre -> gouffre
+* Remonter vers l'atrium -> atrium
+
+== gardien_chute | Arène du gardien
+!drapeau gardien
+!objet Bouclier
+!or 2
+!xp 75
+Vous esquivez sa charge au dernier instant : emporté par son élan, le gardien bascule dans le gouffre. Le fracas de sa chute ne vient jamais. Vous décrochez un bouclier solide.
+* Avancer vers le gouffre -> gouffre
+* Remonter vers l'atrium -> atrium
+
+== arene_vide | Arène du gardien
+Les boucliers luisent faiblement aux murs. Le gardien n'est plus.
+* Avancer vers le gouffre -> gouffre
+* Remonter vers l'atrium -> atrium
+
+== gouffre | Chemin du gouffre
+Un sentier glissant de trois pas de large longe un gouffre sans fond. Au nord, il se perd dans une impasse ; au sud, il continue dans l'obscurité.
+* Suivre le sentier vers le sud [Acrobaties 10] -> bernacles / glissade
+* Revenir dans l'arène -> arene
+
+== glissade | Chemin du gouffre
+!degats 1d6 contondants
+Votre pied dérape ! Vous vous rattrapez au bord, les jambes au-dessus du vide, et vous hissez à la force des bras.
+* Continuer vers le sud -> bernacles
+
+== bernacles | Bernacles des profondeurs
+!si drapeau:bernacles -> porte_basse
+Le sentier est envahi de mollusques couverts de pierre. Dès que vous approchez, des filaments collants et engourdissants se tendent vers votre chaleur.
+* Tailler un passage, coûte que coûte [Athlétisme 13] -> bernacles_ok / bernacles_colle
+* Faire demi-tour -> gouffre
+
+== bernacles_colle | Bernacles des profondeurs
+!degats 1d6 poison | sauv CON 12 moitié
+Les filaments s'accrochent à vous et votre bras s'engourdit. Vous vous arrachez à grand-peine.
+* Réessayer [Athlétisme 13] -> bernacles_ok / bernacles_colle
+* Faire demi-tour -> gouffre
+
+== bernacles_ok | Bernacles des profondeurs
+!drapeau bernacles
+!xp 25
+Coquille après coquille, vous vous ouvrez un chemin. Derrière les bernacles, une porte de pierre.
+* Continuer -> porte_basse
+
+== porte_basse | Porte de pierre
+!si drapeau:porte_basse -> salles
+Une porte de pierre en retrait, barrée de votre côté. Encore une fente au plafond : le même marteau, mais qui frappe vers le gouffre…
+* Soulever la barre en restant collé au mur [sauv DEX 11] -> porte_basse_ok / marteau_gouffre
+* Faire demi-tour -> gouffre
+
+== marteau_gouffre | Porte de pierre
+!degats 2d6 contondants
+!drapeau porte_basse
+Le marteau vous frôle et vous projette au bord du gouffre ; une racine vous sauve. Hors d'haleine, vous franchissez la porte.
+* Continuer -> salles
+
+== porte_basse_ok | Porte de pierre
+!drapeau porte_basse
+!xp 10
+Le marteau balaie le vide à un doigt de votre dos. La porte s'ouvre.
+* Continuer -> salles
+
+== salles | Salle des cérémonies
+!repos
+Des bancs, des tentures pourries, une fontaine sèche. Sur un socle vide, une statue manque. Des traces de petits pieds boueux filent vers le sud. L'endroit est tranquille.
+* Descendre le couloir en pente vers le sud -> gelee
+* Prendre la branche vers une porte rouillée -> esclaves
+* Revenir vers le gouffre -> gouffre
+
+== gelee | Couloir en pente
+!si drapeau:gelee -> fosse
+Quelque chose glisse sur la pente à votre rencontre : une masse gélatineuse pleine d'os, qui se dirige vers le bruit de vos pas.
+* Lui échapper en sautant par-dessus la fosse du couloir [Acrobaties 12] -> dome / fosse_chute
+* La combattre -> gelee_combat
+* Remonter vers la salle des cérémonies -> salles
+
+== gelee_combat | Couloir en pente
+!combat Gelée d'os -> gelee_vaincue | fuite -> salles
+
+== gelee_vaincue | Couloir en pente
+!drapeau gelee
+!xp 25
+La gelée s'étale et se fige, ses os éparpillés sur la pente.
+* Continuer vers le sud -> fosse
+
+== fosse | Couloir en pente
+Au milieu du couloir, une dalle manque : en dessous, une fosse. Les dalles voisines sont fausses ; seul un rebord étroit est sûr.
+* Longer le rebord -> dome
+* Descendre fouiller la fosse [Athlétisme 10] -> fosse_bague / fosse_chute
+* Remonter vers la salle des cérémonies -> salles
+
+== fosse_chute | Fosse
+!degats 1d6 contondants | sauv DEX 12 moitié
+!or 2
+Les fausses dalles cèdent ! Vous tombez parmi des squelettes de pilleurs. Une bague d'or brille à un doigt d'os. Vous remontez en vous écorchant les mains.
+* Continuer -> dome
+
+== fosse_bague | Fosse
+!or 2
+Vous descendez prudemment. Parmi les squelettes de pilleurs, une bague d'or brille à un doigt d'os.
+* Remonter et continuer -> dome
+
+== esclaves | Salle des esclaves
+!si drapeau:esclaves -> esclaves_vide
+Un air chaud et fétide. Des chaînes rouillées pendent aux murs. Quand vous passez près d'elles, les menottes s'agitent comme des serpents !
+* Les éviter d'un bond [sauv DEX 12] -> esclaves_ok / esclaves_pris
+* Reculer -> salles
+
+== esclaves_pris | Salle des esclaves
+!degats 1d4 contondants
+Une menotte se referme sur votre cheville et serre à vous briser l'os.
+* Arracher la chaîne rouillée [Athlétisme 10] -> esclaves_ok / esclaves_pris
+
+== esclaves_ok | Salle des esclaves
+!drapeau esclaves
+Vous passez. Au sud-ouest, une porte s'ouvre sur une grande salle en dôme.
+* Continuer -> dome
+* Revenir -> salles
+
+== esclaves_vide | Salle des esclaves
+Les chaînes pendent, immobiles.
+* Continuer vers la salle en dôme -> dome
+* Revenir -> salles
+
+== dome | Salle du dôme
+Une salle ronde sous un dôme couvert de fresques : des rois-serpents couronnés reçoivent le tribut de peuples à genoux. Au sud, une porte de fer verrouillée. Au nord, une lueur rouge et un sifflement. D'autres passages s'ouvrent tout autour.
+* {drapeau:cle_basilic, !drapeau:tresor} Ouvrir la porte de fer avec la clé -> tresor
+* {!drapeau:cle_basilic} Examiner la porte de fer -> porte_fer
+* Aller vers la lueur rouge -> fosse_sacrifice
+* La salle des gardiens pétrifiés -> gardiens
+* La salle encombrée de débris -> invocation
+* L'alcôve au cobra -> alcove
+* La salle aux coussins -> coussins
+* Le couloir aux dalles striées -> lames
+* Remonter vers la salle des cérémonies -> salles
+
+== porte_fer | Salle du dôme
+Une porte de fer massive à la serrure énorme. La forcer prendrait des jours. La clé doit se trouver quelque part dans le tombeau.
+* Revenir -> dome
+
+== fosse_sacrifice | Fosse des sacrifices
+!si drapeau:gemmes -> fosse_sacrifice_vide
+Une fosse de cinq mètres où brûle une flamme éternelle, nourrie par un gaz. Au fond, entre les ossements, des gemmes noircies et des traînées d'or luisent.
+* Descendre chercher le trésor [sauv CON 12] -> gemmes / gaz_fosse
+* Revenir dans la salle du dôme -> dome
+
+== gemmes | Fosse des sacrifices
+!drapeau gemmes
+!or 50
+!xp 15
+Vous retenez votre souffle, raflez gemmes et paillettes d'or, et remontez avant que le gaz ne vous gagne.
+* Revenir dans la salle du dôme -> dome
+
+== gaz_fosse | Fosse des sacrifices
+!drapeau gemmes
+!degats 2d4 poison
+!or 25
+Un gaz invisible vous fait tourner la tête. Vous remontez de justesse, une poignée de gemmes serrée dans le poing.
+* Revenir dans la salle du dôme -> dome
+
+== fosse_sacrifice_vide | Fosse des sacrifices
+La flamme danse toujours au fond de la fosse vidée.
+* Revenir dans la salle du dôme -> dome
+
+== gardiens | Salle des gardiens
+Deux hommes-serpents changés en pierre montent la garde dans les angles, les traits figés dans la rage. Un mage paierait cher ces statues, si l'on pouvait les transporter.
+* Revenir dans la salle du dôme -> dome
+
+== invocation | Salle d'invocation
+!si drapeau:baltoplat_partie -> invocation_vide
+!si drapeau:debris -> baltoplat
+Un amas de débris bloque la salle. Le dégager prendra du temps et fera du bruit.
+* Dégager les débris -> baltoplat
+* Revenir dans la salle du dôme -> dome
+
+== baltoplat | Salle d'invocation
+!drapeau debris
+Derrière les débris : un petit autel, deux bols d'or, une dague fine… et une jeune femme en habits de botaniste, enchaînée par la cheville. Elle lève vers vous des yeux suppliants. Un cercle de poussière l'entoure.
+* {!drapeau:autel} Prendre ce qui est sur l'autel, sans franchir le cercle -> autel
+* {drapeau:nom_baltoplat, !drapeau:pacte} L'appeler par son vrai nom : « Baltoplat » -> pacte
+* {!drapeau:pacte} Lui parler sans franchir le cercle [Intuition 13] -> mensonge_vu / mensonge
+* Franchir le cercle pour briser sa chaîne -> baiser
+* Revenir dans la salle du dôme -> dome
+
+== autel | Salle d'invocation
+!drapeau autel
+!or 30
+!objet Dague +1
+!objet Serpent de pierre
+!xp 10
+Deux bols d'or, une dague à la lame d'une finesse surnaturelle et un petit serpent de pierre, taillé pour s'emboîter quelque part.
+* Revenir -> baltoplat
+
+== mensonge_vu | Salle d'invocation
+Ses larmes sont trop parfaites, et la chaîne ne touche pas vraiment sa cheville : une illusion. Ce n'est pas une prisonnière, mais une créature liée par le cercle.
+* Revenir -> baltoplat
+
+== mensonge | Salle d'invocation
+Elle vous supplie de briser sa chaîne. Elle connaît, dit-elle, un passage secret vers la surface…
+* Revenir -> baltoplat
+
+== pacte | Salle d'invocation
+!drapeau pacte
+!drapeau secrets
+!xp 50
+Son visage se fige. Liée par son vrai nom, Baltoplat doit répondre sans mentir. La clé de la porte de fer pend au cou du basilic ; on peut le distraire avec de la nourriture. Les gobelins la craignent comme la peste. Au-delà de leurs galeries, un escalier de racines remonte à la surface.
+* Revenir -> baltoplat
+
+== baiser | Salle d'invocation
+À peine avez-vous franchi le cercle que l'illusion tombe : une succube aux ailes noires vous enlace pour un baiser glacé !
+* Vous arracher à son étreinte [sauv CON 13] -> succube_repoussee / succube_baiser
+
+== succube_baiser | Salle d'invocation
+!degats 2d6 nécrotiques
+!drapeau baltoplat_partie
+Elle boit une part de votre vie, puis s'envole en riant à travers le plafond. Vous restez à genoux, vidé.
+* Revenir dans la salle du dôme -> dome
+
+== succube_repoussee | Salle d'invocation
+!drapeau baltoplat_partie
+Vous la repoussez de toutes vos forces. Elle éclate de rire et s'évapore à travers le plafond, libre.
+* Revenir dans la salle du dôme -> dome
+
+== invocation_vide | Salle d'invocation
+Le cercle de poussière est brisé. L'autel est vide.
+* Revenir dans la salle du dôme -> dome
+
+== alcove | Alcôve au cobra
+!si drapeau:cobra -> alcove_vide
+Une statue de cobra dressé. Son socle est percé de trous gros comme un bras, et des rayures montrent qu'on l'a déjà fait pivoter.
+* Étudier les rayures du socle [Investigation 12] -> cobra_indice / cobra_doute
+* Tourner la statue vers la droite -> cobra_or
+* Tourner la statue vers la gauche -> cobra_gaz
+* Revenir dans la salle du dôme -> dome
+
+== cobra_indice | Alcôve au cobra
+Les rayures les plus anciennes, polies par des générations de prêtres, tournent vers la droite. Celles vers la gauche sont entourées de taches verdâtres.
+* Revenir -> alcove
+
+== cobra_doute | Alcôve au cobra
+Impossible de dire quel sens est le bon.
+* Revenir -> alcove
+
+== cobra_or | Alcôve au cobra
+!drapeau cobra
+!or 60
+!xp 15
+Un déclic, puis une cascade de pièces d'or jaillit des trous du socle ! Quelques-unes roulent dans le couloir voisin.
+* Revenir dans la salle du dôme -> dome
+
+== cobra_gaz | Alcôve au cobra
+!degats 1d6 poison | sauv CON 12 moitié
+Un sifflement, puis un nuage verdâtre jaillit des trous du socle. Vous reculez en toussant. La statue est revenue à sa place.
+* Revenir -> alcove
+
+== alcove_vide | Alcôve au cobra
+Le cobra de pierre ne crache plus rien.
+* Revenir dans la salle du dôme -> dome
+
+== coussins | Salle de repos des prêtres
+!repos
+!objet Œuf de pierre
+Des coussins de soie pourris et trois œufs de pierre dans un nid de terre cuite. L'endroit est calme.
+* Revenir dans la salle du dôme -> dome
+
+== lames | Couloir des lames
+!si drapeau:lames -> vestibule
+Le sol est couvert de dalles striées en relief. Des fentes verticales s'alignent sur les murs.
+* Observer sans bouger avant d'avancer [Perception 12] -> lames_rythme / lames_course
+* Traverser en courant -> lames_course
+* Revenir dans la salle du dôme -> dome
+
+== lames_rythme | Couloir des lames
+!drapeau lames
+!xp 15
+Immobile, vous comprenez : les lames ne jaillissent que si l'on marche sur les dalles en relief. En posant les pieds entre elles, vous passez sans une égratignure.
+* Continuer -> vestibule
+
+== lames_course | Couloir des lames
+!degats 2d6 tranchants | sauv DEX 12 moitié
+!drapeau lames
+Quatre lames jaillissent des murs ! Vous plongez de l'autre côté du couloir.
+* Continuer -> vestibule
+
+== vestibule | Vestibule
+Un sol aux motifs géométriques descend en pente douce. Plaqué contre le mur ouest, on reste hors de vue de ce qui se trouve en bas. Une odeur de reptile monte, et un cliquetis de chaîne.
+* Descendre dans la grande salle -> basilic
+* Revenir vers la salle du dôme -> dome
+
+== basilic | Salle du basilic
+!si drapeau:basilic_mort -> basilic_vide
+Une salle immense aux piliers brisés, peuplée de statues fracassées : d'anciens visiteurs. Des chauves-souris s'agitent au plafond. Au centre, enchaîné par le cou, un basilic somnole. À son collier pend une grosse clé de fer. Au fond, une porte gravée d'un serpent géant ; il y manque un petit serpent de pierre.
+* {!drapeau:cle_basilic} Lui lancer vos rations, puis décrocher la clé [Escamotage 12] -> cle_volee / reveil
+* {!drapeau:cle_basilic} Vous glisser jusqu'à lui et prendre la clé [Discrétion 14] -> cle_volee / reveil
+* Longer le mur vers un passage plein d'immondices [Discrétion 11] -> garennes / reveil
+* {objet:Serpent de pierre} Placer le serpent de pierre dans la porte gravée -> trone
+* Affronter le basilic -> basilic_combat
+* Remonter vers le vestibule -> vestibule
+* {drapeau:trappe} Remonter par le passage secret -> argile
+
+== reveil | Salle du basilic
+Le basilic ouvre les yeux. Son regard vous cloue sur place ; vos membres s'alourdissent comme de la pierre…
+* Détourner les yeux et fuir [sauv CON 12] -> fuite_basilic / petrifie
+
+== petrifie | Salle du basilic
+!degats 2d6 contondants
+Votre peau grisonne et craque. Vous vous traînez hors de sa portée, chaque mouvement vous arrachant un cri. Le basilic, repu de votre peur, se rendort.
+* Reprendre votre souffle au vestibule -> vestibule
+
+== fuite_basilic | Salle du basilic
+Vous détournez les yeux à temps et filez à l'abri des piliers. Le basilic grogne, puis se rendort.
+* Remonter vers le vestibule -> vestibule
+* Réessayer de traverser la salle -> basilic
+
+== cle_volee | Salle du basilic
+!drapeau cle_basilic
+!objet Clé du basilic
+!xp 50
+Le basilic s'occupe à engloutir ce que vous lui avez jeté ; vous décrochez la clé de son collier sans qu'il bronche.
+* Revenir -> basilic
+
+== basilic_combat | Salle du basilic
+Le basilic se dresse au bout de sa chaîne. Évitez son regard !
+!combat Basilic enchaîné -> basilic_victoire | fuite -> vestibule
+
+== basilic_victoire | Salle du basilic
+!drapeau basilic_mort
+!drapeau cle_basilic
+!objet Clé du basilic
+!or 60
+!xp 100
+Le basilic s'effondre dans un fracas de chaîne. Vous prenez la clé à son cou, et ses yeux, que les alchimistes paient très cher.
+* Revenir -> basilic
+
+== basilic_vide | Salle du basilic
+Le cadavre du basilic gît entre les piliers brisés.
+* Prendre le passage plein d'immondices -> garennes
+* {objet:Serpent de pierre} Placer le serpent de pierre dans la porte gravée -> trone
+* Remonter vers le vestibule -> vestibule
+* {drapeau:trappe} Remonter par le passage secret -> argile
+
+== tresor | Salle du trésor
+!drapeau tresor
+!or 150
+!objet Potion de soins
+!objet Cape de protection
+!xp 50
+La clé tourne en grinçant. Derrière la porte de fer, intact depuis des siècles : des coffres de pièces anciennes, des urnes de pierres fines, une cape tissée de fils d'argent et une fiole scellée.
+
+Le vrai trésor des Rois-Serpents. Il ne reste qu'à sortir vivant.
+* Revenir dans la salle du dôme -> dome
+
+== trone | Salle du trône
+!si drapeau:trone -> trone2
+!drapeau trone
+La porte au serpent pivote sur une salle de pierre rouge. Huit miroirs ternis entourent un trône massif. Au-delà, une lueur violette… et une voix sifflante : « Bonjour, bipèdes. »
+* Avancer vers la voix -> xiximanter
+* Décrocher les miroirs -> miroirs
+* {!drapeau:assis} S'asseoir sur le trône [sauv SAG 13] -> trone_ok / trone_folie
+* Repartir par la porte au serpent -> basilic
+
+== trone2 | Salle du trône
+Le trône de pierre rouge, les miroirs, et cette lueur violette au fond.
+* Avancer vers la lueur violette -> xiximanter
+* {!drapeau:miroirs} Décrocher les miroirs -> miroirs
+* {!drapeau:assis} S'asseoir sur le trône [sauv SAG 13] -> trone_ok / trone_folie
+* Repartir par la porte au serpent -> basilic
+
+== miroirs | Salle du trône
+!drapeau miroirs
+!or 40
+Huit miroirs anciens, encadrés de bronze. Lourds, mais revendables.
+* Revenir -> trone2
+
+== trone_ok | Salle du trône
+!drapeau assis
+Une vision de conquêtes infinies vous traverse… et s'efface. Vous vous relevez, troublé mais maître de vous.
+* Revenir -> trone2
+
+== trone_folie | Salle du trône
+!drapeau assis
+!degats 1d6 psychiques
+Une soif de conquête vous dévore. Il vous faut de longues minutes pour reprendre vos esprits, le crâne en feu.
+* Revenir -> trone2
+
+== xiximanter | Antre de Xiximanter
+Une salle aux nervures de chair pétrifiée, baignée de lumière violette. Un homme-serpent desséché, drapé de soie, vous fixe de ses yeux d'or : Xiximanter, sorcier mort depuis des siècles.
+
+« Venez-vous m'apporter des sujets ? Des sorts ? Des ingrédients ? L'or ne m'intéresse pas. »
+* {!drapeau:apprenti} Lui proposer de devenir son apprenti -> apprenti
+* {classe:Magicien|Ensorceleur|Occultiste|Barde|Druide|Clerc, !drapeau:echange} Lui échanger un secret de votre magie [Arcanes 12] -> echange / refus
+* L'attaquer -> colere
+* Reculer poliment -> trone2
+
+== apprenti | Antre de Xiximanter
+!drapeau apprenti
+!objet Potion de soins
+!xp 25
+Ses yeux brillent. « Un apprenti… Reviens à la prochaine lune, et nous verrons ce que tu vaux. » Il vous tend une fiole rouge en gage. Vous avez la désagréable impression d'avoir signé quelque chose.
+* Revenir -> xiximanter
+
+== echange | Antre de Xiximanter
+!drapeau echange
+!objet Potion de soins
+!objet Potion de soins
+!xp 50
+Il écoute votre secret en sifflant de plaisir, puis vous tend deux fioles rouges. « Une connaissance contre une autre. Voilà un commerce honnête. »
+* Revenir -> xiximanter
+
+== refus | Antre de Xiximanter
+!drapeau echange
+« Banal. Déjà connu. » Il vous congédie d'un geste las.
+* Revenir -> xiximanter
+
+== colere | Antre de Xiximanter
+!degats 3d6 force | sauv SAG 13 moitié
+Xiximanter lève une main décharnée. Une terreur glacée vous traverse et une force invisible vous projette hors de la salle, jusqu'au pied du trône. « Reviens quand tu auras appris la politesse, bipède. »
+* Reprendre vos esprits -> trone2
+
+== garennes | Galeries des gobelins
+!si drapeau:gobelins -> fermes_vides
+Un passage bas, couvert d'immondices, s'enfonce dans la roche. Des rires aigus résonnent plus loin : les gobelins fongiques, qui pillent la tombe depuis des générations.
+* Avancer à pas de loup [Discrétion 12] -> fermes / gobelins_alerte
+* {drapeau:secrets} Crier que la succube Baltoplat vous accompagne -> gobelins_peur
+* Avancer l'arme au poing -> gobelins_alerte
+* Revenir dans la salle du basilic -> basilic
+
+== gobelins_alerte | Galeries des gobelins
+Deux gobelins à la peau couverte de champignons vous barrent la route, fourches pointées.
+!combat Gobelin fongique*2 -> salle_roi | fuite -> basilic
+
+== gobelins_peur | Galeries des gobelins
+!drapeau gobelins
+!xp 25
+Au nom de Baltoplat, les gobelins hurlent de terreur et s'éparpillent dans les galeries. La voie est libre.
+* Continuer -> fermes
+
+== salle_roi | Trône des gobelins
+!drapeau gobelins
+Le roi des gobelins trône sur un tas de détritus, une couronne de couverts tordus sur la tête. Il se gratte le dos avec une idole d'or volée. « Qui ose ? »
+* Le défier en combat -> roi_gob_combat
+* Négocier de l'or contre le passage [Persuasion 12] -> roi_gob_paix / roi_gob_combat
+* Lui faire peur [Intimidation 13] -> roi_gob_fuite / roi_gob_combat
+
+== roi_gob_combat | Trône des gobelins
+!combat Roi gobelin, Gobelin fongique -> roi_gob_vaincu | fuite -> basilic
+
+== roi_gob_vaincu | Trône des gobelins
+!or 50
+!xp 25
+Le roi s'effondre sur son tas d'ordures. Vous reprenez l'idole d'or volée dans la salle des cérémonies.
+* Continuer -> fermes
+
+== roi_gob_paix | Trône des gobelins
+!or -10
+!xp 25
+Le roi empoche vos pièces en ricanant et pointe un doigt crochu vers ses « fermes », puis vers un courant d'air frais.
+* Continuer -> fermes
+
+== roi_gob_fuite | Trône des gobelins
+!or 50
+!xp 25
+Le roi détale en abandonnant son idole d'or et sa couronne de fourchettes. Sa cour le suit en piaillant.
+* Continuer -> fermes
+
+== fermes | Fermes des gobelins
+!si drapeau:couronne -> fermes_vides
+Une caverne de boue où poussent des champignons blafards. Quelque chose brille sous la fange.
+* Fouiller la boue -> couronne
+* Suivre le courant d'air frais -> racines
+
+== couronne | Fermes des gobelins
+!drapeau couronne
+!objet Couronne des Rois-Serpents
+!or 40
+!xp 50
+Des pièces, un rubis… et une couronne de métal sombre ornée de serpents entrelacés : la Couronne des Rois-Serpents ! Les gobelins s'en servaient de pelle.
+* Suivre le courant d'air frais -> racines
+
+== fermes_vides | Fermes des gobelins
+Les champignons blafards poussent dans la boue retournée.
+* Suivre le courant d'air frais -> racines
+* Revenir vers la salle du basilic -> basilic
+
+== racines | Escalier des racines
+Un escalier de terre battue grimpe entre les racines d'un arbre immense. On peut s'y faufiler en rampant. Tout en haut, l'air frais de la nuit.
+* Remonter à la surface -> sortie_racines
+* Redescendre dans les galeries -> fermes_vides
+
+== sortie_racines | Surface
+!si drapeau:tresor -> fin_tresor
+!si drapeau:couronne -> fin_couronne
+!fin fuite
+Vous émergez entre les racines, sous les étoiles, les mains presque vides. La tombe garde ses plus grands secrets… pour l'instant.
+
+== sortie_entree | Surface
+!si drapeau:tresor -> fin_tresor
+!si drapeau:couronne -> fin_couronne
+!fin fuite
+Vous ressortez au grand jour, les mains presque vides. La tombe garde ses plus grands secrets… pour l'instant.
+
+== fin_tresor | Surface
+!fin victoire
+Vous retrouvez l'air libre, chargé du trésor des Rois-Serpents. Derrière vous, la tombe se tait. Dans les tavernes, on parlera longtemps de l'aventurier qui a déjoué les pièges d'un peuple oublié.
+
+== fin_couronne | Surface
+!fin victoire
+Vous retrouvez l'air libre, la Couronne des Rois-Serpents au fond du sac. Vous n'avez pas tout pillé, mais vous rapportez la pièce la plus précieuse du tombeau. Ne la portez surtout pas.

@@ -762,14 +762,14 @@ def etape_nom(E, et):
 
 # ------------------------------------------------------------------ fiche
 
-def texte_fiche(E, vie=None, sac=None, po=None):
+def texte_fiche(E, vie=None, sac=None, po=None, niveau=1, prog=None, xp=None):
     """Fiche complète, en texte balisé pour ui.lire."""
+    import progression as PG
     E = R.valides(E)
-    P = R.calculer(E)
+    P = R.calculer(E, niveau, prog, sac, po)
     C = R.CLASSES[E["classe"]]
     W = ui.largeur_utile() - 2
-    sac = P["sac"] if sac is None else sac
-    po = P["po"] if po is None else po
+    sac, po = P["sac"], P["po"]
     vie = P["pv"] if vie is None else vie
     L = []
 
@@ -777,21 +777,31 @@ def texte_fiche(E, vie=None, sac=None, po=None):
         L.extend(["", m("A") + t, m("f") + "─" * W])
 
     sous = (" (%s)" % E["heritage"]) if E.get("heritage") else ""
-    L.append(m("b") + E.get("nom", "?").upper() + m("d") + "  ·  %s niveau 1" % E["classe"])
+    L.append(m("b") + E.get("nom", "?").upper() + m("d") + "  ·  %s niveau %d" % (
+        E["classe"], P["niveau"]))
     L.append(m("t") + "%s%s · %s · %s · Taille %s" % (
         E["espece"], sous, E["historique"], E.get("alignement", "Neutre"), P["taille"]))
+    if P["sous_classe"]:
+        L.append(kv("Sous-classe", P["sous_classe"]))
+    if xp is not None:
+        suite = PG.seuil(P["niveau"] + 1) if P["niveau"] < 20 else None
+        L.append(kv("Expérience", "%d XP" % xp + (" (niveau suivant : %d)" % suite
+                                                   if suite else " (niveau maximum)")))
     titre("COMBAT")
     L.append(kv("Points de vie", "%d / %d" % (vie, P["pv"]), "b") + "     "
              + kv("CA", "%d" % P["ca"], "b") + m("d") + " (%s)" % P["source_ca"])
     L.append(kv("Initiative", R.signe(P["init"])) + "     " + kv("Vitesse", R.metres(P[
-        "vitesse"])) + "     " + kv("Maîtrise", "+%d" % R.MAITRISE))
-    L.append(kv("Dé de vie", "d%d" % C["de"]) + "     " + kv("Perception passive", "%d" % P[
-        "perception"]) + (("     " + kv("Vision", "%d m" % P["vision"])) if P["vision"] else ""))
+        "vitesse"])) + "     " + kv("Maîtrise", "+%d" % P["maitrise"]))
+    L.append(kv("Dés de vie", "%dd%d" % (P["niveau"], C["de"])) + "     " + kv(
+        "Perception passive", "%d" % P["perception"]) + (("     " + kv(
+            "Vision", "%d m" % P["vision"])) if P["vision"] else ""))
+    if P["resist"]:
+        L.append(kv("Résistances", ", ".join(P["resist"])))
     titre("CARACTÉRISTIQUES")
     L.append(m("d") + "            valeur  mod   sauvegarde")
     for k in R.CARAC:
         maitre = k in P["sauvegardes"]
-        js = P["mods"][k] + (R.MAITRISE if maitre else 0)
+        js = P["bonus_sauv"][k]
         L.append(m("t") + "  %-12s" % R.NOMS_CARAC[k] + m("b") + "%3d" % P["car"][k]
                  + m("a") + "   %-4s" % R.signe(P["mods"][k]) + "  "
                  + (m("a") + "● " if maitre else m("f") + "○ ") + m("t") + R.signe(js))
@@ -808,6 +818,8 @@ def texte_fiche(E, vie=None, sac=None, po=None):
                  + R.signe(P["bonus_comp"][nom]))
     L.append(m("d") + "  ● maîtrisée   ◆ expertise")
     titre("ATTAQUES")
+    if P["combat"]["attaques"] > 1:
+        L.append(m("d") + "  %d attaques par action Attaque." % P["combat"]["attaques"])
     for nom, toucher, degats, type_, botte in P["attaques"]:
         L.append(m("b") + "  " + nom + m("a") + "  " + R.signe(toucher) + m("d") + " pour toucher")
         L.append(m("t") + "    " + degats + " " + type_ + ((m("d") + " · botte " + m("a") + botte)
@@ -816,15 +828,22 @@ def texte_fiche(E, vie=None, sac=None, po=None):
         titre("SORTS")
         mg = P["magie"]
         if mg:
+            empl = " · ".join("%d×niv %d" % (n, i + 1) for i, n in enumerate(mg["emplacements"])
+                              if n)
             L.append(kv(R.NOMS_CARAC[mg["carac"]], "DD %d · attaque %s" % (
-                mg["dd"], R.signe(mg["attaque"])), "b") + m("d") + " · %d emplacement%s de niv. 1"
-                % (mg["emplacements"], "s" if mg["emplacements"] > 1 else ""))
+                mg["dd"], R.signe(mg["attaque"])), "b"))
+            if empl:
+                L.append(kv("Emplacements", empl))
             if mg["tours"]:
                 L.append(kv("Tours de magie", ", ".join(mg["tours"])))
             if mg["grimoire"]:
                 L.append(kv("Grimoire", ", ".join(mg["grimoire"])))
             if mg["sorts"]:
                 L.append(kv("Sorts préparés", ", ".join(mg["sorts"])))
+            if mg["toujours"]:
+                L.append(kv("Toujours préparés", ", ".join(mg["toujours"])))
+            if mg["arcanum"]:
+                L.append(kv("Arcanum mystique", ", ".join(mg["arcanum"])))
         for titre_s, k, sorts in P["autres_sorts"]:
             if sorts:
                 L.append(kv("%s (%s)" % (titre_s, k), ", ".join(sorts)))
@@ -833,9 +852,10 @@ def texte_fiche(E, vie=None, sac=None, po=None):
     titre("TRAITS D'ESPÈCE")
     L += [puce(n, d) for n, d in P["traits"]]
     titre("DONS")
+    faveurs = dict((n, d) for n, _, d in PG.FAVEURS)
     for d in P["dons"]:
         base = d.split(" (")[0]
-        L.append(puce(d, R.DONS.get(base) or R.STYLES.get(base, "")))
+        L.append(puce(d, R.DONS.get(base) or R.STYLES.get(base) or faveurs.get(base, "")))
     if E.get("bottes"):
         titre("BOTTES D'ARME")
         for a in E["bottes"]:
