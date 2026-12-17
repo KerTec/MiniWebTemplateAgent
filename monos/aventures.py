@@ -681,7 +681,7 @@ def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
             ui.peindre(lignes)
         k = ui.touche()
         if k in ("i", "I"):
-            H.inventaire(n, p)
+            H.inventaire(n, p, contexte="aventure")
             ui.transition(ecran()[0])
         elif k in ("j", "J"):
             JO.ouvrir(n, p)

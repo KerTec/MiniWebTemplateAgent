@@ -762,14 +762,17 @@ def etape_nom(E, et):
 
 # ------------------------------------------------------------------ fiche
 
-def texte_fiche(E, vie=None, sac=None, po=None, niveau=1, prog=None, xp=None):
-    """Fiche complète, en texte balisé pour ui.lire."""
+def texte_fiche(E, vie=None, sac=None, po=None, niveau=1, prog=None, xp=None,
+                sac_affiche=None, P=None):
+    """Fiche complète, en texte balisé pour ui.lire (P : fiche déjà calculée)."""
     import progression as PG
     E = R.valides(E)
-    P = R.calculer(E, niveau, prog, sac, po)
+    P = P or R.calculer(E, niveau, prog, sac, po)
     C = R.CLASSES[E["classe"]]
     W = ui.largeur_utile() - 2
     sac, po = P["sac"], P["po"]
+    if sac_affiche is not None:
+        sac = sac_affiche
     vie = P["pv"] if vie is None else vie
     L = []
 

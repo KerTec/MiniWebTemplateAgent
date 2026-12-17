@@ -470,6 +470,19 @@ AIDE = "\n".join([
              "lumière) s'allume : dans les lieux sombres, vos fouilles se font avec "
              "avantage. L'échoppe vend tout ce matériel.",
     "",
+    m("A") + "ÉQUIPER, UTILISER, VENDRE",
+    m("t") + "Dans le sac (touche i), choisissez un objet : vous pouvez le prendre en main, "
+             "l'endosser ou le porter, l'utiliser (boire, manger, lire, allumer, jouer un "
+             "air…) et, au Refuge, le vendre. Seuls l'armure, le bouclier et les bijoux "
+             "portés comptent pour la CA et leurs pouvoirs.",
+    m("t") + "Une arme à deux mains et un bouclier ne vont pas ensemble. Deux anneaux au "
+             "plus, un seul objet au cou, au dos, aux mains, sur la tête. Les objets maudits "
+             "ne se portent jamais tout seuls.",
+    m("t") + "En combat, l'arme en main est proposée en premier, et « Lancer un objet » "
+             "envoie une jarre explosive, une fiole d'huile enflammée ou de l'eau bénite.",
+    m("t") + "Tout se revend à l'échoppe : trésors à leur valeur, le reste à moitié prix. "
+             "Attention aux objets de quête : ils ouvrent parfois un passage.",
+    "",
     m("A") + "SUCCÈS ET TITRES",
     m("t") + "Des succès récompensent vos exploits, petits et grands. Beaucoup donnent un "
              "titre, à porter depuis la carte (Succès et titres) : il s'affiche sur la "

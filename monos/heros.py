@@ -180,6 +180,7 @@ def completer(p):
     if moderne(p):
         p["version"] = VERSION
         deballer(p)
+        regrouper(p)
         P = fiche(p)
         p["pvmax"], p["ca"] = P["pv"], P["ca"]
         p["vie"] = min(p["vie"], p["pvmax"])
@@ -187,9 +188,11 @@ def completer(p):
 
 
 def fiche(p):
-    """La fiche complète au niveau actuel du héros, avec son sac réel."""
-    return R.calculer(p["choix"], p.get("niveau", 1), p.get("prog"), list(p.get("sac", [])),
-                      p.get("po", 0))
+    """La fiche complète au niveau actuel du héros, avec ce qu'il porte vraiment."""
+    import equipement as EQ
+    P = R.calculer(p["choix"], p.get("niveau", 1), p.get("prog"), EQ.sac_effectif(p),
+                   p.get("po", 0))
+    return EQ.appliquer(P, p)
 
 
 def niveau_de(p):
@@ -211,6 +214,18 @@ def deballer(p):
             p["sac"].remove(o)
             for x in PAQUETAGES[base]:
                 ajouter_objet(p, x)
+
+
+def regrouper(p):
+    """Empile les objets identiques des anciennes sauvegardes (« Eau bénite ×2 »)."""
+    total, ordre = {}, []
+    for o in p.get("sac", []):
+        b, k = R.nom_objet(o)
+        if b not in total:
+            ordre.append(b)
+            total[b] = 0
+        total[b] += k
+    p["sac"] = [b if total[b] == 1 else "%s ×%d" % (b, total[b]) for b in ordre]
 
 
 def rafraichir(p):
@@ -287,11 +302,12 @@ def ajouter_objet(p, nom):
     base, n = R.nom_objet(nom)
     for i, o in enumerate(p["sac"]):
         b, k = R.nom_objet(o)
-        if b == base and (b in POTIONS or b in VALEURS or k > 1 or n > 1
-                          or b.startswith("Flèche")):
+        if b == base:  # les objets identiques s'empilent (« Eau bénite ×2 »)
             p["sac"][i] = "%s ×%d" % (b, k + n)
             return
     p["sac"].append(nom if n == 1 else "%s ×%d" % (base, n))
+    import equipement as EQ
+    EQ.apres_ajout(p, base)
     rafraichir(p)
 
 
@@ -311,8 +327,12 @@ def retirer_objet(p, nom):
     return False
 
 
+EQUIVALENTS = {"Corde": ("Corde d'escalade",), "Lampe": ("Lampe éternelle",)}
+
+
 def possede(p, nom):
-    return any(R.nom_objet(o)[0] == nom for o in p.get("sac", []))
+    noms = (nom,) + EQUIVALENTS.get(nom, ())
+    return any(R.nom_objet(o)[0] in noms for o in p.get("sac", []))
 
 
 def potions(p):
@@ -365,35 +385,7 @@ def apercu_objet(nom):
     return (base.upper(), m("t") + "Un objet de votre équipement.")
 
 
-def inventaire(n, p, sauver_fn=None):
-    """Sac et fiche ; les potions se boivent ici."""
-    import creation
-    sauver_fn = sauver_fn or sauver
-    defaut = 0
-    while True:
-        opts = []
-        if moderne(p):
-            opts.append(Option("Fiche du personnage", "niv %d" % niveau_de(p), apercu=(
-                "FICHE", m("t") + "Toutes vos valeurs : caractéristiques, compétences, "
-                                  "attaques, sorts, aptitudes.")))
-        for o in p["sac"]:
-            tag = "boire" if soin_objet(o) and 0 < p["vie"] < p["pvmax"] else ""
-            opts.append(Option(o, tag, apercu=lambda o=o: apercu_objet(o)))
-        opts.append(Option("Refermer le sac", ""))
-        i = ui.choisir("INVENTAIRE", opts, defaut=defaut,
-                       droite="PV %d / %d · %d po" % (p["vie"], p["pvmax"], p.get("po", 0)))
-        if i is None or i == len(opts) - 1:
-            return
-        defaut = i
-        label = opts[i].label
-        if label == "Fiche du personnage" and moderne(p):
-            import succes
-            ui.lire("FICHE · " + p["nom"].upper(), succes.entete_fiche(p) + creation.texte_fiche(
-                p["choix"], vie=p["vie"], sac=p["sac"], po=p.get("po", 0),
-                niveau=niveau_de(p), prog=p.get("prog"), xp=p.get("xp", 0)))
-        elif soin_objet(label) and 0 < p["vie"] < p["pvmax"]:
-            gain = boire(p, label)
-            sauver_fn(n, p)
-            ui.annonce("POTION", m("v") + "Vous récupérez %d PV." % gain,
-                       droite="PV %d / %d" % (p["vie"], p["pvmax"]))
-            defaut = min(defaut, len(p["sac"]))
+def inventaire(n, p, sauver_fn=None, contexte=None):
+    """Sac et fiche : chaque objet s'équipe, s'utilise ou (au Refuge) se vend."""
+    import equipement as EQ
+    return EQ.inventaire(n, p, sauver_fn, contexte)

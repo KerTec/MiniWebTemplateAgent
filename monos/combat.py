@@ -2,6 +2,7 @@
 import random
 
 import bestiaire as B
+import equipement as EQ
 import heros as H
 import progression as PG
 import regles as R
@@ -111,6 +112,12 @@ class Combat(object):
         armes = self.armes()
         self.arme = max(range(len(armes)), key=lambda i: (
             H.moyenne(self.des_arme(armes[i])) + 0.6 * armes[i][1]))
+        en_main = EQ.etiquette_arme(p) if H.moderne(p) else None
+        if en_main:  # l'arme que le héros a prise en main dans son sac
+            self.arme = next((i for i, a in enumerate(armes) if a[0] == en_main), self.arme)
+        elif H.moderne(p) and "equipe" in p:
+            self.arme = next((i for i, a in enumerate(armes) if a[0] == "Mains nues"),
+                             self.arme)
 
     # ------------------------------------------------------------ journal et affichage
     def dire(self, texte, role="t"):
@@ -232,7 +239,8 @@ class Combat(object):
                         break
                 pos = i
             elif k in ("i", "I"):
-                H.inventaire(self.n, self.p)
+                H.inventaire(self.n, self.p, contexte="combat")
+                self.suivre_arme()
                 ui.transition(self.ecran(options, pos, titre_menu=titre_menu))
             elif k in ui.VALIDER or k in ui.DROITE or (len(k) == 1 and k.isdigit()):
                 if k.isdigit():
@@ -422,7 +430,7 @@ class Combat(object):
     def des_arme(self, a):
         nom, toucher, degats, type_, botte = a
         des = degats.split(" (")[0]
-        if "(" in degats and "à 2 mains" in degats and not H.possede(self.p, "Bouclier"):
+        if "(" in degats and "à 2 mains" in degats and not EQ.bouclier_equipe(self.p):
             des = degats.split("(")[1].split(" à 2")[0]
         if nom == "Mains nues" and self.classe == "Moine":
             des = "1d%d%+d" % (self.cb["arts"], max(self.mods["FOR"], self.mods["DEX"]))
@@ -585,12 +593,14 @@ class Combat(object):
         a = armes[min(self.arme, len(armes) - 1)]
         if len([x for x in armes if x[0] != "Mains nues"]) > 1 or (variante or {}).get(
                 "choisir_arme"):
-            opts = [(x[0], "%s · %s" % (R.signe(x[1]), self.des_arme(x)), True) for x in armes]
-            i = self.menu(opts, titre_menu="ARME", retour=True)
+            opts = [(x[0], "%s · %s" % (R.signe(x[1]), self.des_arme(x)) + (
+                " · en main" if j == self.arme else ""), True) for j, x in enumerate(armes)]
+            i = self.menu(opts, titre_menu="ARME", retour=True, pos0=self.arme)
             if i is None:
                 return False
             self.arme = i
             a = armes[i]
+            self.prendre_en_main(a[0])
         cible = self.choisir_cible()
         if cible is None:
             return False
@@ -1198,6 +1208,10 @@ class Combat(object):
                 opts.append(("Boire une potion", "action bonus · %d" % sum(
                     R.nom_objet(o)[1] for o in pots), bonus and self.p["vie"] < self.p["pvmax"]))
                 quoi.append(("potion", None))
+            lancables = EQ.lancables(self.p) if H.moderne(self.p) else []
+            if lancables:
+                opts.append(("Lancer un objet", "action · %d" % len(lancables), True))
+                quoi.append(("lancer", None))
             if self.fuite:
                 b = max(self.P["bonus_comp"]["Athlétisme"], self.P["bonus_comp"]["Acrobaties"])
                 opts.append(("Fuir", "%s" % R.signe(b), True))
@@ -1258,6 +1272,9 @@ class Combat(object):
                 gain = H.boire(self.p, nom)
                 self.dire("Vous buvez %s : +%d PV." % (R.nom_objet(nom)[0].lower(), gain), "v")
                 bonus = False
+            elif genre == "lancer":
+                if self.lancer_objet():
+                    actions -= 1
             elif genre == "fuir":
                 b = max(self.P["bonus_comp"]["Athlétisme"], self.P["bonus_comp"]["Acrobaties"])
                 dd = 10 + max(mo.b["init"] for mo in self.vivants()) + len(self.vivants())
@@ -1483,6 +1500,68 @@ class Combat(object):
         for de, t, nb in self.frappes:
             morceaux.append("%s %s ×%d" % (de, t, nb))
         return ", ".join(morceaux)
+
+    def suivre_arme(self):
+        """Après le sac : l'arme prise en main devient l'arme proposée en premier."""
+        if not H.moderne(self.p):
+            return
+        voulue = EQ.etiquette_arme(self.p) or "Mains nues"
+        self.arme = next((i for i, a in enumerate(self.armes()) if a[0] == voulue), self.arme)
+
+    def prendre_en_main(self, etiquette):
+        """L'arme choisie en combat devient l'arme en main du héros."""
+        eq = EQ.equipement(self.p)
+        if etiquette == "Mains nues" or etiquette == "Ongle-croc":
+            eq["arme"] = None
+            return
+        for o in self.p["sac"]:
+            base = R.nom_objet(o)[0]
+            if R.arme_de(base) and R.etiquette_arme(base) == etiquette:
+                if not (EQ.deux_mains(base) and eq["bouclier"]):  # le bouclier reste au bras
+                    eq["arme"] = base
+                return
+
+    def lancer_objet(self):
+        """Lancer une jarre explosive, une fiole d'huile ou de l'eau bénite."""
+        objets = EQ.lancables(self.p)
+        opts = [(nom, EQ.LANCER[nom][0], True) for nom in objets]
+        i = self.menu(opts, titre_menu="LANCER", retour=True)
+        if i is None:
+            return False
+        nom = objets[i]
+        if nom == "Jarre explosive":
+            H.retirer_objet(self.p, nom)
+            self.dire("Vous lancez la jarre explosive. BOUM.", "A")
+            for mo in list(self.vivants()):
+                v = H.des("3d6")
+                if self.jet_sauv_monstre(mo, "DEX", 13):
+                    v //= 2
+                v = self.degats_monstre(mo, v, "feu")
+                if v:
+                    self.dire("%s : %d dégâts de feu." % (mo.nom, v), "v")
+            return True
+        cible = self.choisir_cible()
+        if cible is None:
+            return False
+        H.retirer_objet(self.p, nom)
+        de, total, touche, crit = self.jet_attaque(self.mods["DEX"] + self.P["maitrise"],
+                                                   cible)
+        if not touche:
+            self.dire("Votre fiole rate %s et se brise par terre (%d)." % (cible.le(),
+                                                                         de + total), "d")
+            return True
+        mult = 2 if crit else 1
+        if nom == "Fiole d'huile":
+            v = self.degats_monstre(cible, H.des("2d4") * mult, "feu")
+            self.dire("L'huile enflammée éclabousse %s : %d dégâts de feu." % (cible.le(), v),
+                      "v")
+        elif cible.b["type"] in ("mort-vivant", "fiélon"):
+            v = self.degats_monstre(cible, H.des("2d8") * mult, "radiants")
+            self.dire("L'eau bénite grésille sur %s : %d dégâts radiants." % (cible.le(), v),
+                      "v")
+        else:
+            self.dire("L'eau bénite mouille %s. C'est tout. Il a l'air vexé." % cible.le(), "d")
+        return True
 
     def victoire(self):
         self.dire("Victoire !", "A")

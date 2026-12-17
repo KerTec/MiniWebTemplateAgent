@@ -169,8 +169,28 @@ def des_pepin(n, p):
             Option("Tricher vous aussi", "Escamotage", apercu=(
                 "TRICHER", m("t") + "Relancer discrètement un dé. Si Pépin vous voit, vous "
                 "perdez la mise, et un peu de dignité."))]
+    if H.possede(p, "Dé pipé"):
+        opts.append(Option("Jouer avec votre dé pipé", "dé pipé", apercu=(
+            "DÉ PIPÉ", m("t") + "Il tombe toujours sur six. Reste à savoir si Pépin "
+            "reconnaîtra son propre dé.")))
     j = ui.choisir("COMMENT JOUER ?", opts, droite="mise %d po" % mise)
     if j is None:
+        return
+    if j == 3:
+        if random.random() < 0.5:
+            H.retirer_objet(p, "Dé pipé")
+            p["po"] -= mise
+            ui.annonce("DÉS", m("t") + "Pépin regarde votre dé, puis vous, puis votre dé. "
+                       "« C'est MON dé ! » Il le reprend, l'embrasse, et garde votre mise. "
+                       "« Les voleurs de tricheurs, c'est le pire. »" + "\n\n" + m("r") +
+                       "-%d po · dé pipé perdu" % mise, droite=_po(p))
+        else:
+            p["po"] += mise
+            SU.debloquer(p, "main_leste")
+            ui.annonce("DÉS", m("t") + "Six et six. Pépin fronce les sourcils, compte ses "
+                       "propres dés, en trouve un de moins, et vous paie avec un sourire "
+                       "très crispé." + "\n\n" + m("v") + "+%d po" % mise, droite=_po(p))
+        H.sauver(n, p)
         return
     pepin_triche = random.random() < 0.35
     moi, lui = _des(), _des()

@@ -873,11 +873,28 @@ def bonus_magique(objet):
     return nom, 0
 
 
+ALIAS_ARMES = {  # armes nommées des aventures : arme de base
+    "Épée de Gilliard": "Épée à deux mains", "Dague d'argent": "Dague",
+    "Marteau d'argent": "Marteau léger",
+}
+
+
 def arme_de(objet):
-    nom = bonus_magique(objet)[0]
+    nom = bonus_magique(nom_objet(objet)[0])[0]
     if "(bâton de combat)" in nom:
         return "Bâton de combat"
+    nom = ALIAS_ARMES.get(nom, nom)
     return nom if nom in ARMES else None
+
+
+def etiquette_arme(objet):
+    """Le nom d'une arme dans la liste des attaques (« Épée longue +1 », « Dague d'argent »)."""
+    base = nom_objet(objet)[0]
+    nom, magie = bonus_magique(base)
+    if nom in ALIAS_ARMES:
+        return base
+    arme = arme_de(base)
+    return (arme or nom) + (" +%d" % magie if magie else "")
 
 
 def remplacer(objets, E):
@@ -971,13 +988,14 @@ def classe_armure(E, car, sac, dons, styles=None, draconique=False):
         if cat in armures_maitrisees(E):
             ca = base + b + min(dex, plafond) + b_bouclier
             options.append((ca + (1 if "Défense" in styles else 0), "armure"))
-    options.append((10 + dex + b_bouclier, "sans armure"))
-    if E["classe"] == "Barbare":
-        options.append((10 + dex + con + b_bouclier, "Défense sans armure"))
-    if E["classe"] == "Moine" and not bouclier:
-        options.append((10 + dex + sag, "Défense sans armure"))
-    if draconique:
-        options.append((10 + dex + cha + b_bouclier, "Résistance draconique"))
+    if not options:  # sans armure portée
+        options.append((10 + dex + b_bouclier, "sans armure"))
+        if E["classe"] == "Barbare":
+            options.append((10 + dex + con + b_bouclier, "Défense sans armure"))
+        if E["classe"] == "Moine" and not bouclier:
+            options.append((10 + dex + sag, "Défense sans armure"))
+        if draconique:
+            options.append((10 + dex + cha + b_bouclier, "Résistance draconique"))
     ca, source = max(options)
     ca += sum(PROTECTIONS.get(n, 0) for n, _ in noms)
     return ca, source
@@ -1110,10 +1128,11 @@ def attaques(E, car, sac, pm=MAITRISE, styles=None, pacte=False):
     vues = set()
     for o in sac:
         nom = arme_de(o)
-        magie = bonus_magique(o)[1]
-        if not nom or (nom, magie) in vues:
+        magie = bonus_magique(nom_objet(o)[0])[1]
+        etiquette = etiquette_arme(o)
+        if not nom or etiquette in vues:
             continue
-        vues.add((nom, magie))
+        vues.add(etiquette)
         a = ARMES[nom]
         if a["genre"] == "dist":
             m = dx
@@ -1133,7 +1152,6 @@ def attaques(E, car, sac, pm=MAITRISE, styles=None, pacte=False):
         if poly:
             degats += " (%s%s à 2 mains)" % (poly[0][13:-1], "%+d" % m if m else "")
         botte = a["botte"] if a["botte"] and nom in E.get("bottes", []) else None
-        etiquette = nom + (" +%d" % magie if magie else "")
         out.append((etiquette, toucher, degats, a["type"], botte))
     mains = max(fr, dx) if E["classe"] == "Moine" else fr
     des = "1d6%+d" % mains if E["classe"] == "Moine" else "%d" % max(1, 1 + fr)

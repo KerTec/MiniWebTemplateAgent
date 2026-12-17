@@ -1,5 +1,8 @@
 """Carte des aventures : choix de l'aventure, verrous par niveau, choix du héros."""
+import copy
+
 import aventures as AV
+import equipement as EQ
 import exploration as EX
 import heros as H
 import regles as R
@@ -94,8 +97,8 @@ def liste(titre, droite, haut_extra, rangs, defaut, n, p):
             j = choix.index(pos)
             pos = choix[(j + sens) % len(choix)]
         elif k in ("i", "I"):
-            H.inventaire(n, p)
-            premier = True
+            H.inventaire(n, p, contexte="refuge")
+            return ("rafraichir", pos)  # or, PV et rangs ont pu changer
         elif k in ("j", "J"):
             JO.ouvrir(n, p)
             premier = True
@@ -243,17 +246,34 @@ def acheter(n, p, nom, prix):
             "po", 0)), droite="%d po" % p.get("po", 0))
         return False
     p["po"] -= prix
+    avant = H.fiche(p)["ca"]
     H.ajouter_objet(p, nom)
     if nom in MUNITIONS and not any(R.nom_objet(o)[0] == R.nom_objet(MUNITIONS[nom])[0]
                                     for o in p["sac"]):
         H.ajouter_objet(p, MUNITIONS[nom])
+    msg = None
+    if EQ.genre(nom) in ("armure", "bouclier") and not EQ.porte(p, nom) and \
+            EQ.maitrise_armure(p, nom):
+        eq = EQ.equipement(p)
+        ca = EQ._ca(p, nom if EQ.genre(nom) == "armure" else eq["armure"],
+                    nom if EQ.genre(nom) == "bouclier" else eq["bouclier"])
+        if ca > avant:
+            msg = EQ.equiper(p, nom)
+    elif EQ.porte(p, nom) and EQ.genre(nom) in ("armure", "bouclier"):
+        msg = "Vous l'enfilez aussitôt. CA %d → %d." % (avant, H.fiche(p)["ca"])
     H.rafraichir(p)
     H.sauver(n, p)
+    if msg:
+        ui.annonce("ÉCHOPPE", m("v") + msg, droite="%d po" % p.get("po", 0))
     return True
 
 
 def prix_vente(objet):
-    """Prix de rachat d'un objet du sac (0 : l'échoppe n'en veut pas)."""
+    """Prix de rachat d'un objet du sac : tout se revend (voir equipement.prix_vente)."""
+    return EQ.prix_vente(objet)
+
+
+def _ancien_prix_vente(objet):
     base = R.nom_objet(objet)[0]
     if base in H.VALEURS:  # gemmes, bijoux, curiosités : à leur valeur
         return H.VALEURS[base]
@@ -267,41 +287,43 @@ def prix_vente(objet):
 
 
 def vendre(n, p):
-    defaut = 0
+    defaut, dernier = 0, None
     while True:
         P = H.fiche(p)
-        objets = [o for o in p["sac"] if prix_vente(o)]
+        objets = list(p["sac"])
         if not objets:
-            ui.annonce("VENDRE", m("t") + "Vous n'avez rien que l'échoppe veuille racheter.",
-                       droite="%d po" % p.get("po", 0))
+            ui.annonce("VENDRE", m("t") + "Votre sac est vide. Le marchand vous regarde comme "
+                       "on regarde un client qui ne sert à rien.", droite="%d po" % p.get("po", 0))
             return
+
+        def apercu(o, P=P):
+            titre, texte = EQ.apercu(p, o)
+            base = R.nom_objet(o)[0]
+            if EQ.porte(p, base) and EQ.genre(base) in ("armure", "bouclier", "bijou"):
+                essai = dict(p, sac=list(p["sac"]), equipe=copy.deepcopy(p.get("equipe")))
+                H.retirer_objet(essai, base)
+                Q = H.fiche(essai)
+                if Q["ca"] != P["ca"]:
+                    texte += "\n" + m("r") + "Vous le portez : votre CA passerait de %d à %d." % (
+                        P["ca"], Q["ca"])
+            return titre, texte
         opts = []
         for o in objets:
-            titre, texte = H.apercu_objet(o)
             base = R.nom_objet(o)[0]
-            essai = dict(p, sac=list(p["sac"]))
-            H.retirer_objet(essai, base)
-            Q = H.fiche(essai)
-            if Q["ca"] != P["ca"]:
-                texte += "\n" + m("r") + "Vous la portez : votre CA passerait de %d à %d." % (
-                    P["ca"], Q["ca"])
-            elif set(a[0] for a in Q["attaques"]) != set(a[0] for a in P["attaques"]):
-                texte += "\n" + m("d") + "Vous n'auriez plus cette arme en main."
-            opts.append(Option(o, "+%d po" % prix_vente(o), apercu=(titre, texte)))
+            opts.append(Option(o, "+%d po" % prix_vente(o) + (" ·" if EQ.porte(p, base) else ""),
+                               apercu=lambda o=o: apercu(o)))
         opts.append(Option("Retour"))
+        intro = dernier or (m("d") + "Tout se revend : trésors à leur valeur, le reste à "
+                                     "moitié prix. « · » : objet que vous portez.")
         i = ui.choisir("VENDRE", opts, defaut=min(defaut, len(opts) - 1),
-                       droite="%d po · CA %d" % (p.get("po", 0), P["ca"]),
-                       intro=m("d") + "Trésors à leur valeur ; équipement et potions à "
-                       "moitié prix.")
+                       droite="%d po · CA %d" % (p.get("po", 0), P["ca"]), intro=intro)
         if i is None or i == len(opts) - 1:
             return
         defaut = i
-        base = R.nom_objet(objets[i])[0]
-        prix = prix_vente(objets[i])
-        if H.retirer_objet(p, base):
-            p["po"] = p.get("po", 0) + prix
-            H.rafraichir(p)
-            H.sauver(n, p)
+        msg = EQ.vendre(p, objets[i], False)
+        dernier = m("v") + msg.split("\n\n")[0] + "\n" + msg.split("\n\n")[-1]
+        H.rafraichir(p)
+        H.sauver(n, p)
 
 
 def rayon(n, p, titre, articles):
@@ -354,7 +376,7 @@ def echoppe(n, p):
                                         "guerre du SRD.")),
                 Option("Armures et boucliers", apercu=("ARMURES", m("t") + "Votre CA se met "
                                                        "à jour dès l'achat.")),
-                Option("Vendre", "%d objets" % len([o for o in p["sac"] if prix_vente(o)]),
+                Option("Vendre", "%d objets" % len(p["sac"]),
                        apercu=("VENDRE", m("t") + "Gemmes, bijoux et curiosités rapportés "
                                "d'aventure, à leur valeur. Armes, armures et potions à "
                                "moitié prix.")),
@@ -424,12 +446,15 @@ def hub(n, p, histoire_test=None):
                   n, p)
         if i is None:
             return
+        if isinstance(i, tuple):  # retour du sac : on redessine la carte à jour
+            defaut = i[1]
+            continue
         defaut = i
         genre, val = actions[i]
         if genre == "menu":
             return
         if genre == "sac":
-            H.inventaire(n, p)
+            H.inventaire(n, p, contexte="refuge")
         elif genre == "echoppe":
             echoppe(n, p)
         elif genre == "taverne":
