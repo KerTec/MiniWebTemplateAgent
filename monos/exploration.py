@@ -1368,9 +1368,11 @@ def evenement(n, p, adv, st, lieu, image, ident=None):
 
 # ----------------------------------------------------------------------------- bilan
 def bonus_curiosite(st, adv):
-    """Prendre son temps paie : 5 XP (au niveau 1) par action d'exploration, jusqu'au quart
-    de l'expérience de l'aventure."""
-    return min(adv.get("xp", 150) // 4, _xp(adv, 5) * len(st.get("explo", [])))
+    """Prendre son temps paie : 5 XP (au niveau 1) par action d'exploration de cette
+    tentative, jusqu'au quart de l'expérience de l'aventure (toutes tentatives comprises)."""
+    nouvelles = len(st.get("explo", [])) - st.get("explo_depart", 0)
+    reste = adv.get("xp", 150) // 4 - st.get("curiosite", 0)
+    return max(0, min(reste, _xp(adv, 5) * max(0, nouvelles)))
 
 
 def carnet(st):

@@ -159,6 +159,10 @@ CONTRATS = {
     ),
 }
 
+REPRISE = ("« Tu connais déjà l'endroit, je sais. Ce que tu as fait là-bas reste fait : les portes "
+           "ouvertes, les monstres tués, les coffres vidés. Ce qui reste à faire t'attend, et "
+           "ceux que tu n'as pas achevés aussi. »")
+
 DEJA = ("« Celui-là, tu l'as déjà rempli. Plus de prime : le commanditaire n'a payé qu'une "
         "fois. Mais si tu veux y retourner pour le plaisir, ou pour ce qui traîne encore au "
         "fond, l'affiche est à toi. »")

@@ -64,7 +64,9 @@ def creer_monstres(liste, perso=None):
         for _ in range(nb):
             vus[nom] = vus.get(nom, 0) + 1
             affiche = nom if compte[nom] == 1 else "%s %d" % (nom, vus[nom])
-            out.append(Monstre(base, affiche))
+            mo = Monstre(base, affiche)
+            mo.espece = nom  # le nom de la liste, pour savoir qui est tombé
+            out.append(mo)
     return out
 
 
@@ -1573,9 +1575,13 @@ class Combat(object):
         return "victoire"
 
 
+DERNIER = []  # les monstres du dernier combat (pour savoir lesquels sont tombés)
+
+
 def combattre(n, p, liste, lieu, fuite=False, perso=None, vue=None, prep=None):
     """liste = [(nom, nombre)] ; renvoie 'victoire', 'fuite' ou 'defaite'."""
     monstres = creer_monstres(liste, perso)
+    DERNIER[:] = monstres
     c = Combat(n, p, monstres, lieu, fuite, vue, prep)
     issue = c.jouer()
     p["vie"] = max(0, min(p["vie"], p["pvmax"]))

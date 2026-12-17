@@ -487,7 +487,7 @@ def hub(n, p, histoire_test=None):
                         ui.annonce("AVENTURE EN COURS", m("t") + "%s est déjà en route : "
                                    "terminez d'abord son aventure." % p["nom"])
                         continue
-                p["aventure"] = AV.nouvel_etat(adv)
+                p["aventure"] = AV.nouvel_etat(adv, p)
                 H.sauver(n, p)
                 TV.depart(n, p, adv)
             if AV.jouer(n, p, adv) == "menu":

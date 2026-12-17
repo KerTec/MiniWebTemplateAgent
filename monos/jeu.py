@@ -436,6 +436,16 @@ AIDE = "\n".join([
              "d'un niveau si vous avez l'expérience, et le matin revient.",
     m("t") + "Chaque aventure terminée rapporte la moitié de l'expérience d'un niveau : "
              "deux aventures font monter d'un niveau.",
+    "",
+    m("A") + "UN MONDE QUI SE SOUVIENT",
+    m("t") + "Quand vous retournez dans une aventure (après une fuite, un échec, ou même "
+             "après l'avoir réussie), tout est tel que vous l'avez laissé : portes ouvertes, "
+             "coffres vidés, lieux explorés et fouillés, monstres tués. Ceux que vous n'avez "
+             "pas achevés vous attendent, les PNJ aussi : tout ce qui n'est pas fait reste à "
+             "faire. Au tableau, « ◐ » marque un contrat commencé.",
+    m("t") + "L'expérience de fin d'aventure ne se gagne qu'une fois : en y retournant, "
+             "seules vos nouvelles découvertes rapportent. Les alentours du Refuge, eux, se "
+             "renouvellent chaque jour (mais n'oublient pas tout).",
     m("t") + "L'échoppe du refuge vend potions, matériel d'aventurier, armes et armures, et "
              "rachète vos trésors (gemmes, bijoux, curiosités…) à leur valeur ; le reste à "
              "moitié prix.",

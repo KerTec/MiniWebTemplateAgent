@@ -24,6 +24,7 @@ Format d'un fichier d'aventure (UTF-8) :
     * Examiner les dalles [Perception 12] -> dalles_ok / dalles_rate
     * {drapeau:porte_vue, !objet:Clé} Forcer la porte [Athlétisme 13] -> ok / rate
 """
+import copy
 import os
 import random
 import re
@@ -739,10 +740,93 @@ def lire_long(titre, texte):
 
 # ------------------------------------------------------------------ déroulement
 
-def nouvel_etat(adv):
-    return {"id": adv["id"], "scene": adv["debut"], "drapeaux": [], "faits": [],
-            "vaincus": [], "xp": 0, "or": 0, "objets": [], "repos": [],
-            "debut": time.strftime("%Y-%m-%d %H:%M")}
+# Ce que le monde d'une aventure garde d'une tentative à l'autre : les portes ouvertes, les
+# trésors pris, les monstres tombés (et ceux qui attendent encore), les lieux explorés et
+# fouillés, les indices, et tout ce que les PNJ ont déjà dit ou fait.
+MEMOIRE = ("drapeaux", "faits", "vaincus", "pertes", "visites", "explo", "caches", "visible",
+           "ramasses", "passifs", "objectifs", "indices", "journal", "xp_explo", "curiosite")
+
+
+def nouvel_etat(adv, p=None):
+    """L'état d'une nouvelle tentative ; avec le héros p, le monde se souvient de lui."""
+    st = {"id": adv["id"], "scene": adv["debut"], "drapeaux": [], "faits": [],
+          "vaincus": [], "xp": 0, "or": 0, "objets": [], "repos": [],
+          "debut": time.strftime("%Y-%m-%d %H:%M")}
+    mem = (p or {}).get("mondes", {}).get(adv["id"]) if not adv["id"].startswith("_") else None
+    if mem:
+        for cle in MEMOIRE:
+            if cle in mem:
+                st[cle] = copy.deepcopy(mem[cle])
+        rendre_objets_de_quete(p, adv, st)
+        st["explo_depart"] = len(st.get("explo", []))
+        st["retour_monde"] = True
+    return st
+
+
+def rendre_objets_de_quete(p, adv, st):
+    """Un objet de quête perdu ou vendu entre deux tentatives se retrouve là où on l'avait
+    pris : sinon, l'aventure serait bloquée."""
+    utiles = set()
+    for sc in adv["scenes"].values():
+        for c in sc["choix"]:
+            for neg, cle, val in c["cond"]:
+                if cle == "objet" and not neg:
+                    utiles.update(val.split("|"))
+        for cmd, val in sc["effets"]:
+            if cmd == "si":
+                for neg, cle, v in val[0]:
+                    if cle == "objet" and not neg:
+                        utiles.update(v.split("|"))
+    for sc in adv["scenes"].values():
+        for k, (cmd, val) in enumerate(sc["effets"]):
+            if cmd == "objet":
+                nom = R.nom_objet(val)[0]
+                cle = "%s#%d" % (sc["id"], k)
+                if nom in utiles and cle in st["faits"] and not H.possede(p, nom):
+                    st["faits"].remove(cle)
+
+
+def memoriser(p, st):
+    """À la fin d'une tentative, le monde de l'aventure garde la trace du héros."""
+    if not st or st.get("id", "_").startswith("_"):
+        return
+    p.setdefault("mondes", {})[st["id"]] = {cle: copy.deepcopy(st[cle]) for cle in MEMOIRE
+                                            if cle in st}
+
+
+def restants(liste, pertes):
+    """Les monstres d'un combat qui n'ont pas encore été tués : [(nom, nombre)]."""
+    out = []
+    for nom, nb in liste:
+        reste = nb - pertes.get(nom, 0)
+        if reste > 0:
+            out.append((nom, reste))
+    return out
+
+
+def resume_monde(adv, st):
+    """Ce que le héros retrouve en revenant : lieux, combats, ennemis qui l'attendent."""
+    morceaux = []
+    lieux = len(set(st.get("visites", [])))
+    if lieux:
+        morceaux.append("%d lieu%s exploré%s" % (lieux, "x" if lieux > 1 else "",
+                                                 "s" if lieux > 1 else ""))
+    gagnes = len(st.get("vaincus", []))
+    if gagnes:
+        morceaux.append("%d combat%s gagné%s" % (gagnes, "s" if gagnes > 1 else "",
+                                                 "s" if gagnes > 1 else ""))
+    fouilles = len(st.get("explo", []))
+    if fouilles:
+        morceaux.append("%d fouille%s" % (fouilles, "s" if fouilles > 1 else ""))
+    attendent = sum(nb for sid, pertes in st.get("pertes", {}).items()
+                    for nom, nb in restants(_combat_de(adv, sid), pertes))
+    return morceaux, attendent
+
+
+def _combat_de(adv, sid):
+    sc = adv["scenes"].get(sid)
+    combat = next((v for c, v in sc["effets"] if c == "combat"), None) if sc else None
+    return combat["liste"] if combat else []
 
 
 def appliquer(n, p, adv, st, sc):
@@ -855,6 +939,19 @@ def jouer(n, p, adv):
     st = p["aventure"]
     scenes = adv["scenes"]
     defaut = 0
+    if st.pop("retour_monde", False):
+        morceaux, attendent = resume_monde(adv, st)
+        texte = "Vous revenez sur les lieux. Tout est tel que vous l'avez laissé : les portes " \
+                "ouvertes le sont restées, les trésors pris ne sont pas revenus, et ceux que " \
+                "vous avez vaincus ne se sont pas relevés."
+        if attendent:
+            texte += " Mais ceux que vous n'avez pas achevés vous attendent toujours."
+        if morceaux:
+            texte += "\n\n" + m("d") + "Déjà fait : " + ", ".join(morceaux) + "."
+        if attendent:
+            texte += "\n" + m("r") + "Ennemis qui vous attendent : %d." % attendent
+        ui.annonce("DE RETOUR · " + adv["titre"].upper(), m("t") + texte)
+        H.sauver(n, p)
     while True:
         if st["scene"] not in scenes:
             st["scene"] = adv["debut"]
@@ -901,6 +998,21 @@ def jouer(n, p, adv):
         if fin:
             return terminer(n, p, adv, fin, texte, lieu)
         combat = next((v for c, v in sc["effets"] if c == "combat"), None)
+        pertes = st.get("pertes", {}).get(sc["id"], {}) if combat else {}
+        if combat and pertes:
+            reste = restants(combat["liste"], pertes)
+            if not reste:  # tous tombés au fil des tentatives : le combat est gagné
+                st["vaincus"].append(sc["id"])
+                st["pertes"].pop(sc["id"], None)
+                st["scene"] = combat["victoire"]
+                continue
+            tombes = sum(pertes.values())
+            texte += ("\n\n" if texte else "") + m("d") + (
+                "Un adversaire tombé lors de votre dernier passage gît encore là." if tombes == 1
+                else "%d adversaires tombés lors de vos derniers passages gisent encore là." %
+                tombes) + " Il reste : " + ", ".join(
+                    "%s%s" % (nom, " ×%d" % nb if nb > 1 else "") for nom, nb in reste) + "."
+            combat = dict(combat, liste=reste)
         trouve = None
         if not combat:
             ligne, trouve = EX.coup_d_oeil(n, p, adv, st, lieu)
@@ -967,13 +1079,21 @@ def jouer(n, p, adv):
                                  vue=image, prep=prep)
             if issue == "victoire":
                 st["vaincus"].append(sc["id"])
+                st.get("pertes", {}).pop(sc["id"], None)
                 st["scene"] = val["victoire"]
                 victoire(p, st, val["liste"])
-            elif issue == "fuite":
-                st["scene"] = val["fuite"] or st["scene"]
-            else:
-                H.sauver(n, p)
-                return defaite(n, p, adv, "")
+            else:  # ceux qui sont tombés ne se relèveront pas
+                pertes = st.setdefault("pertes", {}).setdefault(sc["id"], {})
+                for mo in CB.DERNIER:
+                    if mo.pv <= 0:
+                        pertes[mo.espece] = pertes.get(mo.espece, 0) + 1
+                if not pertes:
+                    st["pertes"].pop(sc["id"], None)
+                if issue == "fuite":
+                    st["scene"] = val["fuite"] or st["scene"]
+                else:
+                    H.sauver(n, p)
+                    return defaite(n, p, adv, "")
             H.sauver(n, p)
             continue
         c = val
@@ -1022,14 +1142,18 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
     st = p.get("aventure") or nouvel_etat(adv)
     gain = st.get("xp", 0)
     balade = issue == "retour"
-    if issue == "victoire":
+    deja = p.get("faites", {}).get(adv["id"], {}).get("fois", 0) if not \
+        adv["id"].startswith("_") else 0
+    if issue == "victoire" and not deja:
         gain += adv["xp"]
     curieux = EX.bonus_curiosite(st, adv)
+    st["curiosite"] = st.get("curiosite", 0) + curieux
     gain += curieux
     prologue = adv["id"] == "_prologue"
     JO.chroniquer(p, adv, st, issue, time.strftime("%Y-%m-%d"))
     if issue == "victoire":
-        SU.compter(p, "aventures")
+        if not deja:
+            SU.compter(p, "aventures")
         if adv["id"] in SU.FIN_AVENTURE:
             SU.debloquer(p, SU.FIN_AVENTURE[adv["id"]])
     import plan as PL
@@ -1056,6 +1180,9 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
         resume.append(m("d") + carnet)
     if curieux:
         resume.append(m("v") + "Curiosité récompensée : +%d XP" % curieux)
+    if issue == "victoire" and deja:
+        resume.append(m("d") + "Aventure déjà accomplie : pas d'expérience de fin, seulement "
+                               "ce que vous avez découvert de nouveau.")
     if gain:
         resume.append(m("v") + "+%d XP" % gain + m("d") + "  (total %d)" % (p.get("xp", 0) +
                                                                            gain))
@@ -1064,6 +1191,7 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
     for o in st.get("objets", []):
         resume.append(m("A") + "▸ " + o)
     niveaux = H.gagner_xp(p, gain)
+    memoriser(p, st)
     p["aventure"] = None
     p["retour"] = {"id": adv["id"], "issue": issue, "ko": bool(defaite)}  # pour le Refuge
     H.sauver(n, p)

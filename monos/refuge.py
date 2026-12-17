@@ -354,6 +354,7 @@ def rangs_tableau(p, sauvees):
         for adv in [a for a in jouables if a["niveau"] == nv]:
             ct = CT.contrat(adv)
             fait = p.get("faites", {}).get(adv["id"], {}).get("fois")
+            monde = p.get("mondes", {}).get(adv["id"])
             if c and c["id"] == adv["id"]:
                 marque, tag = ("▶", "A"), "votre contrat"
             elif niv < nv and maxi < nv:
@@ -362,15 +363,24 @@ def rangs_tableau(p, sauvees):
                 marque, tag = ("○", "x"), "autre héros"
             elif fait:
                 marque, tag = ("✓", "v"), "rempli"
+            elif monde:
+                marque, tag = ("◐", "a"), "commencé · %d po" % ct["prime"]
             else:
                 marque, tag = ("○", "a"), "%d po" % ct["prime"]
-            lignes = [m("t") + ct["affiche"], "",
+            lignes = [m("t") + ct["affiche"],
                       m("d") + "Commanditaire : " + m("t") + ct["commanditaire"],
                       m("d") + "Prime : " + m("A") + ("%d po" % ct["prime"] if not fait
                                                       else "déjà touchée") +
                       m("d") + " · niveau %d · %d XP" % (nv, adv["xp"])]
             if niv < nv:
                 lignes.append(m("r") + "Il faut être de niveau %d." % nv)
+            if monde and not fait:
+                morceaux, attendent = AV.resume_monde(adv, monde)
+                if attendent:
+                    morceaux.append("%d ennemi%s en vie" % (attendent, "s" if attendent > 1
+                                                            else ""))
+                if morceaux:
+                    lignes.append(m("a") + "Commencé : " + ", ".join(morceaux) + ".")
             rangs.append(dict(genre="item", label=adv["titre"], tag=tag, marque=marque,
                               inactif=niv < nv and maxi < nv,
                               apercu=(adv["titre"].upper(), "\n".join(lignes))))
@@ -426,6 +436,8 @@ def briefing(n, p, adv, sauvees):
         list(ct["briefing"])
     if not prime:
         paras.append(CT.DEJA)
+    elif p.get("mondes", {}).get(adv["id"]):
+        paras.append(CT.REPRISE)
     texte = m("d") + "Commanditaire : " + m("t") + ct["commanditaire"] + "\n" + \
         m("d") + "Prime : " + (m("A") + "%d po" % prime if prime else m("t") + "aucune") + \
         m("d") + " · niveau %d · %d XP" % (adv["niveau"], adv["xp"])
@@ -493,7 +505,7 @@ def confier(n, p, adv, k, sauvees):
 
 def partir(n, p, adv):
     """On sort du Refuge pour un contrat : la route, puis l'aventure."""
-    p["aventure"] = AV.nouvel_etat(adv)
+    p["aventure"] = AV.nouvel_etat(adv, p)  # le monde se souvient du héros
     etat(p)["moment"] = "soir"  # on rentrera le soir (ou bien plus tard)
     H.sauver(n, p)
     TV.depart(n, p, adv)
