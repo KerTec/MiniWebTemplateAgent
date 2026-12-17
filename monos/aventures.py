@@ -463,6 +463,7 @@ def gros_nombre(n):
 
 
 DERNIER = {"de": 0}  # le dernier d20 gardé (20 : réussite critique, 1 : échec critique)
+LANCERS = {"liste": None, "action": ""}  # jets groupés : notés ici au lieu d'être animés
 BRAVO = ["Les dieux du hasard applaudissent.", "Même le dé est impressionné.",
          "Un barde, quelque part, prend des notes.", "On racontera ça en taverne.",
          "Votre ancêtre le plus vantard serait fier.", "Le destin vous fait un clin d'œil."]
@@ -487,6 +488,11 @@ def jet(titre, bonus, objectif, avantage=0, chanceux=False, plancher=0):
     verdict = ("RÉUSSITE CRITIQUE !" if garde == 20 else "ÉCHEC CRITIQUE !" if garde == 1
                else "RÉUSSITE" if reussi else "ÉCHEC")
     DERNIER["de"] = garde
+    if LANCERS["liste"] is not None:  # « tout faire d'un coup » : les dés rouleront ensemble
+        LANCERS["liste"].append(dict(action=LANCERS["action"], titre=titre, bonus=bonus,
+                                     objectif=objectif, de=de, garde=garde, d1=d1, d2=d2,
+                                     avantage=avantage, reussi=reussi))
+        return reussi
     mot = random.choice(BRAVO) if garde == 20 else random.choice(AIE) if garde == 1 else None
 
     def ecran(valeur, final, flash=False):

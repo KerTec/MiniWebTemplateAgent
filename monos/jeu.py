@@ -466,6 +466,10 @@ AIDE = "\n".join([
     m("t") + "Avant un combat, « Se préparer, observer… » : embuscade (les ennemis perdent "
              "leur premier tour), points faibles (+2 pour toucher), courage (PV "
              "temporaires), arme enflammée à l'huile, eau bénite, pierre à aiguiser…",
+    m("t") + "Pour aller plus vite, « Tout faire d'un coup », en tête de ces menus, "
+             "lance toutes les actions et tous les préparatifs en une fois. Tous les dés "
+             "roulent ensemble, puis vous lisez le bilan d'une traite. Le repas, lui, reste "
+             "un choix à part.",
     m("t") + "Parfois, votre œil accroche une trouvaille sans chercher (Perception "
              "passive). En changeant de lieu, un imprévu peut survenir. Chaque action "
              "d'exploration rapporte aussi de l'expérience en fin d'aventure (« Curiosité "

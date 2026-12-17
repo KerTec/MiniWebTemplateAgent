@@ -300,6 +300,20 @@ ECOUTE_CALME = [
     "Au loin, quelqu'un ronfle. Ou une porte grince. Ou un troll enrhumé. Rien de pressé.",
     "Vous n'entendez que votre propre cœur. Il bat un peu vite. Il a peut-être raison.",
 ]
+FLAIR_DANGER = {
+    "mort-vivant": "Une odeur de tombe ouverte et de vieux linceul vous chatouille les narines. "
+                   "Ce qui attend plus loin est mort depuis longtemps, et ne s'en est pas remis.",
+    "bête": "Une odeur de fauve, de poil mouillé et de viande pas très fraîche. Une bête rôde, "
+            "et elle a mangé récemment. Quelqu'un.",
+    "monstruosité": "Une odeur qui n'appartient à aucun animal connu : quelque chose entre le "
+                    "soufre et le fromage oublié. Votre sang de dragon frémit.",
+    "humanoïde": "Une odeur de sueur, de cuir et de feu de camp : des gens, armés, tout près. "
+                 "Ils ne se sont pas lavés depuis un moment.",
+    "fiélon": "Le soufre. Une odeur de soufre si forte que vos yeux pleurent. Ce qui vous "
+              "attend ne vient pas de ce monde.",
+}
+FLAIR_DEFAUT = ("Une odeur âcre de créature vivante, toute proche. Votre sang de dragon s'échauffe "
+                "et vous souffle : prépare-toi.")
 ECOUTE_DANGER = {
     "mort-vivant": "Un cliquetis d'os, régulier, comme quelqu'un qui pianote d'impatience. "
                    "Quelque chose de mort attend, et il n'est pas pressé.",
@@ -412,7 +426,25 @@ def _jet(p, comp, dd, avantage=0):
     return ok
 
 
+RESULTATS = {"liste": None}  # « tout faire d'un coup » : les bilans attendent la fin
+
+
+RECENTS = []  # les derniers textes lus, pour ne pas les répéter coup sur coup
+
+
+def _varier(liste):
+    """Un texte au hasard, en évitant ceux qu'on vient de lire."""
+    neufs = [x for x in liste if x not in RECENTS]
+    x = random.choice(neufs or liste)
+    RECENTS.append(x)
+    del RECENTS[:-12]
+    return x
+
+
 def _resultat(titre, texte, gains=()):
+    if RESULTATS["liste"] is not None:
+        RESULTATS["liste"].append((titre, texte, list(gains)))
+        return
     corps = m("t") + texte
     if gains:
         corps += "\n\n" + "\n".join(gains)
@@ -573,8 +605,16 @@ def menu(n, p, adv, st, sc, lieu):
             ui.annonce("EXPLORER", m("t") + "Vous avez fait le tour de cet endroit. Plus "
                        "rien ne vous échappe ici… en théorie.")
             return
-        opts = [Option(("✦ " if a.secret else "") + a.label, a.tag,
-                       apercu=(a.label.upper(), m("t") + a.desc)) for a in liste]
+        lot = a_faire_d_un_coup(n, p, adv, st, sc, lieu, liste)
+        opts = []
+        if len(lot) >= 2:
+            opts.append(Option("» Tout faire d'un coup", "%d actions" % len(lot), apercu=(
+                "TOUT D'UN COUP", m("t") + "Toutes les actions ci-dessous" + (
+                    ", préparatifs au combat compris," if combat_ici(sc, st) else "") +
+                " en une fois : tous les dés roulent ensemble, puis vous lisez le bilan." +
+                "\n\n" + m("d") + "Pas de repas : manger reste un choix.")))
+        opts += [Option(("✦ " if a.secret else "") + a.label, a.tag,
+                        apercu=(a.label.upper(), m("t") + a.desc)) for a in liste]
         opts.append(Option("Revenir à la scène", apercu=("RETOUR", m("t") + "Assez traîné. "
                                                           "L'aventure attend.")))
         i = ui.choisir("EXPLORER · " + lieu.upper(), opts, defaut=min(defaut, len(opts) - 1),
@@ -583,12 +623,152 @@ def menu(n, p, adv, st, sc, lieu):
         if i is None or i == len(opts) - 1:
             return
         defaut = i
+        if len(lot) >= 2:
+            if i == 0:
+                tout_faire(n, p, adv, st, sc, lieu, explorer=True)
+                defaut = 0
+                continue
+            i -= 1
         a = liste[i]
         if a.unique:
             st["explo"].append(a.cle)
         a.faire()
         H.sauver(n, p)
         SU.annoncer(p)
+
+
+# ----------------------------------------------------------------------------- tout d'un coup
+HORS_LOT = ("preparer", "manger")  # le sous-menu (fait à part) et le repas (un vrai choix)
+
+
+def a_faire_d_un_coup(n, p, adv, st, sc, lieu, liste=None):
+    """Ce que « Tout faire d'un coup » ferait ici : actions d'exploration (et préparatifs au
+    combat s'il y a un combat), sans le repas."""
+    liste = liste if liste is not None else actions(n, p, adv, st, sc, lieu)
+    lot = [a.label for a in liste if a.cle.split("|")[0] not in HORS_LOT]
+    if combat_ici(sc, st):
+        lot += [lab for cle, lab, tag, desc, f in preparations(
+            n, p, adv, st, sc, lieu, monstres_proches(adv, st, sc))]
+    return lot
+
+
+def tout_faire(n, p, adv, st, sc, lieu, explorer=True):
+    """Toutes les actions d'un coup : chaque dé est lancé, tous roulent ensemble à l'écran,
+    puis le bilan se lit d'une traite."""
+    import aventures as AV
+    AV.LANCERS["liste"], RESULTATS["liste"] = [], []
+    try:
+        if explorer:
+            liste = actions(n, p, adv, st, sc, lieu)
+            lumiere = next((a for a in liste if a.cle == "allumer"), None)
+            if lumiere:  # d'abord la lumière : les fouilles dans le noir en profitent
+                AV.LANCERS["action"] = lumiere.label
+                lumiere.faire()
+                liste = actions(n, p, adv, st, sc, lieu)
+            for a in liste:
+                if a.cle.split("|")[0] in HORS_LOT or a.cle == "allumer":
+                    continue
+                if a.unique:
+                    st.setdefault("explo", []).append(a.cle)
+                AV.LANCERS["action"] = a.label
+                a.faire()
+        if combat_ici(sc, st):
+            danger = monstres_proches(adv, st, sc)
+            for cle, lab, tag, desc, f in preparations(n, p, adv, st, sc, lieu, danger):
+                st.setdefault("prep_faites", []).append(cle)
+                AV.LANCERS["action"] = lab
+                f()
+                _stat(st, "preparations")
+                SU.compter(p, "preparations")
+            if len(st.get("prep_faites", [])) >= 3:
+                SU.debloquer(p, "prepare")
+    finally:
+        lancers, bilans = AV.LANCERS["liste"], RESULTATS["liste"]
+        AV.LANCERS["liste"], RESULTATS["liste"], AV.LANCERS["action"] = None, None, ""
+    H.sauver(n, p)
+    if lancers:
+        rouler(lancers, lieu)
+    if bilans:
+        bilan(bilans, st)
+    SU.annoncer(p)
+
+
+def rouler(lancers, lieu):
+    """Tous les d20 roulent ensemble, puis s'arrêtent un à un, de gauche à droite."""
+    W = ui.largeur_utile()
+    par_ligne = max(1, min(7, (W - 2) // 7))
+    reussis = sum(1 for x in lancers if x["reussi"])
+
+    def ecran(valeurs, arretes, flash=False):
+        haut = ui.entete("LANCER GROUPÉ · %d DÉS" % len(lancers),
+                         droite="%d réussi%s" % (reussis, "s" if reussis > 1 else "")
+                         if arretes >= len(lancers) else lieu.upper()[:18])
+        corps = [""]
+        for debut in range(0, len(lancers), par_ligne):
+            groupe = list(range(debut, min(len(lancers), debut + par_ligne)))
+            marge = " " * max(0, (W - 7 * len(groupe)) // 2)
+            lignes = [marge, marge, marge, marge]
+            for k in groupe:
+                x = lancers[k]
+                role = "b"
+                if k < arretes:
+                    role = "H" if flash and x["garde"] in (1, 20) else ("v" if x["reussi"] else "r")
+                lignes[0] += m("f") + "╭────╮ "
+                lignes[1] += m("f") + "│" + m(role) + ("%2d" % valeurs[k]).center(4) + m("f") + "│ "
+                lignes[2] += m("f") + "╰────╯ "
+                lignes[3] += m("d") + ("%d" % (k + 1)).center(6) + " "
+            corps += lignes + [""]
+        if arretes >= len(lancers):
+            place = ui.taille()[1] - len(haut) - len(corps) - 3
+            large = max(8, W - 27)
+            for k, x in enumerate(lancers):
+                if k >= place and len(lancers) > place:
+                    corps.append(m("d") + "   … le détail suit dans le bilan.")
+                    break
+                total = x["de"] + x["bonus"]
+                verdict = ("✦ critique" if x["garde"] == 20 else "✗ fiasco" if x["garde"] == 1
+                           else "✓ réussi" if x["reussi"] else "✗ raté")
+                calcul = "%d%s%d=%d/%d" % (x["de"], "+" if x["bonus"] >= 0 else "-",
+                                           abs(x["bonus"]), total, x["objectif"])
+                nom = (x["action"] or x["titre"]) + (" (av.)" if x["avantage"] > 0 else "")
+                corps.append(m("d") + "%2d " % (k + 1) + m("t") + ui.couper(nom, large).ljust(
+                    large) + " " + m("d") + calcul.rjust(11) + " " +
+                    m("v" if x["reussi"] else "r") + verdict)
+        return ui._composer(haut, corps, ui.pied(("Entrée", "voir le bilan"))
+                            if arretes >= len(lancers) else "")
+
+    finals = [x["garde"] for x in lancers]
+    if ui.OPTIONS.get("effets"):
+        ui.transition(ecran([random.randint(1, 20) for x in lancers], 0))
+        etapes = 8 + 2 * len(lancers)
+        for i in range(etapes):
+            arretes = max(0, (i - 6) // 2 + 1) if i >= 6 else 0
+            valeurs = [finals[k] if k < arretes else random.randint(1, 20)
+                       for k in range(len(lancers))]
+            ui.peindre(ecran(valeurs, min(arretes, len(lancers) - 1)))
+            ui.pause(0.03 + min(i, 10) * 0.008)
+        ui._eclair(ecran(finals, len(lancers), flash=True))
+        ui.peindre(ecran(finals, len(lancers)))
+    else:
+        ui.transition(ecran(finals, len(lancers)))
+    ui.vider()
+    while ui.touche() not in ui.VALIDER + ui.DROITE + ui.RETOUR + ui.GAUCHE:
+        pass
+
+
+def bilan(bilans, st):
+    """Le bilan de toutes les actions, à lire d'une traite."""
+    blocs = []
+    for titre, texte, gains in bilans:
+        bloc = m("A") + "✦ " + titre + "\n" + m("t") + texte
+        if gains:
+            bloc += "\n" + "\n".join(gains)
+        blocs.append(bloc)
+    prep = resume_prep(st.get("prep", {}))
+    if prep:
+        blocs.append(m("A") + "✦ AU PROCHAIN COMBAT\n" + m("v") + prep)
+    ui.lire("BILAN · %d ACTION%s" % (len(bilans), "S" if len(bilans) > 1 else ""),
+            "\n\n".join(blocs))
 
 
 # ----------------------------------------------------------------------------- fouiller
@@ -653,23 +833,23 @@ def _trouvaille(n, p, adv, st, g, table, titre, critique=False):
     phrases = TROUVE.get(g) or TROUVE[""]
     if quoi == "or":
         v = _gain_or(p, st, adv, *detail)
-        texte = random.choice(phrases).format(x="une pièce d'or, seule et fière" if v == 1
+        texte = _varier(phrases).format(x="une pièce d'or, seule et fière" if v == 1
                                               else "une petite bourse de %d pièces d'or" % v)
         gains.append(m("A") + "+%d po" % v)
     elif quoi in ("curio", "objet"):
         nom = random.choice(detail)
         _gain_objet(p, st, nom)
-        texte = random.choice(phrases).format(x=nom[0].lower() + nom[1:])
+        texte = _varier(phrases).format(x=nom[0].lower() + nom[1:])
         gains.append(m("A") + "Objet : " + nom)
         if nom in CURIOS:
             gains.append(m("d") + CURIOS[nom][1])
     elif quoi == "potion":
         _gain_objet(p, st, "Potion de soins")
-        texte = random.choice(phrases).format(x="une potion de soins, intacte. Un miracle "
+        texte = _varier(phrases).format(x="une potion de soins, intacte. Un miracle "
                                               "dans un endroit pareil")
         gains.append(m("A") + "Objet : Potion de soins")
     elif quoi == "indice":
-        texte = random.choice(INDICES.get(g, INDICES["crypte"]))
+        texte = _varier(INDICES.get(g, INDICES["crypte"]))
         v = _gagner_xp(st, adv, 10)
         _stat(st, "indices")
         if JO.indice(st, texte):
@@ -677,7 +857,7 @@ def _trouvaille(n, p, adv, st, g, table, titre, critique=False):
         if v:
             gains.append(m("v") + "+%d XP (indice)" % v)
     else:
-        texte = random.choice(RIEN.get(g, RIEN["crypte"]))
+        texte = _varier(RIEN.get(g, RIEN["crypte"]))
     if quoi != "rien":
         _stat(st, "trouvailles")
         SU.compter(p, "trouvailles")
@@ -704,9 +884,9 @@ def fouiller(n, p, adv, st, lieu, g, avantage=0, table=None, titre="FOUILLE"):
     else:
         if _de() == 1 or random.random() < 0.2:
             v = _blesser(p, "1d4")
-            _resultat(titre, random.choice(FUMBLE), [m("r") + "-%d PV" % v])
+            _resultat(titre, _varier(FUMBLE), [m("r") + "-%d PV" % v])
         else:
-            _resultat(titre, random.choice(RIEN.get(g, RIEN["crypte"])))
+            _resultat(titre, _varier(RIEN.get(g, RIEN["crypte"])))
 
 
 def examiner(n, p, adv, st, lieu, g, comp):
@@ -714,12 +894,12 @@ def examiner(n, p, adv, st, lieu, g, comp):
     if _jet(p, comp, dd):
         v = _gagner_xp(st, adv, 10)
         _stat(st, "indices")
-        texte = random.choice(INDICES.get(g, INDICES["crypte"]))
+        texte = _varier(INDICES.get(g, INDICES["crypte"]))
         if JO.indice(st, texte):
             SU.compter(p, "indices")
         _resultat("EXAMEN", texte, _xp_txt(v))
     else:
-        _resultat("EXAMEN", random.choice(EXAMEN_RATE))
+        _resultat("EXAMEN", _varier(EXAMEN_RATE))
 
 
 def ecouter(n, p, adv, st, sc, danger, avantage=0, titre="À L'ÉCOUTE"):
@@ -730,13 +910,15 @@ def ecouter(n, p, adv, st, sc, danger, avantage=0, titre="À L'ÉCOUTE"):
             prep = st.setdefault("prep", {})
             prep["init"] = max(prep.get("init", 0), 4)
             v = _gagner_xp(st, adv, 5)
-            _resultat(titre, ECOUTE_DANGER.get(t, ECOUTE_DANGER_DEFAUT),
+            table = FLAIR_DANGER if titre == "FLAIR" else ECOUTE_DANGER
+            _resultat(titre, table.get(t, FLAIR_DEFAUT if titre == "FLAIR" else
+                                       ECOUTE_DANGER_DEFAUT),
                       _xp_txt(v, "Prochain combat : +4 à l'initiative · "))
         elif genre(adv, st.get("lieu_courant", "")) in ("taverne", "village"):
             v = _gagner_xp(st, adv, 5)
-            _resultat(titre, random.choice(ECOUTE_TAVERNE), _xp_txt(v))
+            _resultat(titre, _varier(ECOUTE_TAVERNE), _xp_txt(v))
         else:
-            _resultat(titre, random.choice(ECOUTE_CALME))
+            _resultat(titre, _varier(ECOUTE_CALME))
     else:
         _resultat(titre, "Vous tendez l'oreille. Vous entendez… surtout votre propre "
                          "respiration, qui n'a jamais été aussi bruyante.")
@@ -824,8 +1006,14 @@ def preparer(n, p, adv, st, sc, lieu, danger):
             ui.annonce("PRÉPARATION", m("t") + "Vous êtes aussi prêt qu'on peut l'être.\n\n" +
                        (m("v") + deja if deja else ""))
             return
-        opts = [Option(lab, tag, apercu=(lab.upper(), m("t") + desc))
-                for cle, lab, tag, desc, f in liste]
+        opts = []
+        if len(liste) >= 2:
+            opts.append(Option("» Toutes les préparations d'un coup", "%d" % len(liste),
+                               apercu=("TOUT D'UN COUP", m("t") + "Toutes les préparations ci-"
+                                       "dessous en une fois : tous les dés roulent ensemble, "
+                                       "puis vous lisez le bilan.")))
+        opts += [Option(lab, tag, apercu=(lab.upper(), m("t") + desc))
+                 for cle, lab, tag, desc, f in liste]
         opts.append(Option("C'est bon, j'y vais", apercu=("RETOUR", m("t") + "Assez de "
                                                            "préparatifs.")))
         i = ui.choisir("SE PRÉPARER", opts, defaut=min(defaut, len(opts) - 1),
@@ -834,6 +1022,12 @@ def preparer(n, p, adv, st, sc, lieu, danger):
         if i is None or i == len(opts) - 1:
             return
         defaut = i
+        if len(liste) >= 2:
+            if i == 0:
+                tout_faire(n, p, adv, st, sc, lieu, explorer=False)
+                defaut = 0
+                continue
+            i -= 1
         cle, lab, tag, desc, f = liste[i]
         st.setdefault("prep_faites", []).append(cle)
         f()
