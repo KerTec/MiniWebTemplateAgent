@@ -300,7 +300,9 @@ def salle(n, p, histoire_test):
             ("Voir Ysolde, au coin du feu", "contrats, primes", "ysolde"),
             ("S'accouder au comptoir", "Brunehilde, échoppe", "comptoir"),
             ("Rejoindre la table de Pépin", "dés", "pepin"),
-            ("Monter dans votre chambre", "dormir" if soir else "souvenirs", "chambre"),
+            ("Monter dans votre chambre", "dormir" if soir else (
+                "sieste" if peut_progresser(p) or p["vie"] < p["pvmax"] else "souvenirs"),
+             "chambre"),
             ("Sortir du Refuge", "nuit noire" if soir else (
                 "partir en mission" if c else "balade"), "porte"),
             ("Menu principal (partie sauvée)", "", "menu"),
