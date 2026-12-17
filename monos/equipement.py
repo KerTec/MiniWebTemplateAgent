@@ -90,6 +90,7 @@ def charger():
         import exploration as EX
         AV.catalogue()
         AV.prologue()
+        AV.alentours()
         EX.evenements()
     except Exception:
         pass
@@ -340,11 +341,11 @@ def retirer(p, base):
     g = genre(base)
     if g == "arme" and eq["arme"] == base:
         eq["arme"] = None
-        return "Vous rangez %s. Vous voilà les mains nues, prêt à la bagarre." % _le(base)
+        return "Vous rangez %s. Vous voilà les mains nues, et la bagarre ne vous fait pas peur." % _le(base)
     if g == "armure" and eq["armure"] == base:
         avant = H.fiche(p)["ca"]
         eq["armure"] = None
-        return "Vous retirez %s. Vous vous sentez léger, et nettement plus vulnérable. " \
+        return "Vous retirez %s. Vous respirez mieux, et vous êtes nettement plus vulnérable. " \
                "CA %d → %d." % (_le(base), avant, H.fiche(p)["ca"])
     if g == "bouclier" and eq["bouclier"] == base:
         eq["bouclier"] = None
@@ -471,7 +472,7 @@ def u_allumer(p, base, contexte):
                "la cheminée." % _le(base)
     st = p["aventure"]
     if st.get("lumiere"):
-        return "Vous êtes déjà éclairé. Deux lumières, c'est de la vanité."
+        return "Vous avez déjà de la lumière. Deux, ce serait de la vanité."
     texte = EX.allumer(p, st)
     return texte or "Rien ne s'allume."
 
@@ -654,7 +655,36 @@ def u_flaveur(p, base, contexte):
     return None
 
 
+NOURRITURE = {  # nom : (verbe, soin, texte)
+    "Herbes médicinales": ("Appliquer un cataplasme", "1d4+1",
+                           "Vous mâchez les herbes, vous les appliquez sur vos plaies, et vous "
+                           "regrettez immédiatement de les avoir mâchées. Mais ça marche."),
+    "Poisson frais": ("Le faire griller", "1d4",
+                      "Grillé sur un feu de brindilles, le poisson est délicieux. Il a toujours "
+                      "l'air vexé, mais délicieux."),
+    "Œuf frais": ("Le gober", "1",
+                  "Vous gobez l'œuf d'un coup. C'est cru, c'est gluant, c'est très héroïque."),
+    "Fromage des Merle": ("Goûter le fromage", "1d6",
+                          "Un fromage au goût de noisette, crémeux, parfait. Quelque part, "
+                          "Pâquerette meugle de fierté."),
+}
+
+
+def u_nourrir(p, base, contexte):
+    verbe, soin, texte = NOURRITURE[base]
+    if p["vie"] >= p["pvmax"] and base == "Herbes médicinales":
+        return "Vous n'avez aucune plaie à soigner. Gardez les herbes pour un mauvais jour."
+    H.retirer_objet(p, base)
+    v = H.des(soin)
+    avant = p["vie"]
+    p["vie"] = min(p["pvmax"], p["vie"] + v)
+    gain = p["vie"] - avant
+    return texte + (" +%d PV." % gain if gain else " Vous n'aviez pas faim, mais tant pis.")
+
+
 USAGES = {}
+for _n in NOURRITURE:
+    USAGES[_n] = (NOURRITURE[_n][0], u_nourrir)
 for _n in H.POTIONS:
     USAGES[_n] = ("Boire", u_boire)
 USAGES.update({
@@ -1112,7 +1142,7 @@ MARCHAND_GENERIQUE = [
     "« Belle pièce. Enfin, pièce correcte. Enfin, c'est une pièce. »",
     "Le marchand mord une de vos pièces pour vérifier. Puis la sienne, par habitude.",
     "« Ça partira vite », dit-il en le posant au fond, derrière la poussière.",
-    "« Vous êtes sûr ? » Vous hésitez. Il compte déjà l'or.",
+    "« Vraiment ? » Vous hésitez. Il compte déjà l'or.",
     "« Toujours un plaisir de faire affaire avec un héros vivant. Les autres négocient "
     "moins bien. »",
 ]

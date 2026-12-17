@@ -74,6 +74,8 @@ def decor(adv_id, lieu):
     if not actif() or not lieu or not adv_id:
         return None
     img = charger(os.path.join(DOSSIER, adv_id, nom_fichier(lieu) + ".vue"))
+    if img is None and adv_id.startswith("_") and adv_id != "_prologue":
+        img = charger(os.path.join(DOSSIER, "_prologue", nom_fichier(lieu) + ".vue"))
     if img is None or img.alpha is not None:
         return None
     return img

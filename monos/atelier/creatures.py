@@ -206,6 +206,10 @@ def gobelin(arme="lance", peau=(118, 176, 72), habit=(150, 96, 52), extra=None,
         b = main + V(0, 0.45, 0)
         cr.membre(main - V(0, 0.12, 0), b, 0.016, 0.016, "fer")
         cr.ellipsoide(b + V(0, 0.06, 0), (0.08, 0.055, 0.08), "fer")
+    elif arme == "baton":
+        b = main + V(0, 0.5, 0)
+        cr.membre(main - V(0, 0.3, 0), b, 0.024, 0.03, "bois", 0.01)
+        cr.sphere(b, 0.045, "bois", 0.01)
     elif arme == "os":
         cr.matiere("os", (232, 222, 192))
         b = main + V(0, 0.45, 0)
@@ -215,6 +219,27 @@ def gobelin(arme="lance", peau=(118, 176, 72), habit=(150, 96, 52), extra=None,
     if extra:
         extra(cr, c)
     return cr
+
+
+def _chapeau_peage(cr, c):
+    """Grinbok : un chapeau de feutre bien trop grand, avec une plume."""
+    cr.matiere("feutre", (96, 66, 44))
+    cr.matiere("plume", (220, 60, 50))
+    t, r = c.tete, c.r_tete
+    cr.ellipsoide(t + V(0, 0.62 * r, 0), (1.45 * r, 0.12 * r, 1.35 * r), "feutre", 0.02)
+    cr.ellipsoide(t + V(0, 0.95 * r, 0), (0.72 * r, 0.5 * r, 0.7 * r), "feutre", 0.03)
+    cr.membre(t + V(0.5 * r, 1.0 * r, 0.3 * r), t + V(1.3 * r, 1.9 * r, 0.6 * r), 0.1 * r,
+              0.03 * r, "plume")
+
+
+def _casserole(cr, c):
+    """Grunk : une casserole en guise de casque, et un gros ventre."""
+    cr.matiere("cuivre", (186, 112, 60), brillance=0.7)
+    t, r = c.tete, c.r_tete
+    cr.ellipsoide(t + V(0, 0.55 * r, 0), (0.95 * r, 0.55 * r, 0.95 * r), "cuivre", 0.02)
+    cr.membre(t + V(0.8 * r, 0.6 * r, 0), t + V(1.9 * r, 0.75 * r, 0), 0.1 * r, 0.1 * r,
+              "cuivre")
+    cr.ellipsoide(c.bassin + V(0, 0.2, -0.06), (0.2, 0.18, 0.17), "haut", 0.03)
 
 
 def _champignons(cr, c):
@@ -1053,6 +1078,12 @@ CREATURES = {
     "Charognard rampant": (m_charognard, 26, (30.0, 6.0), 0),
     "Gardien cobra de pierre": (m_cobra, 27, (12.0, 6.0), 0),
     "Derkomai": (m_derkomai, 25, (36.0, 8.0), 0),
+    # alentours du Refuge
+    "Loup affamé": (m_loup, 19, (58.0, 10.0), 0),
+    "Grinbok le péager": (_gob(arme="baton", habit=(120, 70, 46), extra=_chapeau_peage), 23,
+                          (20.0, 6.0), 0),
+    "Grunk le cousin": (_gob(arme="baton", peau=(100, 150, 64), habit=(96, 86, 70),
+                             extra=_casserole), 26, (20.0, 6.0), 0),
     # imprévus
     "Coffre affamé": (m_mimique, 17, (25.0, 10.0), 0),
     "Brigand maladroit": (m_brigand, 27, (15.0, 5.0), 0),

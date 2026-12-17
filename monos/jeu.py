@@ -11,7 +11,8 @@ import sys
 import time
 
 import aventures as AV
-import carte
+import carte  # noqa: F401  (ancienne carte, pour les tout premiers héros)
+import refuge
 import creation
 import heros as H
 import progression as PG
@@ -304,7 +305,7 @@ def nouvelle_partie(histoire):
     H.completer(p)
     sauver(n, p)
     adv = AV.prologue()
-    if adv:  # le héros arrive au Refuge avant de voir la carte des aventures
+    if adv:  # le héros arrive au Refuge avant tout le reste
         p["aventure"] = AV.nouvel_etat(adv)
         sauver(n, p)
         if AV.jouer(n, p, adv) == "menu":
@@ -342,7 +343,7 @@ def lancer_hub(n, p, histoire):
         jouer(n2, p2, histoire)
         H.repos_long(p2)
         sauver(n2, p2)
-    carte.hub(n, p, test)
+    refuge.hub(n, p, test)
 
 
 # ------------------------------------------------------------------ paramètres et aide
@@ -411,23 +412,30 @@ AIDE = "\n".join([
     m("t") + "Sur les écrans à cases, Entrée coche ou décoche. Sur les réglages, ◀ ▶ "
              "change la valeur et Échap revient.",
     "",
-    m("A") + "PROLOGUE ET TAVERNE",
+    m("A") + "PROLOGUE",
     m("t") + "Un nouveau héros commence par une soirée au Refuge, l'auberge au pied de la "
              "Tour de Cendre : son arrivée dépend de son historique, et chaque rencontre "
-             "réagit à sa classe, son espèce et ses compétences. Les héros plus anciens "
-             "peuvent la jouer depuis la carte (« Votre arrivée au Refuge »).",
-    m("t") + "Entre deux aventures, la taverne propose des rumeurs (une rumeur sur une "
-             "aventure donne +3 à l'initiative au premier combat et de l'expérience au "
-             "départ), les bavardages de Brunehilde et les dés de Pépin.",
+             "réagit à sa classe, son espèce et ses compétences. Il s'endort, et se "
+             "réveille au Refuge, le lendemain matin.",
     "",
-    m("A") + "CARTE DES AVENTURES",
-    m("t") + "Trois aventures par niveau, du niveau 1 au niveau 20. Une aventure reste "
-             "verrouillée (✕) tant qu'aucun de vos héros n'a le niveau demandé. Une fois "
-             "débloquée, elle se joue avec un héros de ce niveau : la carte vous propose "
-             "lequel.",
+    m("A") + "LA VIE AU REFUGE",
+    m("t") + "Entre deux aventures, vous vivez au Refuge. Dans la salle commune : le "
+             "tableau des contrats, Ysolde au coin du feu, Brunehilde au comptoir (rumeurs, "
+             "bière, échoppe), Pépin et ses dés, votre chambre, et la porte.",
+    m("t") + "Le tableau des contrats affiche trois contrats par niveau, du niveau 1 au "
+             "niveau 20 (✕ : verrouillé tant qu'aucun de vos héros n'a le niveau). Choisissez "
+             "une affiche : Ysolde vous explique le problème, son histoire, qui le demande "
+             "et combien c'est payé. Acceptez, puis sortez du Refuge pour partir.",
+    m("t") + "En rentrant, Ysolde paie la prime si le contrat est rempli (une seule fois par "
+             "contrat). En cas d'échec, pas d'inquiétude : le contrat reste à votre nom.",
+    m("t") + "Sortir sans contrat, c'est partir en balade (mode libre) : la forêt, la "
+             "rivière et son péage, la ferme des Merle, la chapelle en ruine, des "
+             "rencontres et des petits travaux. Rentrez quand vous voulez.",
+    m("t") + "Une sortie prend la journée : on rentre le soir, et Mâchefer ne laisse "
+             "sortir personne la nuit. Montez dormir : la nuit soigne, fait progresser "
+             "d'un niveau si vous avez l'expérience, et le matin revient.",
     m("t") + "Chaque aventure terminée rapporte la moitié de l'expérience d'un niveau : "
-             "deux aventures font monter d'un niveau. Le héros se repose au refuge entre "
-             "deux aventures.",
+             "deux aventures font monter d'un niveau.",
     m("t") + "L'échoppe du refuge vend potions, matériel d'aventurier, armes et armures, et "
              "rachète vos trésors (gemmes, bijoux, curiosités…) à leur valeur ; le reste à "
              "moitié prix.",
@@ -485,8 +493,8 @@ AIDE = "\n".join([
     "",
     m("A") + "SUCCÈS ET TITRES",
     m("t") + "Des succès récompensent vos exploits, petits et grands. Beaucoup donnent un "
-             "titre, à porter depuis la carte (Succès et titres) : il s'affiche sur la "
-             "carte et en tête de votre fiche.",
+             "titre, à porter depuis votre chambre (coffre à souvenirs) : il s'affiche "
+             "en tête de votre fiche.",
     "",
     m("A") + "VUE À LA PREMIÈRE PERSONNE",
     m("t") + "En haut de l'écran, une image en pixel art du lieu où vous êtes ; en combat, "
@@ -518,7 +526,8 @@ AIDE = "\n".join([
     m("A") + "AVENTURES",
     m("d") + "Chaque aventure est une adaptation française libre d'une œuvre sous licence "
              "Creative Commons : auteur, titre original et licence sont affichés dans son "
-             "aperçu, sur la carte, et en tête de son fichier dans le dossier aventures.",
+             "aperçu, au tableau des contrats, et en tête de son fichier dans le dossier "
+             "aventures.",
 ])
 
 

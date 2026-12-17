@@ -263,7 +263,7 @@ def lire_aventure(chemin):
                     sc["effets"].append(("si", (_conditions(cond), cible.strip())))
                 elif cmd in ("or", "xp"):
                     sc["effets"].append((cmd, int(val)))
-                elif cmd in ("soin", "objet", "perd", "drapeau", "efface", "fin"):
+                elif cmd in ("soin", "objet", "perd", "drapeau", "efface", "fin", "retenir"):
                     sc["effets"].append((cmd, val))
                 elif cmd == "repos":
                     sc["effets"].append(("repos", True))
@@ -333,7 +333,7 @@ def verifier(adv):
                     pb.append("%s : caractéristique inconnue « %s »" % (ident, t[1]))
             for neg, cle, val in c["cond"]:
                 if cle not in ("drapeau", "objet", "classe", "espece", "historique", "sort",
-                               "or", "comp", "niveau", "lumiere"):
+                               "or", "comp", "niveau", "lumiere", "souvenir", "hasard"):
                     pb.append("%s : condition inconnue « %s »" % (ident, cle))
         effets = dict()
         for cmd, val in s["effets"]:
@@ -349,7 +349,7 @@ def verifier(adv):
                 cibles.append(val[1])
             elif cmd == "fin":
                 fins += 1
-                if val not in ("victoire", "echec", "fuite"):
+                if val not in ("victoire", "echec", "fuite", "retour"):
                     pb.append("%s : fin inconnue « %s »" % (ident, val))
         for c in cibles:
             if c not in sc:
@@ -377,7 +377,8 @@ def verifier(adv):
     for ident in sc:
         if ident not in vues:
             pb.append("scène inaccessible : %s" % ident)
-    if not any(v == "victoire" for x in vues for cmd, v in sc[x]["effets"] if cmd == "fin"):
+    if not any(v in ("victoire", "retour") for x in vues for cmd, v in sc[x]["effets"]
+               if cmd == "fin"):
         pb.append("aucune fin « victoire » accessible")
     return pb
 
@@ -421,22 +422,33 @@ def a_venir():
 
 
 def par_id(ident):
-    if ident == "_prologue":
-        return prologue()
+    if ident and ident.startswith("_"):
+        return cachee(ident)
     for a in catalogue():
         if a["id"] == ident:
             return a
     return None
 
 
+def cachee(ident):
+    """Aventure cachée, jouée hors du tableau des contrats (_prologue, _alentours…)."""
+    cle = "cachee " + ident
+    if cle not in _CACHE:
+        try:
+            _CACHE[cle] = lire_aventure(os.path.join(DOSSIER, ident + ".txt"))
+        except (Erreur, OSError, ValueError):
+            _CACHE[cle] = None
+    return _CACHE[cle]
+
+
 def prologue():
     """L'arrivée du héros au Refuge : une aventure cachée, jouée après la création."""
-    if "prologue" not in _CACHE:
-        try:
-            _CACHE["prologue"] = lire_aventure(os.path.join(DOSSIER, "_prologue.txt"))
-        except (Erreur, OSError, ValueError):
-            _CACHE["prologue"] = None
-    return _CACHE["prologue"]
+    return cachee("_prologue")
+
+
+def alentours():
+    """Les alentours du Refuge : la balade libre, sans contrat."""
+    return cachee("_alentours")
 
 
 # ------------------------------------------------------------------ jets de dés
@@ -625,6 +637,15 @@ def condition(p, st, cond):
             ok = val in H.fiche(p)["comps"]
         elif cle == "niveau":
             ok = H.niveau_de(p) >= int(val)
+        elif cle == "souvenir":
+            ok = val in p.get("memoire", [])
+        elif cle == "hasard":  # « hasard:35 » (par scène) ou « hasard:35:nom » (partagé)
+            des = st.setdefault("hasards", {})
+            pct, _, nom = val.partition(":")
+            k = nom.strip() or "%s:%s" % (st.get("scene"), pct)
+            if k not in des:  # tiré une seule fois par sortie
+                des[k] = random.random() * 100 < int(pct)
+            ok = des[k]
         else:
             ok = False
         if ok == neg:
@@ -652,12 +673,17 @@ def entete(p, lieu, rangees=None):
     return haut + [""]
 
 
-def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
-    """Image du lieu, texte écrit lettre à lettre puis liste de choix ; i ouvre le sac."""
+def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None, contexte="aventure",
+                  carte=True, taper=True):
+    """Image du lieu, texte écrit lettre à lettre puis liste de choix ; i ouvre le sac.
+    contexte : celui du sac (« refuge » permet d'y vendre) ; carte : touche c du donjon ;
+    taper : texte écrit lettre à lettre (sinon simple fondu, pour un lieu déjà vu)."""
     W = ui.largeur_utile()
     pos, premier = defaut, True
-    aide = ui.pied(("↑↓", "choisir"), ("→", "valider"), ("i", "sac"), ("j", "journal"),
-                   ("c", "carte"))
+    touches = [("↑↓", "choisir"), ("→", "valider"), ("i", "sac"), ("j", "journal")]
+    if carte:
+        touches.append(("c", "carte"))
+    aide = ui.pied(*touches)
 
     def ecran(flash=False):
         corps = ui.envelopper(m("t") + texte, W) + [""]
@@ -675,18 +701,21 @@ def scene_choisir(n, p, lieu, texte, options, defaut=0, image=None):
     while True:
         lignes, debut, fin = ecran()
         if premier:
-            ui.taper(lignes, debut, fin)
+            if taper:
+                ui.taper(lignes, debut, fin)
+            else:
+                ui.transition(lignes)
             premier = False
         else:
             ui.peindre(lignes)
         k = ui.touche()
         if k in ("i", "I"):
-            H.inventaire(n, p, contexte="aventure")
+            H.inventaire(n, p, contexte=contexte)
             ui.transition(ecran()[0])
         elif k in ("j", "J"):
             JO.ouvrir(n, p)
             ui.transition(ecran()[0])
-        elif k in ("c", "C"):
+        elif k in ("c", "C") and carte:
             import plan as PL
             PL.ouvrir(n, p)
             ui.transition(ecran()[0])
@@ -753,6 +782,10 @@ def appliquer(n, p, adv, st, sc):
                 lignes.append(m("d") + "✎ %s : noté dans le journal (j)." % nom)
         elif cmd == "journal":
             JO.noter(st, "recit", val)
+        elif cmd == "retenir":
+            memoire = p.setdefault("memoire", [])
+            if val not in memoire:
+                memoire.append(val)
         elif cmd == "quete":
             p["quete"] = val
             lignes.append(m("a") + "Votre but : " + m("t") + val)
@@ -850,7 +883,11 @@ def jouer(n, p, adv):
             SU.compter(p, "lieux")
         SU.annoncer(p)
         if st.pop("evt_attente", False) and adv["meta"].get("evenements") != "non":
-            if EX.peut_etre(n, p, adv, st, sc, lieu, image) == "defaite":
+            try:
+                chance = (float(adv["meta"]["evenements"]),)
+            except (KeyError, ValueError):
+                chance = ()
+            if EX.peut_etre(n, p, adv, st, sc, lieu, image, *chance) == "defaite":
                 return defaite(n, p, adv, "")
             H.sauver(n, p)
         extra = appliquer(n, p, adv, st, sc)
@@ -984,6 +1021,7 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
     import montee
     st = p.get("aventure") or nouvel_etat(adv)
     gain = st.get("xp", 0)
+    balade = issue == "retour"
     if issue == "victoire":
         gain += adv["xp"]
     curieux = EX.bonus_curiosite(st, adv)
@@ -1000,6 +1038,8 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
     if prologue:
         p["prologue"] = True
         SU.debloquer(p, "arrivee")
+    elif balade:
+        SU.compter(p, "balades")
     else:
         faites = p.setdefault("faites", {})
         rec = faites.setdefault(adv["id"], {"fois": 0, "tentatives": 0})
@@ -1008,7 +1048,8 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
             rec["fois"] = rec.get("fois", 0) + 1
             rec["date"] = time.strftime("%Y-%m-%d")
     titres = {"victoire": "PROLOGUE TERMINÉ" if prologue else "AVENTURE ACCOMPLIE",
-              "echec": "AVENTURE ÉCHOUÉE", "fuite": "RETOUR AU REFUGE"}
+              "echec": "AVENTURE ÉCHOUÉE", "fuite": "RETOUR AU REFUGE",
+              "retour": "FIN DE LA BALADE"}
     resume = []
     carnet = EX.carnet(st)
     if carnet:
@@ -1024,6 +1065,7 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
         resume.append(m("A") + "▸ " + o)
     niveaux = H.gagner_xp(p, gain)
     p["aventure"] = None
+    p["retour"] = {"id": adv["id"], "issue": issue, "ko": bool(defaite)}  # pour le Refuge
     H.sauver(n, p)
     corps = texte
     if resume:
@@ -1032,8 +1074,8 @@ def terminer(n, p, adv, issue, texte, lieu, defaite=False):
         corps += "\n\n" + m("A") + titres[issue]
     if niveaux:
         corps += "\n\n" + m("A") + "Vous avez assez d'expérience pour monter de niveau !"
-    scene_choisir(n, p, lieu, corps, [("Découvrir la carte des aventures" if prologue else
-                                       "Retour à la carte des aventures", "")])
+    scene_choisir(n, p, lieu, corps, [("Se réveiller au Refuge" if prologue or defaite else
+                                       "Rentrer au Refuge", "")])
     SU.annoncer(p)
     for _ in range(niveaux):
         montee.monter(n, p)

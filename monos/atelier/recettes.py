@@ -1746,3 +1746,7 @@ RECETTES.update({
 from refuge import REFUGE  # noqa: E402  (décors du prologue, au Refuge)
 
 RECETTES["_prologue"] = REFUGE
+
+from alentours import ALENTOURS  # noqa: E402  (décors de la balade libre)
+
+RECETTES["_alentours"] = ALENTOURS

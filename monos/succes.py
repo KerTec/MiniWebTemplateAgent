@@ -9,6 +9,12 @@ from ui import Option, m
 # (identifiant, nom, comment l'obtenir, titre accordé ou None, compteur, seuil)
 SUCCES = [
     ("arrivee", "Bienvenue au Refuge", "Terminer le prologue.", "Recrue", None, 0),
+    ("premier_contrat", "Premier contrat", "Toucher une première prime d'Ysolde.",
+     "Mercenaire", "contrats", 1),
+    ("chasseur_primes", "Chasseur de primes", "Remplir 5 contrats du tableau.",
+     "Chasseur-de-Primes", "contrats", 5),
+    ("flaneur", "Flâneur", "Faire 3 balades aux alentours du Refuge.", "Promeneur",
+     "balades", 3),
     ("premier_sang", "Premier sang", "Gagner un premier combat.", None, "victoires", 1),
     ("fouille_tout", "Fouille-tout", "Fouiller 30 lieux.", "Fouille-Tout", "fouilles", 30),
     ("oeil_lynx", "Œil de lynx", "Remarquer 5 trouvailles sans même les chercher.",
@@ -93,7 +99,7 @@ def annoncer(p=None):
         texte = m("A") + "✦ " + nom + "\n" + m("t") + desc
         if titre:
             texte += "\n\n" + m("v") + "Nouveau titre : « %s »" % titre + "\n" + m("d") + \
-                "À porter depuis la carte des aventures : Succès et titres."
+                "À porter depuis votre chambre, au Refuge (coffre à souvenirs)."
         ui.annonce("SUCCÈS DÉBLOQUÉ", texte)
 
 

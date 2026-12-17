@@ -1,0 +1,516 @@
+# Les alentours du Refuge : la balade libre, quand on sort sans contrat (« mode libre »).
+# Texte original (2026), écrit pour ce jeu. Jamais affiché au tableau des contrats.
+# Les drapeaux s'effacent à chaque sortie ; « !retenir » garde un souvenir d'une sortie à l'autre.
+
+titre: Les alentours du Refuge
+niveau: 1
+xp: 30
+lieu: Route du Refuge
+genre: exterieur
+evenements: 0.3
+resume: Une journée à flâner autour du Refuge, sans contrat ni patron : la forêt, la rivière, la ferme des Merle et la vieille chapelle.
+objectif: Profiter de la journée, et rentrer au Refuge avant la nuit.
+debut: depart
+plan: Route du Refuge=1,4; Croisée des chemins=1,3; Lisière du bois=0,2; Clairière des fées=0,1; Chapelle en ruine=1,2; Vieux pont=2,3; Ferme des Merle=2,2
+
+monstre Loup affamé = Loup | PV 7 | att Morsure +3 1d6 perforants
+monstre Grinbok le péager = Gobelin | PV 7 | att Bâton de péage +3 1d6+1 contondants | nb 1 | propre
+monstre Grunk le cousin = Gobelin | PV 11 | px 50 | att Gros bâton +3 1d8+1 contondants | nb 1 | propre
+
+objet Herbes médicinales (2 po): Un bouquet de sauge et d'achillée. En cataplasme, elles rendent 1d4+1 PV.
+objet Poisson frais (1 po): Petit, luisant, l'air vexé. Grillé, il rend 1d4 PV.
+objet Œuf frais (1 po): Pondu de peur par une poule poursuivie. Gobé, il rend 1 PV et du courage.
+objet Fromage des Merle (3 po): Un fromage de vache au goût de noisette. Il rend 1d6 PV, et le sourire.
+
+== depart | Route du Refuge
+!objectif balade | Profiter de la journée, et rentrer au Refuge avant la nuit.
+Vous quittez le Refuge sans contrat en poche, avec pour seul programme de voir ce qu'il y a autour. Le soleil est levé, l'herbe est mouillée, et la Tour vous regarde partir, comme d'habitude.
+
+La route descend vers une croisée des chemins. Au-delà : des bois, une rivière, une ferme, et sur une butte, les ruines d'une chapelle.
+* Descendre jusqu'à la croisée des chemins -> croisee
+* Rentrer au Refuge (finir la journée) -> rentrer
+
+== rentrer | Route du Refuge
+!accompli balade
+!fin retour
+Le soleil se couche derrière la Tour quand vous remontez la route. Les fenêtres du Refuge s'allument une à une, comme pour vous guider. Vous rentrez les poches pleines de souvenirs. Et parfois d'autre chose.
+
+# ----------------------------------------------------------------------------- la croisée
+== croisee | Croisée des chemins
+!si drapeau:croisee_vue -> croisee_bis
+!drapeau croisee_vue
+Un poteau indicateur penche dangereusement, comme s'il avait trop bu. Ses flèches indiquent : « FONTVIVE », « MOULINBAS » et « LA TOUR (NON) ». Quelqu'un a gravé dessous : « ICI A DORMI GONTRAN LE MAGNIFIQUE ».
+
+À l'ouest, un sentier s'enfonce dans les bois. Au nord, sur une butte, les ruines d'une chapelle. À l'est, la route descend vers la rivière et son vieux pont, et une ferme fume de l'autre côté.
+* Prendre le sentier des bois -> lisiere
+* Monter à la chapelle en ruine -> chapelle
+* Descendre jusqu'au vieux pont -> pont
+* {!drapeau:poteau} Redresser le poteau indicateur [Athlétisme 12] -> poteau_ok / poteau_rate
+* {hasard:35:roulotte} Approcher la roulotte violette -> roulotte
+* Rentrer au Refuge (finir la journée) -> rentrer
+
+== croisee_bis | Croisée des chemins
+La croisée des chemins. Le poteau indicateur penche toujours, la Tour veille toujours au loin, et les quatre chemins attendent que vous vous décidiez.
+* Prendre le sentier des bois -> lisiere
+* Monter à la chapelle en ruine -> chapelle
+* Descendre jusqu'au vieux pont -> pont
+* {!drapeau:poteau} Redresser le poteau indicateur [Athlétisme 12] -> poteau_ok / poteau_rate
+* {hasard:35:roulotte} Approcher la roulotte violette -> roulotte
+* Rentrer au Refuge (finir la journée) -> rentrer
+
+== poteau_ok | Croisée des chemins
+!drapeau poteau
+!xp 3
+D'un coup d'épaule, vous redressez le poteau. Il tient. Un instant, les voyageurs égarés vous doivent tout. Puis une flèche se décroche, pivote, et s'arrête en pointant vers vous. Dessus, on lit : « VOUS ». C'est un peu vexant.
+* Continuer -> croisee
+
+== poteau_rate | Croisée des chemins
+!drapeau poteau
+!degats 1d3 contondants
+Vous poussez. Le poteau résiste. Vous poussez plus fort. Le poteau cède d'un coup, dans le mauvais sens, et vous tombe dessus. Désormais, FONTVIVE est indiquée vers le ciel. Les voyageurs n'auront qu'à voler.
+* Se relever avec dignité -> croisee
+
+== roulotte | Croisée des chemins
+!pnj Madame Vipérine | Marchande ambulante aux bagues innombrables. Vend de tout, surtout ce qu'elle n'a pas.
+Une roulotte peinte en violet est arrêtée sur le bas-côté. Une vieille dame aux bagues innombrables fume la pipe sur le marchepied. « Approchez, approchez ! Potions, porte-bonheur, cartes au trésor authentiques à quatre-vingts pour cent ! »
+* {or:40} Acheter une potion de soins (40 po) -> roulotte_potion
+* {or:30, !drapeau:marchande_vexee, !drapeau:rabais} Lui faire baisser son prix [Persuasion 13] -> roulotte_rabais / roulotte_vexee
+* {!drapeau:marchande_lue} Lui demander d'où elle vient [Intuition 12] -> roulotte_vrai / roulotte_baratin
+* Passer votre chemin -> croisee
+
+== roulotte_potion | Croisée des chemins
+!or -40
+!objet Potion de soins
+Elle vous tend une fiole rouge, la débouche, la renifle, et la rebouche. « Parfaite. Enfin, presque. Ne la secouez pas. Et ne la buvez pas un mardi. »
+* Remercier et repartir -> croisee
+
+== roulotte_rabais | Croisée des chemins
+!drapeau rabais
+!or -30
+!objet Potion de soins
+!xp 2
+Vous négociez avec talent. Elle soupire, invoque ses sept petits-enfants (dont deux sont des chats) et vous cède la potion à trente pièces. « Vous me ruinez. Revenez quand vous voulez. »
+* Remercier et repartir -> croisee
+
+== roulotte_vexee | Croisée des chemins
+!drapeau marchande_vexee
+« Marchander avec une pauvre vieille ! » Elle vous fusille du regard et souffle sa fumée dans votre direction. Vous avez la désagréable impression d'avoir reçu une malédiction. Une toute petite. Le prix, lui, ne bouge pas.
+* Continuer -> roulotte
+
+== roulotte_vrai | Croisée des chemins
+!drapeau marchande_lue
+!drapeau conseil_autel
+!indice Madame Vipérine : « La chapelle, sur la butte. Sous l'autel. Je dis ça, je dis rien. »
+Vous lisez entre ses rides comme dans un livre ouvert. Elle vient de Valgris, elle a vendu la même carte au trésor à trois aventuriers ce mois-ci, et elle vous trouve sympathique. Elle se penche : « Un conseil gratuit. La chapelle, sur la butte. Sous l'autel. Je dis ça, je dis rien. »
+* Continuer -> roulotte
+
+== roulotte_baratin | Croisée des chemins
+!drapeau marchande_lue
+Elle vous raconte qu'elle vient d'un royaume sous-marin, qu'elle a épousé un dragon et qu'elle est la tante du roi. Vous la croyez à moitié. C'est déjà beaucoup trop.
+* Continuer -> roulotte
+
+# ----------------------------------------------------------------------------- les bois
+== lisiere | Lisière du bois
+Les arbres se serrent les uns contre les autres comme des vieillards qui se racontent des secrets. Des champignons poussent au pied des troncs, et quelque part, un pivert tape sur un arbre avec l'obstination d'un huissier.
+
+Un sentier s'enfonce vers une clairière, plus loin dans le bois.
+* S'enfoncer jusqu'à la clairière -> clairiere
+* {!drapeau:herbes} Cueillir des herbes médicinales [Nature/Médecine 12] -> herbes_ok / herbes_rate
+* {!drapeau:loups_vus} Suivre des traces dans la boue [Survie 11] -> loups_traces / loups_surprise
+* Retourner à la croisée des chemins -> croisee
+
+== herbes_ok | Lisière du bois
+!drapeau herbes
+!objet Herbes médicinales
+Sauge, achillée, et une petite plante grise dont votre grand-mère disait qu'elle « soigne tout, sauf la bêtise ». Vous en faites un joli bouquet.
+* Continuer -> lisiere
+
+== herbes_rate | Lisière du bois
+!drapeau herbes
+!degats 1d3 poison
+Vous cueillez un beau bouquet de grandes feuilles vertes. Puis vos mains se mettent à piquer, à rougir, à gonfler. C'était de l'ortie. Beaucoup d'ortie. Au moins, maintenant, vous savez à quoi elle ressemble.
+* Continuer -> lisiere
+
+== loups_traces | Lisière du bois
+!drapeau loups_vus
+Des empreintes de loup, larges comme des mains. Deux bêtes, peut-être trois. Les traces mènent à un fourré d'où monte un bruit de mâchoires : elles ont faim, et ce qu'elles mangent couine encore un peu.
+* Les contourner sans bruit [Discrétion 12] -> loups_evites / loups_combat
+* {objet:Ration de voyage} Leur lancer une ration pour les amadouer -> loups_ration
+* Les attaquer par surprise -> loups_embuscade
+* Faire demi-tour sur la pointe des pieds -> lisiere
+
+== loups_surprise | Lisière du bois
+!drapeau loups_vus
+!combat Loup affamé*2 -> loups_vaincus | fuite -> croisee
+Vous suivez des traces dans la boue, le nez au sol. Quand vous relevez la tête, deux loups vous regardent, la gueule pleine de bave. Vous les avez trouvés. Eux aussi.
+
+== loups_embuscade | Lisière du bois
+!prep surprise
+!combat Loup affamé*2 -> loups_vaincus | fuite -> lisiere
+Vous vous glissez jusqu'au fourré, l'arme au poing. Les loups n'ont rien entendu. Pas encore.
+
+== loups_combat | Lisière du bois
+!combat Loup affamé*2 -> loups_vaincus | fuite -> croisee
+Une branche craque sous votre pied. Deux têtes grises se tournent vers vous et lâchent leur repas : elles viennent d'en trouver un plus gros.
+
+== loups_evites | Lisière du bois
+!xp 5
+Vous faites un large détour, sans un bruit. Les loups ne lèvent même pas la tête. Vous laissez la nature faire ce qu'elle fait, et vous continuez de faire ce que vous faites de mieux : rester en un seul morceau.
+* Continuer -> lisiere
+
+== loups_ration | Lisière du bois
+!perd Ration de voyage
+!xp 5
+!retenir loups_amis
+Vous lancez votre ration. Les deux loups se jettent dessus, se disputent le fromage et oublient complètement votre existence. L'un d'eux vous jette un regard presque reconnaissant. Presque.
+* Continuer -> lisiere
+
+== loups_vaincus | Lisière du bois
+!xp 10
+Les loups détalent en couinant dans les fourrés, ou ne détalent plus du tout. Dans le fourré, vous découvrez ce qu'ils mangeaient : un lièvre, très soulagé, qui file sans dire merci.
+* Continuer -> lisiere
+
+# ----------------------------------------------------------------------------- la clairière
+== clairiere | Clairière des fées
+!repos
+Une clairière ronde, baignée de soleil. Au milieu, un cercle parfait de champignons rouges à pois blancs. Tout le monde sait ce que ça veut dire : les fées dansent ici. Tout le monde sait aussi qu'il ne faut surtout pas entrer dans le cercle.
+
+Une souche creuse, un ruisseau qui murmure, et au bord du bois, un grand roncier.
+* {!drapeau:cercle} Entrer dans le cercle de champignons -> cercle
+* {!drapeau:souche} Plonger la main dans la souche creuse -> souche
+* {!drapeau:vache, !souvenir:vache_rendue} Aller voir le roncier… qui meugle ? -> roncier
+* Revenir à la lisière du bois -> lisiere
+
+== cercle | Clairière des fées
+!drapeau cercle
+Vous entrez dans le cercle. Rien ne se passe. Vous vous sentez un peu bête. Puis une musique s'élève, de nulle part, et vos pieds se mettent à danser tout seuls.
+* Résister à la musique [sauv SAG 12] -> cercle_resiste / cercle_danse
+* Se laisser aller -> cercle_danse
+
+== cercle_resiste | Clairière des fées
+!xp 5
+!or 3
+Vous plantez vos talons dans la mousse. La musique insiste, puis s'arrête dans un petit soupir vexé. Une voix minuscule murmure : « Rabat-joie. » Sur une pierre, trois pièces d'or brillent : un pourboire pour votre volonté. Ou pour que vous partiez.
+* Sortir du cercle -> clairiere
+
+== cercle_danse | Clairière des fées
+!xp 2
+!soin 1d4
+Vous dansez. Longtemps. Très bien, d'ailleurs : vous n'avez jamais aussi bien dansé. Quand la musique s'arrête, le soleil a tourné, vos pieds vous font mal et vous êtes d'une humeur excellente. Il vous manque une chaussette. Les fées ont des goûts étranges.
+* Sortir du cercle -> clairiere
+
+== souche | Clairière des fées
+!drapeau souche
+Vous plongez la main dans la souche creuse. Quelque chose de doux. Quelque chose qui bouge. Quelque chose qui mord.
+* Tirer d'un coup sec [sauv DEX 11] -> souche_tresor / souche_mordu
+* Retirer la main, très lentement -> souche_lent
+
+== souche_tresor | Clairière des fées
+!or 6
+!objet Pièce ancienne
+Vous retirez la main… avec un sac de cuir, et un écureuil furieux accroché à la manche. L'écureuil lâche prise et vous insulte en écureuil. Dans le sac : six pièces d'or et une pièce très ancienne. La réserve d'hiver d'un voleur. Ou d'un écureuil très organisé.
+* Continuer -> clairiere
+
+== souche_mordu | Clairière des fées
+!degats 1d3 perforants
+Un écureuil furieux vous mord le doigt et refuse de lâcher. Vous secouez la main, il vole dans les airs, atterrit sur une branche et vous insulte longuement. Vous ne parlez pas écureuil, mais le ton est très clair.
+* Continuer -> clairiere
+
+== souche_lent | Clairière des fées
+!xp 2
+Vous retirez la main avec une lenteur infinie. Un écureuil sort la tête de la souche, vous regarde, et vous fait comprendre, d'un claquement de dents, que la souche est à lui. Vous lui laissez. Il y a des combats qu'on ne gagne pas.
+* Continuer -> clairiere
+
+== roncier | Clairière des fées
+!si drapeau:vache_cherchee -> roncier_vache
+Dans le roncier, une vache vous regarde avec la tristesse infinie des vaches coincées dans des ronces. Elle porte une cloche marquée « PÂQUERETTE ». Elle meugle, vous regarde, meugle encore. Elle n'a pas l'air sauvage. Elle a surtout l'air d'appartenir à quelqu'un.
+* La dégager des ronces [Athlétisme/Dressage 11] -> vache_libre / vache_epines
+* La laisser là pour l'instant -> clairiere
+
+== roncier_vache | Clairière des fées
+Pâquerette ! La vache des Merle est bien là, coincée dans un roncier, avec la tristesse infinie des vaches prises dans des épines. Elle vous regarde avec un immense espoir. Ou alors elle a faim.
+* La dégager des ronces [Athlétisme/Dressage 11] -> vache_libre / vache_epines
+* La laisser là pour l'instant -> clairiere
+
+== vache_libre | Clairière des fées
+!drapeau vache
+!xp 5
+!journal Vous avez dégagé Pâquerette, une vache égarée, d'un roncier de la clairière.
+Épine après épine, vous dégagez la vache. Elle sort du roncier en meuglant de joie et vous adopte aussitôt. Elle vous suit partout en broutant tout ce qui dépasse, y compris le bas de votre cape.
+* Continuer -> clairiere
+
+== vache_epines | Clairière des fées
+!degats 1d3 perforants
+Vous tirez sur les ronces, les ronces tirent sur vous. La vache meugle pour vous encourager. Vous saignez un peu, elle est toujours coincée. Il va falloir s'y reprendre.
+* Continuer -> roncier
+
+# ----------------------------------------------------------------------------- le pont
+== pont | Vieux pont
+!si souvenir:grinbok_battu2 -> pont_libre
+!si drapeau:pont_ok -> pont_passage
+!si souvenir:grinbok_battu -> pont_cousin
+!pnj Grinbok | Gobelin, péager autoproclamé du vieux pont. Chapeau trop grand, ambitions aussi.
+Un vieux pont de pierre enjambe une rivière paresseuse. Au milieu, assis sur un tabouret, un gobelin coiffé d'un chapeau trop grand garde le passage. À côté de lui, un panneau peint à la main : « PÉAGE : 1 PO. OU UN BISOU. (PAS DE BISOU) »
+
+De l'autre côté, un chemin mène à une ferme aux toits de chaume.
+* {or:1} Payer le péage (1 po) -> pont_paye
+* {!drapeau:pont_baratin} Invoquer l'article douze [Tromperie/Persuasion 12] -> pont_exempt / pont_refus
+* L'intimider [Intimidation 11] -> pont_fuite / pont_combat
+* L'attaquer -> pont_combat
+* {!drapeau:peche} Pêcher sous le pont [Survie 12] -> peche_ok / peche_rate
+* Retourner à la croisée des chemins -> croisee
+
+== pont_paye | Vieux pont
+!or -1
+!drapeau pont_ok
+Vous déposez une pièce dans la main tendue. Grinbok la mord, la regarde à la lumière, la mord encore, puis s'écarte avec une révérence ridicule. « Bienvenue sur le pont de Grinbok ! Revenez quand vous voulez ! Avec une pièce ! »
+* Continuer -> pont
+
+== pont_exempt | Vieux pont
+!drapeau pont_ok
+!xp 3
+« Les héros sont exemptés de péage. C'est la loi. Article douze. » Grinbok fronce les sourcils, consulte un parchemin vierge qu'il tient à l'envers, et hoche gravement la tête. « Article douze. Bien sûr. Tout le monde connaît l'article douze. Passez, passez. »
+* Continuer -> pont
+
+== pont_refus | Vieux pont
+!drapeau pont_baratin
+« Bien essayé. » Grinbok tapote son panneau du bout de son bâton. « Une pièce. Ou un bisou. Et j'ai écrit : pas de bisou. »
+* Continuer -> pont
+
+== pont_fuite | Vieux pont
+!drapeau pont_ok
+!retenir grinbok_battu
+!xp 5
+Vous vous penchez vers lui avec votre regard le plus terrible. Grinbok pâlit, ce qui est difficile pour un gobelin vert. Il lâche son chapeau, son tabouret et sa dignité, et détale vers les roseaux. « Je reviendrai ! Avec mon cousin ! »
+* Continuer -> pont
+
+== pont_combat | Vieux pont
+!combat Grinbok le péager -> pont_vaincu | fuite -> croisee
+Grinbok bondit de son tabouret et brandit son bâton de péage. « Personne ne passe sans payer ! Même pas les grands ! Surtout pas les grands ! »
+
+== pont_vaincu | Vieux pont
+!drapeau pont_ok
+!retenir grinbok_battu
+!or 4
+!xp 10
+Grinbok s'enfuit en boitant, en jurant sur ses ancêtres et sur les vôtres. Il abandonne sa caisse du péage : quatre pièces d'or et un bouton. « JE REVIENDRAI ! » hurle-t-il depuis les roseaux. Vous n'en doutez pas une seconde.
+* Continuer -> pont
+
+== pont_cousin | Vieux pont
+!pnj Grunk | Cousin de Grinbok. Deux fois plus gros, deux fois moins bavard. Mange tout, y compris les bâtons.
+Grinbok est de retour. Il porte une casserole en guise de casque, un bandage autour de la tête, et il n'est pas seul : à côté de lui, un gobelin deux fois plus gros mâchonne un bâton. Le panneau a changé : « PÉAGE : 2 PO. HÉROS : 10 PO. »
+
+« Mon cousin Grunk ! » annonce Grinbok, très fier. Grunk rote.
+* {or:2} Payer le péage (2 po) -> pont2_paye
+* {!drapeau:pont_baratin} Leur proposer une formation [Persuasion 13] -> pont2_marche / pont2_refus
+* Les attaquer -> pont2_combat
+* {!drapeau:peche} Pêcher sous le pont [Survie 12] -> peche_ok / peche_rate
+* Retourner à la croisée des chemins -> croisee
+
+== pont2_paye | Vieux pont
+!or -2
+!drapeau pont_ok
+Grinbok compte les deux pièces et les montre fièrement à Grunk, qui les mange. Grinbok soupire. « Passez. Et ne dites pas aux autres que le péage a augmenté. Enfin, si. Dites-le. »
+* Continuer -> pont
+
+== pont2_marche | Vieux pont
+!drapeau pont_ok
+!xp 5
+Vous leur expliquez qu'un péage se tient à l'entrée d'un pont, pas au milieu, qu'un panneau sans fautes inspire confiance et qu'on ne mange pas la recette. Grinbok prend des notes. Grunk mange les notes. Ils vous laissent passer, ravis de leur formation.
+* Continuer -> pont
+
+== pont2_refus | Vieux pont
+!drapeau pont_baratin
+Grinbok vous écoute poliment, puis montre Grunk du menton. « Mon cousin a une autre formation à vous proposer. » Grunk fait craquer ses doigts. Un par un. Il en a beaucoup.
+* Continuer -> pont
+
+== pont2_combat | Vieux pont
+!combat Grinbok le péager, Grunk le cousin -> pont2_vaincus | fuite -> croisee
+« Grunk, ATTAQUE ! » Grunk termine d'abord son bâton, tranquillement. Puis il attaque.
+
+== pont2_vaincus | Vieux pont
+!drapeau pont_ok
+!retenir grinbok_battu2
+!or 6
+!xp 15
+Les deux gobelins détalent dans les roseaux. On entend Grinbok sangloter : « Je change de métier ! Je deviens honnête ! » Grunk, lui, emporte le tabouret pour le manger plus tard.
+* Continuer -> pont
+
+== pont_passage | Vieux pont
+Le chemin est libre. Sous le pont, la rivière paresseuse coule sans se presser. De l'autre côté, un chemin mène à une ferme aux toits de chaume.
+* Traverser jusqu'à la ferme des Merle -> ferme
+* {!drapeau:peche} Pêcher sous le pont [Survie 12] -> peche_ok / peche_rate
+* Retourner à la croisée des chemins -> croisee
+
+== pont_libre | Vieux pont
+!drapeau pont_ok
+Le tabouret de Grinbok est vide. Sur le panneau, quelqu'un a ajouté d'une écriture tremblante : « FERMÉ POUR CAUSE DE HÉROS ». De l'autre côté, la ferme des Merle fume tranquillement.
+* Traverser jusqu'à la ferme des Merle -> ferme
+* {!drapeau:peche} Pêcher sous le pont [Survie 12] -> peche_ok / peche_rate
+* Retourner à la croisée des chemins -> croisee
+
+== peche_ok | Vieux pont
+!drapeau peche
+!objet Poisson frais
+!xp 2
+Une ficelle, un hameçon tordu, un ver récalcitrant et beaucoup de patience. Au bout d'une heure, un poisson mord. Il est petit, il a l'air vexé, mais il est à vous.
+* Continuer -> pont
+
+== peche_rate | Vieux pont
+!drapeau peche
+Au bout d'une heure, vous avez attrapé une botte, une algue et un rhume. Les poissons, eux, ont l'air de beaucoup s'amuser.
+* Continuer -> pont
+
+# ----------------------------------------------------------------------------- la ferme
+== ferme | Ferme des Merle
+!si souvenir:vache_rendue -> ferme_amis
+!pnj Mère Merle | Fermière au grand cœur et à la grande voix. Paie en œufs, en pièces ou en soupe.
+Une petite ferme au toit de chaume, des poules partout, et un vieux chien qui n'aboie plus que par habitude. Mère Merle, ronde et rouge, étend du linge en chantant faux. Père Merle, maigre et gris, regarde une clôture cassée comme on regarde un ennemi personnel.
+* {!drapeau:bois} Proposer de fendre du bois [Athlétisme 11] -> bois_ok / bois_rate
+* {!drapeau:poule} Rattraper la poule évadée [Acrobaties 12] -> poule_ok / poule_rate
+* {!drapeau:vache_cherchee, !drapeau:vache} Demander s'ils ont besoin d'aide -> vache_demande
+* {drapeau:vache} Ramener Pâquerette à la ferme -> vache_rendue
+* {!drapeau:soupe} Accepter un bol de soupe -> soupe
+* Retourner au vieux pont -> pont
+
+== ferme_amis | Ferme des Merle
+Mère Merle vous voit arriver de loin et agite son torchon. « Vous voilà ! » Pâquerette meugle depuis l'étable. Père Merle vous salue d'un hochement de tête, ce qui, chez lui, est une déclaration d'amitié éternelle.
+* {!drapeau:bois} Proposer de fendre du bois [Athlétisme 11] -> bois_ok / bois_rate
+* {!drapeau:poule} Rattraper la poule évadée [Acrobaties 12] -> poule_ok / poule_rate
+* {!drapeau:soupe} Accepter un bol de soupe -> soupe
+* {!drapeau:fromage} Repartir avec un fromage -> fromage
+* Retourner au vieux pont -> pont
+
+== bois_ok | Ferme des Merle
+!drapeau bois
+!or 2
+!xp 2
+Une bûche, un coup. Une autre bûche, un autre coup. Au bout d'une heure, le tas de bois est plus haut que Père Merle, qui vous tend deux pièces avec respect. « Bon travail. T'as de l'avenir. Dans le bois. »
+* Continuer -> ferme
+
+== bois_rate | Ferme des Merle
+!drapeau bois
+!or 1
+!degats 1d3 contondants
+Vous levez la hache, vous l'abattez. La bûche saute, rebondit et vous frappe au genou. Père Merle vous donne quand même une pièce. Par pitié, surtout.
+* Continuer -> ferme
+
+== poule_ok | Ferme des Merle
+!drapeau poule
+!objet Œuf frais
+!xp 2
+Vous plongez, roulez, bondissez. La poule tente une feinte à gauche, puis à droite : peine perdue, vous l'attrapez au vol. Mère Merle applaudit et vous donne un œuf, encore tiède. « Elle l'a pondu de peur. »
+* Continuer -> ferme
+
+== poule_rate | Ferme des Merle
+!drapeau poule
+Vous plongez. La poule fait un pas de côté. Vous plongez encore, dans la mare cette fois. La poule vous regarde sortir de l'eau, puis rentre d'elle-même au poulailler, l'air de dire que vous l'avez assez divertie.
+* Continuer -> ferme
+
+== vache_demande | Ferme des Merle
+!drapeau vache_cherchee
+!objectif vache | Retrouver Pâquerette, la vache des Merle, quelque part dans les bois.
+« De l'aide ? » Mère Merle s'essuie les yeux avec son torchon. « Notre Pâquerette s'est sauvée hier soir, vers les bois. Une vache comme ça, ça ne se remplace pas : son lait a un goût de noisette. Si vous la retrouvez, on saura vous remercier. »
+* Continuer -> ferme
+
+== vache_rendue | Ferme des Merle
+!retenir vache_rendue
+!accompli vache
+!efface vache
+!or 15
+!objet Fromage des Merle
+!xp 25
+Pâquerette trottine jusqu'à l'étable en meuglant de joie. Mère Merle vous serre dans ses bras à vous briser les côtes, Père Merle vous serre la main à vous briser les doigts. Vous repartez avec quinze pièces d'or, un fromage et deux amis pour la vie.
+* Continuer -> ferme
+
+== soupe | Ferme des Merle
+!drapeau soupe
+!soin 1d6
+Mère Merle vous pose un bol sous le nez. Une soupe épaisse, brûlante, qui sent le lard et le chou. Vous ne savez pas ce qu'il y a dedans, mais vous savez que c'est la meilleure soupe du monde. Ne le dites surtout pas à Brunehilde.
+* Continuer -> ferme
+
+== fromage | Ferme des Merle
+!drapeau fromage
+!objet Fromage des Merle
+Mère Merle vous glisse un fromage enveloppé dans un torchon. « Du lait de Pâquerette. Elle a insisté. » Depuis l'étable, Pâquerette meugle, très fière.
+* Continuer -> ferme
+
+# ----------------------------------------------------------------------------- la chapelle
+== chapelle | Chapelle en ruine
+!si drapeau:chapelle_vue -> chapelle_bis
+!drapeau chapelle_vue
+Sur la butte, il reste trois murs, un bout de clocher et un autel fendu, envahi par le lierre. Une statue sans tête bénit les corbeaux. Il règne ici un calme étrange, comme si quelqu'un écoutait encore les prières.
+* {!drapeau:priere} Prier devant l'autel -> priere
+* {!drapeau:inscription} Déchiffrer l'inscription du mur [Histoire/Religion 12] -> inscription_ok / inscription_rate
+* {drapeau:conseil_autel, !souvenir:autel_ouvert} Regarder sous l'autel -> autel
+* {hasard:45:nonne, !drapeau:nonne} Suivre le bruit de balai, derrière le chœur -> nonne
+* Redescendre à la croisée des chemins -> croisee
+
+== chapelle_bis | Chapelle en ruine
+Les corbeaux vous regardent revenir. La statue sans tête bénit toujours le vide. Le vent passe dans les trois murs avec un bruit de prière.
+* {!drapeau:priere} Prier devant l'autel -> priere
+* {!drapeau:inscription} Déchiffrer l'inscription du mur [Histoire/Religion 12] -> inscription_ok / inscription_rate
+* {drapeau:conseil_autel, !souvenir:autel_ouvert} Regarder sous l'autel -> autel
+* {hasard:45:nonne, !drapeau:nonne} Suivre le bruit de balai, derrière le chœur -> nonne
+* Redescendre à la croisée des chemins -> croisee
+
+== priere | Chapelle en ruine
+!drapeau priere
+!prep pvt 4
+!xp 2
+Vous vous agenouillez devant l'autel fendu. Vous ne savez pas à quel dieu il était consacré, alors vous priez « à qui de droit ». Une chaleur douce vous traverse : quelqu'un, quelque part, a pris votre appel.
+
+Au prochain combat, vous aurez 4 points de vie temporaires.
+* Continuer -> chapelle
+
+== inscription_ok | Chapelle en ruine
+!drapeau inscription
+!drapeau conseil_autel
+!xp 5
+!indice L'inscription de la chapelle désigne l'autel : « Ici repose le trésor des pauvres. »
+Les lettres sont usées, mais vous parvenez à lire : « ICI REPOSE LE TRÉSOR DES PAUVRES. QUE CELUI QUI EN A BESOIN LE PRENNE. QUE CELUI QUI N'EN A PAS BESOIN LE PRENNE AUSSI, NOUS NE SOMMES PLUS LÀ POUR VÉRIFIER. » Une flèche gravée pointe vers l'autel.
+* Continuer -> chapelle
+
+== inscription_rate | Chapelle en ruine
+!drapeau inscription
+Les lettres sont si usées qu'on dirait une liste de courses. Vous croyez lire « chou », « lard » et « malédiction éternelle », mais rien n'est moins sûr. Surtout le chou.
+* Continuer -> chapelle
+
+== autel | Chapelle en ruine
+Vous vous glissez sous l'autel fendu. Dans la poussière, une dalle sonne creux quand vous la frappez du poing.
+* Soulever la dalle [Athlétisme 13] -> autel_ok / autel_rate
+* {objet:Pied-de-biche} Faire levier avec votre pied-de-biche -> autel_ok
+* Laisser la dalle tranquille -> chapelle
+
+== autel_ok | Chapelle en ruine
+!retenir autel_ouvert
+!or 20
+!objet Potion de soins
+!xp 15
+La dalle bascule. Dessous, une cassette de fer rongée par la rouille. Dedans : vingt pièces d'or, une potion soigneusement emballée dans un chiffon, et un petit mot : « Pour les jours difficiles. » Ce jour difficile, c'est un peu aujourd'hui.
+* Continuer -> chapelle
+
+== autel_rate | Chapelle en ruine
+!degats 1d4 contondants
+Vous tirez, poussez, soufflez. La dalle ne bouge pas d'un pouce. Votre dos, lui, bouge beaucoup, et vous le fera savoir pendant une semaine.
+* Continuer -> autel
+
+== nonne | Chapelle en ruine
+!drapeau nonne
+!pnj Sœur Agathe | Fantôme d'une nonne qui balaie la chapelle depuis deux cents ans. Exige qu'on s'essuie les pieds.
+Derrière le chœur, une silhouette pâle balaie le sol avec un balai qui n'existe plus. C'est une nonne, ou ce qu'il en reste : un fantôme en cornette, qui se retourne vers vous en fronçant les sourcils. « On s'essuie les pieds avant d'entrer dans la maison du Seigneur ! »
+* S'essuyer les pieds, poliment -> nonne_contente
+* Lui faire remarquer qu'il n'y a plus de porte -> nonne_vexee
+* Fuir en hurlant -> croisee
+
+== nonne_contente | Chapelle en ruine
+!xp 5
+!soin 1d6
+!retenir agathe
+Sœur Agathe sourit, ce qui lui fait une drôle de tête, sans joues. « Enfin quelqu'un de bien élevé. Que la paix soit avec vous, et la poussière ailleurs. » Elle vous bénit d'un coup de balai. Vous vous sentez mieux. Et plus propre.
+* Continuer -> chapelle
+
+== nonne_vexee | Chapelle en ruine
+!degats 1d4 froid
+« Plus de porte ?! » Sœur Agathe regarde autour d'elle et pousse un cri à faire trembler les murs qui restent. Un courant d'air glacé vous traverse de part en part. Quand vous rouvrez les yeux, elle a disparu, et vous avez les pieds trempés.
+* Continuer -> chapelle

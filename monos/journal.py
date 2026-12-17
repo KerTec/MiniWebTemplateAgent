@@ -88,6 +88,14 @@ def texte(p):
         L.append(m("A") + "VOTRE BUT")
         L.append(m("t") + p["quete"])
         L.append("")
+    c = p.get("contrat")
+    ct = AV.par_id(c["id"]) if c else None
+    if ct:
+        import contrats as CT
+        L.append(m("A") + "CONTRAT EN COURS")
+        L.append(m("t") + ct["titre"] + m("d") + " · prime %d po" % c.get("prime", 0))
+        L.append(m("d") + "Commanditaire : " + m("t") + CT.contrat(ct)["commanditaire"])
+        L.append("")
     if adv:
         L.append(m("A") + adv["titre"].upper())
         lieu = st.get("lieu_courant")

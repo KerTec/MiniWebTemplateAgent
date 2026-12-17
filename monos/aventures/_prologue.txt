@@ -341,7 +341,7 @@ Son œil de verre voit les pièges, la magie et les mensonges. « Bien vu, petit
 !indice Contrats pour débutants : une tombe ouverte par un glissement de terrain, des gobelins sous le tertre de Gilliard, une fontaine qui crache de l'acide à Fontvive.
 Le tableau déborde d'affiches clouées les unes sur les autres. En bas, les contrats pour débutants : une tombe ouverte par un glissement de terrain, des gobelins sous un vieux tertre, une fontaine qui crache de l'acide à Fontvive. Plus haut, des affiches plus inquiétantes, et tout en haut, d'autres qu'il faudrait un tabouret pour lire.
 
-Dans un coin, un petit papier : « PERDU : chat noir. Répond au nom de Seigneur des Ténèbres (ne répond pas). »
+Dans un coin, un petit papier : « PERDU : chat noir. Répond au nom de Seigneur des Ténèbres (ne répond pas). » Et tout en bas, d'une écriture fine et penchée : « Contrats et primes : voir Ysolde, au coin du feu. »
 * Retourner dans la salle -> salle
 
 == biere | Comptoir
