@@ -31,16 +31,22 @@ OBJETS_SPECIAUX = {  # objets magiques simples : description
 DESCRIPTIONS = {  # objets décrits par les aventures (et le matériel d'aventurier)
     "Corde": "Quinze mètres de chanvre solide. Pour descendre, grimper, attacher… ou "
              "déclencher un piège de loin. Certains choix n'existent que si vous en avez une.",
-    "Torche": "Brûle une heure. Au départ d'une aventure, vous en allumez une : dans les "
-              "lieux sombres, vos fouilles se font avec avantage.",
-    "Lanterne": "Une lanterne à capote : dans les lieux sombres, vos fouilles se font avec "
-                "avantage, et elle ne s'use pas.",
-    "Lampe": "Une lampe à huile : dans les lieux sombres, vos fouilles se font avec "
-             "avantage, et elle ne s'use pas.",
+    "Torche": "Usage unique : elle brûle le temps d'une aventure, puis il n'en reste qu'un "
+              "bâton noirci. Dans les lieux sombres, vos fouilles se font avec avantage.",
+    "Lanterne": "Durable. Une lanterne à capote qui ne s'use pas : dans les lieux sombres, vos "
+                "fouilles se font avec avantage, et elle éclaire assez loin pour que votre "
+                "œil accroche plus de choses (+2 en Perception passive).",
+    "Lampe": "Durable. Une lampe à huile qui ne s'use pas : dans les lieux sombres, vos "
+             "fouilles se font avec avantage.",
     "Pied-de-biche": "Pour forcer, soulever, faire levier : avantage aux tests de Force où "
                      "il sert. Certaines dalles cachent des trésors.",
-    "Outils de voleur": "Crochets, limes et petits miroirs : pour ouvrir serrures et coffrets "
-                        "verrouillés (Escamotage).",
+    "Outils de voleur": "Durables. Crochets, limes et petits miroirs : pour ouvrir serrures "
+                        "et coffrets verrouillés (Escamotage), autant de fois qu'il le faut.",
+    "Crochet de fortune": "Usage unique : un clou tordu et beaucoup d'espoir. Il ouvre une "
+                          "serrure comme des outils de voleur, puis il casse.",
+    "Pierre à aiguiser friable": "Usage unique : elle affûte votre arme avant un combat, puis "
+                                 "elle s'effrite entre vos doigts.",
+    "Bandages": "Usage unique : de quoi panser une plaie (1d4+1 PV), n'importe quand.",
 }
 PAQUETAGES = {  # paquetages de départ, déballés dans le sac (contenu utile en jeu)
     "Paquetage d'explorateur": ["Corde", "Torche ×10", "Fiole d'huile ×2",
@@ -328,11 +334,29 @@ def retirer_objet(p, nom):
 
 
 EQUIVALENTS = {"Corde": ("Corde d'escalade",), "Lampe": ("Lampe éternelle",)}
+UNIQUES = {  # outil durable : sa version à usage unique, qui sert une fois puis disparaît
+    "Outils de voleur": "Crochet de fortune",
+    "Pierre à aiguiser": "Pierre à aiguiser friable",
+}
 
 
 def possede(p, nom):
     noms = (nom,) + EQUIVALENTS.get(nom, ())
+    if nom in UNIQUES:
+        noms += (UNIQUES[nom],)
     return any(R.nom_objet(o)[0] in noms for o in p.get("sac", []))
+
+
+def servir(p, nom):
+    """On se sert d'un outil : le durable reste, la version à usage unique disparaît.
+    Renvoie le nom de l'objet utilisé (ou None si le héros n'en a pas)."""
+    for x in (nom,) + EQUIVALENTS.get(nom, ()):
+        if any(R.nom_objet(o)[0] == x for o in p.get("sac", [])):
+            return x
+    unique = UNIQUES.get(nom)
+    if unique and retirer_objet(p, unique):
+        return unique
+    return None
 
 
 def potions(p):

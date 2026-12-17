@@ -30,6 +30,7 @@ objet Bouclier +1: Un bouclier poli comme un miroir, sorti des immondices d'une 
 objet Perle noire: Une perle noire, offrande des kobolds au geyser. Elle vaut une fortune.
 
 == camp | Campement
+!lit
 L'acolyte Avraréen se tord les mains. « Le coffre est éventré, l'amulette sacrée a disparu, et Bingood aussi ! Et le Houdouk ! » Le Houdouk, c'est leur familier : une petite créature glabre et aveugle, aux ailes atrophiées, qu'on dit bénie par leur dieu.
 
 Des traces de petits pieds palmés filent vers une colline d'où monte un panache de vapeur.

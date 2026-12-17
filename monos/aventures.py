@@ -268,6 +268,8 @@ def lire_aventure(chemin):
                     sc["effets"].append((cmd, val))
                 elif cmd == "repos":
                     sc["effets"].append(("repos", True))
+                elif cmd == "lit":
+                    sc["effets"].append(("lit", True))
                 elif cmd in ("objectif", "pnj"):  # !objectif cle | Texte  ·  !pnj Nom | Texte
                     cle, _, texte = val.partition("|")
                     if not texte.strip():
@@ -463,7 +465,15 @@ def gros_nombre(n):
 
 
 DERNIER = {"de": 0}  # le dernier d20 gardé (20 : réussite critique, 1 : échec critique)
-LANCERS = {"liste": None, "action": ""}  # jets groupés : notés ici au lieu d'être animés
+LANCERS = {"liste": None, "action": ""}
+LITS = [
+    "Le lit craque, gémit, se plaint, mais il tient. Vous dormez d'un sommeil de pierre, l'arme "
+    "à portée de main.",
+    "Vous chassez trois araignées, retournez le matelas, et dormez comme un loir. Un loir "
+    "armé jusqu'aux dents.",
+    "Ce n'est pas le Refuge, mais c'est un lit. Vous fermez les yeux, et quand vous les "
+    "rouvrez, quelques heures ont passé et votre dos vous pardonne presque.",
+]  # jets groupés : notés ici au lieu d'être animés
 BRAVO = ["Les dieux du hasard applaudissent.", "Même le dé est impressionné.",
          "Un barde, quelque part, prend des notes.", "On racontera ça en taverne.",
          "Votre ancêtre le plus vantard serait fier.", "Le destin vous fait un clin d'œil."]
@@ -840,7 +850,7 @@ def appliquer(n, p, adv, st, sc):
     lignes = []
     for k, (cmd, val) in enumerate(sc["effets"]):
         cle = "%s#%d" % (sc["id"], k)
-        if cmd in ("combat", "si", "fin", "repos"):
+        if cmd in ("combat", "si", "fin", "repos", "lit"):
             continue
         if cle in st["faits"]:
             continue
@@ -1051,7 +1061,10 @@ def jouer(n, p, adv):
             options.append(("Explorer les lieux…", "%d action%s" % (
                 len(explo), "s" if len(explo) > 1 else "")))
             actions.append(("explorer", None))
-        if any(cmd == "repos" for cmd, _ in sc["effets"]) and sc["id"] not in st["repos"]:
+        if any(cmd == "lit" for cmd, _ in sc["effets"]) and sc["id"] not in st["repos"]:
+            options.append(("Dormir quelques heures", "repos · repas"))
+            actions.append(("lit", None))
+        elif any(cmd == "repos" for cmd, _ in sc["effets"]) and sc["id"] not in st["repos"]:
             options.append(("Faire une pause (repos court)", "dés de vie"))
             actions.append(("repos", None))
         options.append(("Menu principal (partie sauvée)", ""))
@@ -1073,10 +1086,25 @@ def jouer(n, p, adv):
         if genre == "repos":
             st["repos"].append(sc["id"])
             gain = H.repos_court(p)
+            EX.apres_repos(st)
             H.sauver(n, p)
             ui.annonce("REPOS COURT", m("v") + "Vous soufflez un moment et récupérez %d PV." %
-                       gain + "\n" + m("d") + "Certaines aptitudes reviennent aussi.",
+                       gain + "\n" + m("d") + "Certaines aptitudes reviennent aussi, et vous "
+                                               "pouvez de nouveau manger une ration.",
                        droite="PV %d / %d" % (p["vie"], p["pvmax"]))
+            continue
+        if genre == "lit":
+            st["repos"].append(sc["id"])
+            avant = p["vie"]
+            H.repos_court(p)
+            p["vie"] = min(p["pvmax"], p["vie"] + H.des("1d8") + H.niveau_de(p))
+            EX.apres_repos(st)
+            SU.compter(p, "lits")
+            H.sauver(n, p)
+            ui.annonce("QUELQUES HEURES DE SOMMEIL", m("t") + random.choice(LITS) + "\n\n" +
+                       m("v") + "+%d PV" % (p["vie"] - avant) + "\n" + m("d") +
+                       "Certaines aptitudes reviennent, et vous pouvez de nouveau manger une "
+                       "ration.", droite="PV %d / %d" % (p["vie"], p["pvmax"]))
             continue
         if genre == "combat":
             prep = st.pop("prep", None)
@@ -1103,6 +1131,12 @@ def jouer(n, p, adv):
             H.sauver(n, p)
             continue
         c = val
+        for neg, cle, v in c["cond"]:
+            if cle == "objet" and not neg:
+                for nom in v.split("|"):
+                    if nom in H.UNIQUES and H.possede(p, nom):
+                        H.servir(p, nom)
+                        break
         sort = next((v for neg, cle, v in c["cond"] if cle == "sort" and not neg), None)
         if sort and niveau_sort(sort) > 0 and sort in R.SORTS or (
                 sort and niveau_sort(sort) > 0):

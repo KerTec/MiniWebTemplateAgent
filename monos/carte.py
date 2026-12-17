@@ -232,9 +232,16 @@ PRIX_ARMES = {"Bâton de combat": 1, "Dague": 2, "Gourdin": 1, "Hachette": 5, "J
               "Arbalète lourde": 50, "Arc long": 50}
 PRIX_ARMURES = {"Armure de cuir": 10, "Armure de cuir clouté": 45, "Chemise de mailles": 50,
                 "Cotte de mailles": 75, "Bouclier": 10}
-MATERIEL = [("Ration de voyage", 1), ("Torche", 1), ("Fiole d'huile", 1), ("Corde", 1),
-            ("Pierre à aiguiser", 2), ("Pied-de-biche", 2), ("Lanterne", 5),
-            ("Outils de voleur", 25), ("Eau bénite", 25)]
+# Un outil durable coûte plus cher que sa version à usage unique.
+MATERIEL = [("Ration de voyage", 1), ("Torche", 1), ("Lampe", 8), ("Lanterne", 12),
+            ("Pierre à aiguiser friable", 1), ("Pierre à aiguiser", 10), ("Bandages", 2),
+            ("Trousse de soins", 15), ("Crochet de fortune", 3), ("Outils de voleur", 25),
+            ("Fiole d'huile", 1), ("Eau bénite", 25), ("Corde", 2), ("Pied-de-biche", 3)]
+CAMPEMENT = [("Bivouac de fortune", 3), ("Tente de voyage", 15), ("Grand campement", 60)]
+UNIQUE = ("Ration de voyage", "Torche", "Pierre à aiguiser friable", "Bandages",
+          "Crochet de fortune", "Fiole d'huile", "Eau bénite", "Bivouac de fortune")
+DURABLE = ("Lampe", "Lanterne", "Pierre à aiguiser", "Trousse de soins", "Outils de voleur",
+           "Corde", "Pied-de-biche", "Tente de voyage", "Grand campement")
 MUNITIONS = {"Arc court": "Flèche ×20", "Arc long": "Flèche ×20",
              "Arbalète légère": "Carreau ×20", "Arbalète lourde": "Carreau ×20",
              "Fronde": "Bille de fronde ×20"}
@@ -354,7 +361,8 @@ def rayon(n, p, titre, articles):
                 texte = m("t") + "Rend %s PV." % H.soin_objet(nom)
             if deja:
                 texte += "\n" + m("d") + "Vous en avez %d." % deja
-            opts.append(Option(nom, "%d po" % prix, apercu=(nom.upper(), texte)))
+            nature = " · durable" if nom in DURABLE else " · 1 fois" if nom in UNIQUE else ""
+            opts.append(Option(nom, "%d po%s" % (prix, nature), apercu=(nom.upper(), texte)))
         opts.append(Option("Retour"))
         i = ui.choisir(titre, opts, defaut=defaut, droite="%d po · CA %d" % (
             p.get("po", 0), P["ca"]))
@@ -368,10 +376,16 @@ def echoppe(n, p):
     while True:
         opts = [Option("Potions de soins", apercu=("POTIONS", m("t") + "Pour ne pas finir "
                                                    "au fond d'un donjon.")),
-                Option("Matériel d'aventurier", apercu=("MATÉRIEL", m("t") + "Torches, corde, "
-                                                        "pied-de-biche, outils de voleur, huile, "
-                                                        "eau bénite, rations : de quoi explorer "
-                                                        "et se préparer.")),
+                Option("Matériel d'aventurier", apercu=("MATÉRIEL", m("t") + "Lumière, "
+                                                        "affûtage, soins, crochets, huile, eau "
+                                                        "bénite, corde, rations. Un objet "
+                                                        "durable coûte plus cher que sa version "
+                                                        "à usage unique.")),
+                Option("Campement", "3 à 60 po", apercu=("CAMPEMENT", m("t") + "De quoi se "
+                                                         "reposer en pleine aventure, hors "
+                                                         "combat : du bivouac de fortune au "
+                                                         "grand campement. Après un repos, on "
+                                                         "peut remanger une ration.")),
                 Option("Armes", apercu=("ARMES", m("t") + "Toutes les armes courantes et de "
                                         "guerre du SRD.")),
                 Option("Armures et boucliers", apercu=("ARMURES", m("t") + "Votre CA se met "
@@ -383,17 +397,19 @@ def echoppe(n, p):
                 Option("Quitter l'échoppe")]
         i = ui.choisir("ÉCHOPPE DU REFUGE", opts, droite="%d po" % p.get("po", 0),
                        intro=m("d") + "« Des remèdes pour la route ? Une lame neuve ? »")
-        if i is None or i == 5:
+        if i is None or i == 6:
             return
-        if i == 4:
+        if i == 5:
             vendre(n, p)
         elif i == 0:
             rayon(n, p, "POTIONS", MARCHANDISES)
         elif i == 1:
             rayon(n, p, "MATÉRIEL", MATERIEL)
         elif i == 2:
+            rayon(n, p, "CAMPEMENT", CAMPEMENT)
+        elif i == 3:
             rayon(n, p, "ARMES", sorted(PRIX_ARMES.items(), key=lambda x: (x[1], x[0])))
-        else:
+        elif i == 4:
             rayon(n, p, "ARMURES", sorted(PRIX_ARMURES.items(), key=lambda x: x[1]))
 
 

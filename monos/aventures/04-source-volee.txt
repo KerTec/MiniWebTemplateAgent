@@ -96,7 +96,7 @@ Des marches fraîchement taillées descendent vers une caverne humide. Sur une s
 * Remonter -> place
 
 == repos_mineurs | Abri des mineurs
-!repos
+!lit
 Le camp des ouvriers de Mazmul : des outils, de la nourriture pourrie, des paillasses. Sur une caisse, des jarres d'argile soigneusement calées dans la paille, et un parchemin roulé.
 * Lire le parchemin -> parchemin
 * {!objet:Jarre explosive} Prendre une jarre d'argile -> jarre

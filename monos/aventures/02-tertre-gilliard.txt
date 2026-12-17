@@ -231,7 +231,8 @@ Skazic et son sorcier ne menaceront plus personne. Dans un petit coffre : l'arge
 * Prendre la trappe qui descend -> trappe_camp
 
 == camp_calme | Camp des gobelins
-Des tonneaux vides et des braises froides.
+!lit
+Des tonneaux vides et des braises froides. Dans un coin, les paillasses des gobelins : elles sentent le chien mouillé, mais elles sont épaisses.
 * Prendre la trappe qui descend -> trappe_camp
 * Remonter vers la cave -> etagere_ouverte
 

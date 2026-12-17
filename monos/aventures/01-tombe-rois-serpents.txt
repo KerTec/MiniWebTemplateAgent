@@ -365,6 +365,7 @@ Une flaque séchée et puante.
 * Revenir dans l'atrium -> atrium
 
 == pretres | Chambre des prêtres
+!lit
 Trois lits pourris, des étagères effondrées, une icône d'argent sertie d'émeraudes. Sur un pupitre, des rouleaux couverts d'une écriture sinueuse : les délires de momies emmurées.
 * {!drapeau:icone} Prendre l'icône -> pretres_icone
 * {!drapeau:nom_baltoplat} Déchiffrer les rouleaux [Histoire/Arcanes 12] -> pretres_nom / pretres_echec
@@ -721,7 +722,7 @@ Le cobra de pierre ne crache plus rien.
 * Revenir dans la salle du dôme -> dome
 
 == coussins | Salle de repos des prêtres
-!repos
+!lit
 !objet Œuf de pierre
 Des coussins de soie pourris et trois œufs de pierre dans un nid de terre cuite. L'endroit est calme.
 * Revenir dans la salle du dôme -> dome

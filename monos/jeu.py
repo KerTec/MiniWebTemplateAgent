@@ -490,7 +490,22 @@ AIDE = "\n".join([
              "des outils de voleur, éclairer un recoin.",
     m("t") + "Au départ d'une aventure, une torche (ou une lanterne, une lampe, un sort de "
              "lumière) s'allume : dans les lieux sombres, vos fouilles se font avec "
-             "avantage. L'échoppe vend tout ce matériel.",
+             "avantage. La lanterne éclaire plus loin : +2 en Perception passive.",
+    m("t") + "À l'échoppe, un objet durable coûte plus cher que sa version à usage unique : "
+             "torche (1 po, une aventure) ou lampe (8 po, pour toujours) ; pierre à aiguiser "
+             "friable (1 po) ou durable (10 po) ; crochet de fortune (3 po, casse après "
+             "usage) ou outils de voleur (25 po) ; bandages (2 po) ou trousse de soins "
+             "(15 po, une fois par aventure).",
+    "",
+    m("A") + "REPOS, REPAS ET CAMPEMENT",
+    m("t") + "Une ration se mange une fois entre deux repos. Après une pause (repos "
+             "court), quelques heures dans un lit trouvé en chemin (« Dormir quelques "
+             "heures ») ou un campement, on peut remanger.",
+    m("t") + "L'échoppe vend trois campements, à monter dans « Explorer les lieux… », "
+             "n'importe où sauf en plein combat : bivouac de fortune (3 po, usage unique, "
+             "repos court, souvent réveillé), tente de voyage (15 po, une fois par "
+             "aventure, repos court + 1d8 + niveau PV) et grand campement (60 po, une fois par "
+             "aventure, vrai repos long : tous les PV et les sorts, presque sans risque).",
     "",
     m("A") + "ÉQUIPER, UTILISER, VENDRE",
     m("t") + "Dans le sac (touche i), choisissez un objet : vous pouvez le prendre en main, "

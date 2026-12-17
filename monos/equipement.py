@@ -43,9 +43,12 @@ QUETE = ("Serpent de pierre", "Clé du basilic", "Amulette de Mazmul",
 
 # ----------------------------------------------------------------------------- prix
 PRIX = {  # prix d'achat en po ; l'échoppe rachète à moitié prix (1 po au moins)
-    "Corde": 1, "Torche": 1, "Lanterne": 5, "Lampe": 1, "Pied-de-biche": 2,
-    "Outils de voleur": 25, "Fiole d'huile": 1, "Ration de voyage": 1, "Eau bénite": 25,
-    "Pierre à aiguiser": 1, "Trousse de soins": 5, "Tenue de voyage": 2, "Robe": 1,
+    "Corde": 2, "Torche": 1, "Lanterne": 12, "Lampe": 8, "Pied-de-biche": 3,
+    "Outils de voleur": 25, "Crochet de fortune": 3, "Fiole d'huile": 1,
+    "Ration de voyage": 1, "Eau bénite": 25, "Pierre à aiguiser": 10,
+    "Pierre à aiguiser friable": 1, "Trousse de soins": 15, "Bandages": 2,
+    "Bivouac de fortune": 3, "Tente de voyage": 15, "Grand campement": 60,
+    "Tenue de voyage": 2, "Robe": 1,
     "Symbole sacré": 5, "Livre (prières)": 25, "Livre (histoire)": 25,
     "Livre (savoir occulte)": 25, "Grimoire": 50, "Parchemin": 1, "Bourse": 1, "Carquois": 1,
     "Matériel de calligraphe": 10, "Matériel d'herboriste": 5,
@@ -410,10 +413,11 @@ def u_manger(p, base, contexte):
     import succes as SU
     if not _en_aventure(contexte, p):
         return "Vous n'avez pas faim : au Refuge, Brunehilde vous gave déjà de ragoût."
-    faites = p["aventure"].setdefault("explo", [])  # le même repas que « Manger un morceau »
-    if "manger" in faites:
-        return "Vous avez déjà mangé pendant cette aventure. Votre estomac proteste."
-    faites.append("manger")
+    st = p["aventure"]  # le même repas que « Manger un morceau » : un entre deux repos
+    if st.get("a_mange"):
+        return "Vous avez déjà mangé depuis votre dernier repos. Votre estomac proteste. " \
+               "Une pause, un lit ou un campement, et il se laissera convaincre."
+    st["a_mange"] = True
     H.retirer_objet(p, base)
     SU.compter(p, "repas")
     v = H.des("1d4")
@@ -461,8 +465,31 @@ def u_benite(p, base, contexte):
 def u_aiguiser(p, base, contexte):
     if not _en_aventure(contexte, p):
         return "Schling, schling. Votre arme est déjà affûtée. Vous aiguisez par plaisir."
+    if _prep(p).get("aiguise"):
+        return "Votre arme est déjà affûtée pour le prochain combat. Plus, et vous couperiez " \
+               "le fourreau."
+    usee = H.servir(p, "Pierre à aiguiser") == "Pierre à aiguiser friable"
     _prep(p)["aiguise"] = 1
-    return "Schling, schling. Au prochain combat, chaque coup fera 1 dégât de plus."
+    return "Schling, schling. Au prochain combat, chaque coup fera 1 dégât de plus." + (
+        " La pierre friable s'effrite entre vos doigts." if usee else "")
+
+
+def u_bandages(p, base, contexte):
+    if p["vie"] >= p["pvmax"]:
+        return "Vous n'avez aucune plaie à panser. Gardez-les pour un mauvais jour : il " \
+               "viendra."
+    H.retirer_objet(p, base)
+    v = H.des("1d4+1")
+    avant = p["vie"]
+    p["vie"] = min(p["pvmax"], p["vie"] + v)
+    return "Vous serrez le bandage en grimaçant. Ça tient. +%d PV." % (p["vie"] - avant)
+
+
+def u_camp(p, base, contexte):
+    import exploration as EX
+    return "Le camp se monte pendant l'exploration : « Explorer les lieux… », puis « %s », " \
+           "n'importe où sauf en plein combat.\n\n%s" % (EX.CAMP_LABEL[base],
+                                                         EX.CAMPS[base][4])
 
 
 def u_allumer(p, base, contexte):
@@ -692,6 +719,12 @@ USAGES.update({
     "Fiole d'huile": ("Enduire votre arme", u_huile),
     "Eau bénite": ("Bénir votre arme", u_benite),
     "Pierre à aiguiser": ("Aiguiser votre arme", u_aiguiser),
+    "Pierre à aiguiser friable": ("Aiguiser votre arme", u_aiguiser),
+    "Crochet de fortune": ("Utiliser", u_outil),
+    "Bandages": ("Panser une plaie", u_bandages),
+    "Bivouac de fortune": ("Monter le camp", u_camp),
+    "Tente de voyage": ("Monter le camp", u_camp),
+    "Grand campement": ("Monter le camp", u_camp),
     "Corde": ("Utiliser", u_outil), "Corde d'escalade": ("Utiliser", u_outil),
     "Pied-de-biche": ("Utiliser", u_outil), "Outils de voleur": ("Utiliser", u_outil),
     "Œuf de pierre": ("Réchauffer l'œuf", u_oeuf),
@@ -963,7 +996,7 @@ DESCRIPTIONS = {
                      "villageois.",
     "Tenue de voyage": "Des vêtements solides, pleins de poches. Vous ne savez plus ce qu'il y "
                        "a dans la moitié.",
-    "Trousse de soins": "Bandages, onguents et attelles. Une fois par aventure, de quoi panser "
+    "Trousse de soins": "Durable. Bandages, onguents et attelles. Une fois par aventure, de quoi panser "
                         "vos plaies (1d4+1 PV).",
     "Anneau de protection": "Un anneau d'argent gravé de runes. Porté : +1 à la CA et aux "
                             "sauvegardes.",

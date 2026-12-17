@@ -60,11 +60,27 @@ CONSOMMABLES = {
                      "(Se préparer avant un combat : vos coups brûlent.)",
     "Eau bénite": "Une fiole bénie par un prêtre. Les morts-vivants la détestent. "
                   "(Se préparer face à des morts-vivants.)",
-    "Pierre à aiguiser": "Pour affûter votre arme avant un combat (Se préparer). "
-                         "Elle ne s'use pas.",
-    "Ration de voyage": "Pain dur, fromage plus dur, viande séchée d'origine incertaine. "
-                        "Rend 1d4 PV quand on la mange.",
+    "Pierre à aiguiser": "Durable : pour affûter votre arme avant chaque combat (Se "
+                         "préparer : +1 aux dégâts de chaque coup). Elle ne s'use pas.",
+    "Ration de voyage": "Usage unique : pain dur, fromage plus dur, viande séchée "
+                        "d'origine incertaine. Rend 1d4 PV. Un repas entre deux repos : après "
+                        "une pause, un lit ou un campement, on peut remanger.",
 }
+CAMPS = {  # nom : (durable, risque d'être réveillé, repos, bonus de PV, description)
+    "Bivouac de fortune": (False, 0.35, "court", None,
+                           "Usage unique : une couverture rêche et un briquet. Repos court "
+                           "n'importe où (hors combat), puis on peut remanger. Risque d'être "
+                           "réveillé en sursaut : 1 chance sur 3."),
+    "Tente de voyage": (True, 0.2, "court", "1d8",
+                        "Durable, une fois par aventure : repos court plus 1d8 + niveau PV, "
+                        "puis on peut remanger. Risque d'être réveillé : 1 chance sur 5."),
+    "Grand campement": (True, 0.08, "long", None,
+                        "Durable, une fois par aventure : tente, matelas, réchaud et "
+                        "clochettes d'alarme. Un vrai repos long (tous les PV et les "
+                        "aptitudes), puis on peut remanger. Presque aucun risque."),
+}
+for _nom, _c in CAMPS.items():
+    CONSOMMABLES[_nom] = _c[4]
 for _nom, (_val, _desc) in CURIOS.items():
     H.DESCRIPTIONS.setdefault(_nom, _desc)
     H.VALEURS.setdefault(_nom, _val)
@@ -523,8 +539,11 @@ def actions(n, p, adv, st, sc, lieu):
         if H.possede(p, "Outils de voleur") and g in ("crypte", "maison", "taverne") and \
                 0.25 < tirage < 0.65:
             ajoute("serrure", "Crocheter un coffret verrouillé", "Escamotage %s" % R.signe(
-                _comp(P, "Escamotage")), "Un petit coffret, une serrure, et vos outils de "
-                "voleur qui frétillent d'impatience.", lambda: serrure(n, p, adv, st, lieu))
+                _comp(P, "Escamotage")), "Un petit coffret, une serrure, et " + (
+                "vos outils de voleur qui frétillent d'impatience." if any(
+                    R.nom_objet(o)[0] == "Outils de voleur" for o in p["sac"]) else
+                "votre crochet de fortune, qui cassera après usage."),
+                lambda: serrure(n, p, adv, st, lieu))
         comp = EXAMEN_COMP.get(g, "Investigation")
         ajoute("examiner", "Examiner les lieux", "%s %s" % (comp, R.signe(_comp(P, comp))),
                "Lire les inscriptions, comprendre ce qui s'est passé ici. Le savoir rapporte de "
@@ -552,13 +571,78 @@ def actions(n, p, adv, st, sc, lieu):
         desc = m("A") + "Secret · " + (qui or "") + "\n" + m("t") + a[3]
         ajoute(a[0], a[1], a[2], desc, a[4], secret=True,
                par_aventure=a[5] if len(a) > 5 else False)
-    if H.possede(p, "Ration de voyage") and p["vie"] < p["pvmax"] and \
-            "manger" not in faites:
+    if not combat and genre(adv, lieu) != "taverne":
+        for nom, (durable, risque, repos, bonus, desc) in CAMPS.items():
+            if H.possede(p, nom) and nom not in st.get("camps", []):
+                out.append(Action("camper", CAMP_LABEL[nom], "repos long" if repos == "long"
+                                  else "repos", desc, lambda nom=nom: camper(n, p, adv, st, nom),
+                                  unique=False))
+    if H.possede(p, "Ration de voyage") and p["vie"] < p["pvmax"] and not st.get("a_mange"):
         out.append(Action("manger", "Manger un morceau", "1d4 PV",
                           "Une ration de voyage, assis sur une pierre. Ce n'est pas un festin, "
-                          "mais c'est un repas. Une fois par aventure.",
-                          lambda: manger(n, p)))
+                          "mais c'est un repas. Un seul entre deux repos (pause, lit ou "
+                          "campement).", lambda: manger(n, p), unique=False))
     return out
+
+
+CAMP_LABEL = {"Bivouac de fortune": "Bivouaquer pour la nuit",
+              "Tente de voyage": "Planter votre tente",
+              "Grand campement": "Dresser le grand campement"}
+REVEILS_CAMP = [
+    "Au milieu de la nuit, quelque chose renifle votre visage. Vous ouvrez les yeux : un rat "
+    "géant vous regarde, aussi surpris que vous. Il s'enfuit. Vous ne vous rendormez pas.",
+    "Un hibou décide que votre tente est le meilleur perchoir de la région, et le fait savoir "
+    "toute la nuit.",
+    "Vous rêvez qu'une araignée marche sur votre bras. Vous vous réveillez : ce n'était pas "
+    "un rêve. Le reste de la nuit se passe assis, les yeux grands ouverts.",
+    "Un bruit de pas, tout près. Vous bondissez, l'arme à la main : c'est votre propre "
+    "estomac. Mais le sommeil, lui, est parti.",
+]
+
+
+def apres_repos(st):
+    """Après un repos (pause, lit, campement), on peut de nouveau manger une ration."""
+    st["a_mange"] = False
+
+
+def camper(n, p, adv, st, nom):
+    """Monter le camp : un repos, plus ou moins bon (et plus ou moins tranquille) selon le
+    matériel."""
+    durable, risque, repos, bonus, desc = CAMPS[nom]
+    if durable:
+        st.setdefault("camps", []).append(nom)
+    else:
+        H.retirer_objet(p, nom)
+    reveille = random.random() < risque
+    avant = p["vie"]
+    if repos == "long" and not reveille:
+        H.repos_long(p)
+        texte = "Tente dressée, matelas gonflé, réchaud qui ronronne et clochettes tendues " \
+                "autour du camp. Vous dormez comme un roi. Enfin, comme un roi qui dort par " \
+                "terre dans un donjon."
+    else:
+        H.repos_court(p)
+        if bonus and not reveille:
+            p["vie"] = min(p["pvmax"], p["vie"] + H.des(bonus) + H.niveau_de(p))
+        texte = {"Bivouac de fortune": "Une couverture rêche, un feu de trois brindilles, une "
+                                       "pierre en guise d'oreiller. Ce n'est pas le Refuge, "
+                                       "mais vous fermez les yeux quand même.",
+                 "Tente de voyage": "La toile claque doucement, le sol est presque plat. "
+                                    "Vous dormez quelques heures, roulé dans votre cape."}.get(
+            nom, "Vous vous reposez comme vous pouvez.")
+        if reveille:
+            texte += "\n\n" + random.choice(REVEILS_CAMP)
+    apres_repos(st)
+    SU.compter(p, "camps")
+    gains = [m("v") + "+%d PV" % (p["vie"] - avant) if p["vie"] > avant else
+             m("d") + "Aucun PV de plus : vous étiez en pleine forme."]
+    if reveille:
+        gains.append(m("r") + "Réveillé en sursaut : " + (
+            "un repos court seulement." if repos == "long" else "un repos écourté."))
+    elif repos == "long":
+        gains.append(m("v") + "Aptitudes et sorts retrouvés.")
+    gains.append(m("d") + "Vous pouvez de nouveau manger une ration.")
+    _resultat("CAMPEMENT", texte, gains)
 
 
 def _allumer_ici(p, st):
@@ -583,6 +667,7 @@ COFFRET = [(40, "or", (5, 14)), (30, "curio", ("Bague en cuivre", "Médaillon te
 
 
 def serrure(n, p, adv, st, lieu):
+    H.servir(p, "Outils de voleur")  # un crochet de fortune casse après usage
     if _jet(p, "Escamotage", 13):
         SU.compter(p, "serrures")
         _trouvaille(n, p, adv, st, genre(adv, lieu), COFFRET, "SERRURE")
@@ -612,7 +697,7 @@ def menu(n, p, adv, st, sc, lieu):
                 "TOUT D'UN COUP", m("t") + "Toutes les actions ci-dessous" + (
                     ", préparatifs au combat compris," if combat_ici(sc, st) else "") +
                 " en une fois : tous les dés roulent ensemble, puis vous lisez le bilan." +
-                "\n\n" + m("d") + "Pas de repas : manger reste un choix.")))
+                "\n\n" + m("d") + "Ni repas ni campement : ça reste vos choix.")))
         opts += [Option(("✦ " if a.secret else "") + a.label, a.tag,
                         apercu=(a.label.upper(), m("t") + a.desc)) for a in liste]
         opts.append(Option("Revenir à la scène", apercu=("RETOUR", m("t") + "Assez traîné. "
@@ -638,12 +723,12 @@ def menu(n, p, adv, st, sc, lieu):
 
 
 # ----------------------------------------------------------------------------- tout d'un coup
-HORS_LOT = ("preparer", "manger")  # le sous-menu (fait à part) et le repas (un vrai choix)
+HORS_LOT = ("preparer", "manger", "camper")  # sous-menu à part ; repas et camp : de vrais choix
 
 
 def a_faire_d_un_coup(n, p, adv, st, sc, lieu, liste=None):
     """Ce que « Tout faire d'un coup » ferait ici : actions d'exploration (et préparatifs au
-    combat s'il y a un combat), sans le repas."""
+    combat s'il y a un combat), sans le repas ni le campement."""
     liste = liste if liste is not None else actions(n, p, adv, st, sc, lieu)
     lot = [a.label for a in liste if a.cle.split("|")[0] not in HORS_LOT]
     if combat_ici(sc, st):
@@ -925,6 +1010,8 @@ def ecouter(n, p, adv, st, sc, danger, avantage=0, titre="À L'ÉCOUTE"):
 
 
 def manger(n, p):
+    st = p.get("aventure") or {}
+    st["a_mange"] = True
     H.retirer_objet(p, "Ration de voyage")
     SU.compter(p, "repas")
     v = H.des("1d4")
@@ -1121,9 +1208,13 @@ def benite(p, st):
 
 
 def aiguiser(p, st):
+    outil = H.servir(p, "Pierre à aiguiser")
     st.setdefault("prep", {})["aiguise"] = 1
+    gains = [m("v") + "+1 aux dégâts de chaque coup."]
+    if outil == "Pierre à aiguiser friable":
+        gains.append(m("d") + "La pierre friable s'effrite : elle a fait son temps.")
     _resultat("AIGUISAGE", "Schling, schling. Le bruit le plus rassurant du monde, après "
-              "« le dîner est servi ».", [m("v") + "+1 aux dégâts de chaque coup."])
+              "« le dîner est servi ».", gains)
 
 
 def benir(p, st):
@@ -1388,6 +1479,8 @@ def coup_d_oeil(n, p, adv, st, lieu):
     dd = 10 + rng.randint(0, 5)
     P = H.fiche(p)
     passif = 10 + _comp(P, "Perception")
+    if st.get("lumiere") == "lanterne" and g in SOMBRES:
+        passif += 2  # la lanterne à capote éclaire loin
     if passif >= dd:
         SU.compter(p, "passives")
         ligne = (m("A") + "✦ Perception passive (%d) : " % passif + m("t") +
